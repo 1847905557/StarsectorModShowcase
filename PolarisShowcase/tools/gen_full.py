@@ -666,8 +666,8 @@ def main() -> None:
 </main>
 {s.TOOLBAR}
 {s.FIELD_JS}
-<script src="../vendor/modern-screenshot.umd.js"></script>
-<script src="export.js"></script>
+<script src="../../common/vendor/modern-screenshot.umd.js"></script>
+<script src="../../common/export.js"></script>
 </body>
 </html>
 '''

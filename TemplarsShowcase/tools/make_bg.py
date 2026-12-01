@@ -8,12 +8,12 @@
 """
 import json
 import re
-import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EDGE = Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
-W = 1080
+sys.path.insert(0, str(ROOT / "common" if (ROOT / "common").exists() else ROOT.parent / "common"))  # 存档版本自带 common/
+import edge  # noqa: E402
 
 W = 1080
 MEASURE_JS = r"""
@@ -33,21 +33,13 @@ window.addEventListener('load', () => document.fonts.ready.then(() => {
 
 
 def measure() -> dict:
-    import shutil
-    import tempfile
     src = ROOT / "src/index.html"
     tmp = ROOT / "src/_measure.html"
     tmp.write_text(src.read_text(encoding="utf-8").replace("</body>", f"<script>{MEASURE_JS}</script></body>"), encoding="utf-8")
-    # 独立的临时浏览器配置目录：即使桌面上的 Edge 正开着，无头测量也不会被并入那个进程而拿不到结果
-    prof = tempfile.mkdtemp(prefix="tem_measure_")
     try:
-        out = subprocess.run([str(EDGE), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1080,2000",
-                              f"--user-data-dir={prof}", "--no-first-run",
-                              "--virtual-time-budget=9000", "--dump-dom", tmp.as_uri()],
-                             capture_output=True, timeout=180).stdout.decode("utf-8", "replace")
+        out = edge.dump_dom(tmp, width=1080, height=2000)
     finally:
         tmp.unlink(missing_ok=True)
-        shutil.rmtree(prof, ignore_errors=True)
     m = re.search(r"<title>M:(.*?)</title>", out, re.S)
     if not m:
         raise SystemExit("测量失败：没有取到页面位置（bg.svg 未更新）")

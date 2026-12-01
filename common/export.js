@@ -1,5 +1,6 @@
-// 把每个 .slice 导出为 PNG；过高的切片在 data-cut 处切分。
-// 依赖 vendor/modern-screenshot.umd.js（全局 modernScreenshot）。
+// 两个详情页共用的导出脚本：把每个 .slice 导出为 PNG/JPG；过高的切片在 data-cut 处切分。
+// 依赖 common/vendor/modern-screenshot.umd.js（全局 modernScreenshot）。
+// 页面约定：CSS 变量 --bg0 为导出底色；工具栏元素 id 为 exp-*、nav；不导出的元素加 .no-export。
 (function () {
   "use strict";
 
@@ -7,7 +8,9 @@
   const logEl = $("exp-log");
   const log = (msg) => { logEl.textContent += msg + "\n"; logEl.scrollTop = logEl.scrollHeight; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const BG = getComputedStyle(document.documentElement).getPropertyValue("--bg0").trim() || "#040a12";
+  const BG = getComputedStyle(document.documentElement).getPropertyValue("--bg0").trim() || "#000";
+  // 每节大标题：圣殿骑士团用 .av-title / .ph h2 / .final .w，北极星之首用 .chapter h2；两边封面都是 .cover-title h1
+  const TITLE = ".av-title, .ph h2, .chapter h2, .cover-title h1, .final .w";
 
   // 只截取页面内容，工具栏和切片按钮不进入图片
   const filter = (node) => !(node.classList && (node.classList.contains("no-export")));
@@ -49,17 +52,55 @@
     });
   }
 
+  /** 目录与导出文件名共用：「编号_标题」，标题取自本节实际的大标题 */
+  function sliceLabel(slice) {
+    const no = (slice.dataset.name || "").split("_")[0];
+    const t = slice.querySelector(TITLE);
+    const title = t ? t.textContent.replace(/\s+/g, "").trim() : (slice.dataset.name || "slice");
+    return { no, title, file: `${no}_${title}`.replace(/[\\/:*?"<>|]/g, "") };
+  }
+
+  /** 整页背景（背景线、噪点、纸边渐变）画在 .page 上，切片本身是透明的。
+      导出前把 .page 的背景按本切片在页内的位置原样搬到切片上，导出后还原。 */
+  function withPageBackground(slice) {
+    if (slice.classList.contains("cover")) return () => {};      // 封面自带不透明背景，页背景本来就被它盖住
+    const page = slice.closest(".page");
+    if (!page) return () => {};
+    const cs = getComputedStyle(page);
+    // 页本身没有背景（北极星之首：每节自带底色）时不搬，否则会用透明背景盖掉切片自己的底色
+    if (cs.backgroundImage === "none" && /^(transparent|rgba\(.*,\s*0\))$/.test(cs.backgroundColor)) return () => {};
+    const W = page.offsetWidth, H = page.offsetHeight, top = slice.offsetTop;
+    const split = (v) => v.split(/,(?![^(]*\))/).map((x) => x.trim());
+    const sizes = split(cs.backgroundSize).map((v) => v.split(/\s+/).map((u, i) =>
+      u.endsWith("%") ? (parseFloat(u) / 100) * (i ? H : W) + "px" : u).join(" "));
+    const pos = split(cs.backgroundPosition).map((v) => {
+      const [x, y] = v.split(/\s+/);
+      return `${x} calc(${y || "0px"} - ${top}px)`;
+    });
+    const keep = slice.getAttribute("style");
+    Object.assign(slice.style, {
+      backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage,
+      backgroundSize: sizes.join(", "), backgroundRepeat: cs.backgroundRepeat, backgroundPosition: pos.join(", "),
+    });
+    return () => (keep === null ? slice.removeAttribute("style") : slice.setAttribute("style", keep));
+  }
+
+  async function renderSlice(slice, scale) {
+    const restore = withPageBackground(slice);
+    try {
+      return await modernScreenshot.domToCanvas(slice, { scale, backgroundColor: BG, filter });
+    } finally {
+      restore();
+    }
+  }
+
   async function exportSlice(slice, opts) {
-    const name = slice.dataset.name || "slice";
+    const name = sliceLabel(slice).file;
     log(`${name}：${slice.offsetHeight}px`);
     const cuts = cutPositions(slice, opts.maxH);
     log(`  → ${cuts.length - 1} 张`);
 
-    const full = await modernScreenshot.domToCanvas(slice, {
-      scale: opts.scale,
-      backgroundColor: BG,
-      filter,
-    });
+    const full = await renderSlice(slice, opts.scale);
 
     const k = full.width / slice.offsetWidth; // 实际像素倍率
     for (let i = 0; i < cuts.length - 1; i++) {
@@ -114,9 +155,8 @@
   const nav = $("nav");
   const links = slices.map((s) => {
     const a = document.createElement("a");
-    const title = s.querySelector(".chapter h2, .cover-title h1");
-    const no = (s.dataset.name || "").split("_")[0];
-    a.innerHTML = `<i>${no}</i>${title ? title.textContent.trim() : s.dataset.name}`;
+    const { no, title } = sliceLabel(s);
+    a.innerHTML = `<i>${no}</i>${title}`;
     a.href = "#";
     a.addEventListener("click", (e) => { e.preventDefault(); s.scrollIntoView({ behavior: "smooth" }); });
     nav.appendChild(a);
@@ -129,6 +169,7 @@
     links.forEach((a, i) => a.classList.toggle("on", i === cur));
   };
   window.addEventListener("scroll", markCurrent, { passive: true });
+  window.__renderSlice = renderSlice;   // 供打包后的自检脚本调用（不影响页面）
   markCurrent();
 
   // 每个切片右上角的单独导出按钮

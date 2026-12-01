@@ -16,6 +16,7 @@
   --f-mono: Consolas, "Cascadia Mono", monospace;
   --page-w: 1080px;
   --pad-x: 96px;
+  --bg0: #040a12;   /* 导出底色（common/export.js 读取） */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #000; }

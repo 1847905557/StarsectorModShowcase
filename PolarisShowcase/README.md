@@ -2,23 +2,20 @@
 
 ## 目录
 
-- `src/`：可编辑的源文件，包括 `index.html`、`style.css`（全局与封面、舰队）、`chapters.css`（其余章节）和 `export.js`（导出）。
-- `assets/`：从 Mod 复制并预处理过的素材，由脚本生成，不要手改。
-- `vendor/`：modern-screenshot 4.7.0（MIT），负责 DOM 转 PNG。
-- `tools/prepare_assets.py`：从 Mod 目录重新生成 `assets/`。
-- `tools/gen_fleet.py`：生成「舰队」章节的阵列铭录和点名介绍。舰船名单、缩放倍率、点名的三艘都写在脚本开头。
-- `tools/calc_index.py`：计算「反向高科」点图用的指数（每部署点，中线技术 = 100）。
-- `tools/gen_blocks.py`：根据指数生成点图和数值表，根据 Mod 的 `polaris.tree` 生成特质树。
-- `tools/gen_arsenal.py`：生成「军械」章节的武器陈列，系列名单与每系列一句话写在脚本开头。
-- `tools/build.py`：把页面打包成单文件 `dist/北极星之首_详情页.html`。
+- `src/`：页面源文件。`index.html` 由 `tools/gen_full.py` 生成；样式是 `v2.css`、`full.css`、`redzone.css`，受限区 HTML 在 `parts/redzone.html`。
+- `assets/`：从 Mod 复制并预处理过的素材，由脚本生成，不要手改。`assets/shots/` 例外，放实机截图。
+- `tools/gen_full.py`：生成完整版 `src/index.html`，见下文「完整版（v3 起）」。
+- `tools/gen_v2.py`、`tools/v2geom.py`：样张生成脚本与线艺几何，`gen_full.py` 复用其中的封面、舰船队列和天青素公开部分。
+- `tools/gen_fleet.py`、`tools/gen_blocks.py`、`tools/gen_arsenal.py`、`tools/calc_index.py`：v1 的区块生成脚本。现在只作为数据来源被 `gen_full.py` / `gen_v2.py` 导入（舰船名单、点名、指数、武器系列）；v1 的区块标记已不在页面里，不要再单独运行。
+- `tools/prepare_assets.py`：从 Mod 目录重新生成 `assets/`。`tools/make_nebula.py`：生成星云贴片与整页星云场。
+- `tools/build.py`：打包成单文件 `dist/北极星之首_详情页.html`。打包逻辑、导出脚本和 modern-screenshot 在仓库根目录的 `common/`。
 
 ## 流程
 
 ```
 python -I tools/prepare_assets.py "D:/MyItems/Starsector/mods/Polaris_Prime"   # Mod 素材有更新时才需要
-python -I tools/gen_fleet.py      # 改了舰队名单或点名舰船后运行
-python -I tools/gen_blocks.py     # 改了指数样本或特质树后运行
-python -I tools/gen_arsenal.py    # 改了武器陈列后运行
+python -I tools/make_nebula.py   # 星云有变时
+python -I tools/gen_full.py      # 生成 src/index.html
 python -I tools/build.py
 ```
 
@@ -29,7 +26,7 @@ python -I tools/build.py
 
 ## 切片规则
 
-- 每个 `<section class="slice" data-name="…">` 导出一组 PNG，文件名前缀就是 `data-name`。
+- 每个 `<section class="slice" data-name="…">` 导出一组图片，文件名是「编号_本节大标题」，编号取 `data-name` 的前缀，与目录一致（如 `00_北极星之首`、`03_后-决战教条`）。
 - 某段的高度超过「单张最大高度」时，只在带 `data-cut` 的元素上沿切开。找不到切点才按最大高度硬切，日志里会提示。
 - 勾选「显示切点」可以在页面上看到所有可切位置。
 
@@ -48,7 +45,7 @@ python -I tools/build.py
 
 ## 版本管理
 
-每一版先存档再改，旧版永不覆盖：`python -I tools/save_version.py v<号>_<说明>`，存到 `versions/<名称>/`，含完整 src、tools、assets、vendor 和打包好的 dist。
+改动用仓库根目录的 git 记录。需要一份可独立打开的完整存档时：`python -I tools/save_version.py v<号>_<说明>`，存到 `versions/<名称>/`，含完整 src、tools、assets、common 和打包好的 dist，旧版永不覆盖。`versions/` 不进 git。
 
 - `v1_档案风`：第一版完整页面。
 - `v2.0_样张_星界线艺`：新方向样张（封面 / 目击到的舰船们 / 天青素公开部分），由 `tools/gen_v2.py` 生成 `src/sample_v2.html`，打包：`python -I tools/build.py sample_v2.html`。
@@ -85,7 +82,7 @@ python -I tools/build.py         # 打包为 dist/北极星之首_详情页.html
 - 样式：`src/v2.css`（基础与样张三节）、`src/full.css`（其余章节）、`src/redzone.css`（天青石受限区，v1 原样沿用）。
 - 受限区 HTML 在 `src/parts/redzone.html`，原样插在天青素公开部分之后。
 - 每节星场 `assets/v2/stars_<节>.svg`，种子见 `gen_full.py` 的 `STARS`。
-- 导出切片名固定为 `00_封面` 到 `10_致谢`。
+- `data-name` 固定为 `00_封面` 到 `10_致谢`；导出文件名取本节大标题，封面导出为 `00_北极星之首`。
 
 - `v3.0_完整版_星界线艺`：第一版完整篇幅。- `v3.1_完整版_台词圆弧与星系图接缝`：学院四段、学员三段台词改为沿一条圆弧排列；Triglav 星系图上沿淡入，恒星辉光改为整节渐变，消除截断。
 - `v3.2_完整版_学院台词并栏与接缝`：学院删前两段、台词移入左栏、删「主动调频」一条；核心特质去光晕；学员台词收紧；GREAT 居中单行；受限区底色改为真实元素遮罩渐隐；撤掉旧的逐节星云渐变，十处接缝亮度差均在 0.3 以内。

@@ -6,13 +6,15 @@ C = 版面组织：按威胁分级的主次构图
 """
 import random
 import re
-import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 
 D = Path(__file__).resolve().parent
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+sys.path.insert(0, str(D.parent.parent / "common"))
+import edge  # noqa: E402
+
 Y0, HH = 2380, 1340
 BG = (3, 10, 11)
 
@@ -22,10 +24,10 @@ def shot(html: str, out: Path, y: int, h: int, scale: float = 1, extra_css: str 
            f".toolbar,.slice-btn{{display:none !important}} {extra_css}</style></head>")
     tmp = D / "_shot.html"
     tmp.write_text(html.replace("</head>", css, 1), encoding="utf-8")
-    subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--force-device-scale-factor={scale}",
-                    f"--window-size=1080,{h}", "--virtual-time-budget=9000", f"--screenshot={out}", tmp.as_uri()],
-                   capture_output=True, timeout=180)
-    tmp.unlink(missing_ok=True)
+    try:
+        edge.screenshot(tmp, out, width=1080, height=h, scale=scale)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def noise(size, scale, seed):
