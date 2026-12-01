@@ -23,6 +23,31 @@ export class Section {
     window.addEventListener("resize", () => this.paper.resize());
   }
 
+  /** 各条在纸内的中心高度（不受 transform 影响，用 offsetTop 逐级累加到纸面） */
+  rowCenters(el) {
+    if (el._centers && el._w === window.innerWidth && el._h === window.innerHeight) return el._centers;
+    const rows = [...el.querySelectorAll("[data-r]")];
+    el._centers = rows.map((row) => {
+      let y = 0, n = row;
+      while (n && n !== el) { y += n.offsetTop; n = n.offsetParent; }
+      return { r: Number(row.dataset.r), c: y + row.offsetHeight / 2 };
+    }).sort((a, b) => a.r - b.r);
+    el._w = window.innerWidth; el._h = window.innerHeight;
+    return el._centers;
+  }
+
+  /** 当前阅读进度对应的重心高度：在相邻两条的中心之间平滑过渡 */
+  focusY(el, local) {
+    const cs = this.rowCenters(el);
+    if (!cs.length) return el.offsetHeight / 2;
+    let y = cs[0].c;
+    for (let i = 1; i < cs.length; i++) {
+      const v = smooth(clamp01((local - cs[i].r) / 0.08));
+      y += (cs[i].c - y) * v;
+    }
+    return y;
+  }
+
   apply(p) {
     const open = sample(this.t.paper, p);
     this.open = open;
@@ -38,10 +63,10 @@ export class Section {
         row.style.opacity = v;
         row.style.transform = `translateY(${(1 - v) * 10}px)`;
       }
-      // 纸面比视口高时，随阅读进度缓缓上移，最后一条停在视口下部
-      const over = Math.max(0, el.offsetHeight - window.innerHeight * 0.96);
+      // 视觉重心：纸面平移，让正在显出的那一条停在视口中线（报头单独出现时也在中线），重心不随纸长短跳动
+      const focusY = this.focusY(el, local);
       el.style.opacity = k;
-      el.style.transform = `translateY(${(1 - k) * 14 - over * local}px)`;
+      el.style.transform = `translateY(${(1 - k) * 14 + window.innerHeight * 0.5 - focusY}px)`;
     }
     for (const el of this.beats) {
       const [, a, b] = this.t.beats.find(([n]) => n === el.dataset.beat);
