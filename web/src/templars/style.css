@@ -176,9 +176,9 @@ body.capture * { transition: none !important; }
 .paper-bg { background-color: var(--bg0);
   background-image: var(--paper-lines), url("/templars/paper/grain.png"),
     linear-gradient(90deg, var(--paper-edge) 0, rgba(4, 13, 14, .5) 38px, transparent 110px, transparent calc(100% - 110px), rgba(4, 13, 14, .5) calc(100% - 38px), var(--paper-edge) 100%);
-  background-size: 100% 100%, 512px 1024px, 100% 100%;
-  background-repeat: no-repeat, repeat, no-repeat; }
-.prelude.paper-bg, .coda.paper-bg { background-attachment: fixed, scroll, scroll; }
+  /* 线束一张一屏高（100vh），上下两端对齐，纵向平铺也连续 */
+  background-size: 100% 100vh, 512px 1024px, 100% 100%;
+  background-repeat: repeat-y, repeat, no-repeat; }
 
 .paper { position: absolute; inset: 0; z-index: 5; pointer-events: none; --seam-glow: 0; }
 .paper .half { position: absolute; inset: 0; will-change: transform; }

@@ -33,14 +33,16 @@ const path = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}
 
 /**
  * 一屏高的线束。静态页的线在 1080 版心里走 x≈150 与 x≈930；视口比版心宽时，线移到版心两侧的留白里，
- * 不压住条目的十字与竖轴。jogA / jogR 为 45° 折移所在高度（0–1）。
+ * 不压住条目的十字与竖轴。每条线在一屏内折出去再折回来，上下两端 x 相同：
+ * 开场、舞台、收尾上下相接（以及一屏以上的纵向平铺）时线是连续的。
+ * jogA / jogR 为 [折出, 折回] 所在高度（0–1）。
  */
-export function linesSVG(w, h, { jogA = 0.62, jogR = 0.34 } = {}) {
+export function linesSVG(w, h, { jogA = [0.36, 0.7], jogR = [0.2, 0.52] } = {}) {
   const colW = Math.min(1080, w), col0 = (w - colW) / 2, k = colW / 1080;
   const margin = col0 * 0.55 + 60 * k;
-  const jog = (x0, x1, t) => {
-    const y = h * t, dx = x1 - x0;
-    return [[x0, -40], [x0, y], [x1, y + Math.abs(dx)], [x1, h + 40]];
+  const jog = (x0, x1, [t1, t2]) => {
+    const d = Math.abs(x1 - x0), y1 = h * t1, y2 = h * t2;
+    return [[x0, -40], [x0, y1], [x1, y1 + d], [x1, y2], [x0, y2 + d], [x0, h + 40]];
   };
   const A = jog(margin, margin + 50 * k, jogA), R = jog(w - margin, w - margin - 30 * k, jogR);
   let s = "";
