@@ -1,0 +1,402 @@
+/* ============================================================
+   各章节样式（舰队之外的章节）
+   ============================================================ */
+
+/* 小船行：收窄居中 */
+.ln-row.tight .ln-ships { justify-content: center; gap: 76px; }
+
+/* ---------- 正文通用 ---------- */
+.prose { max-width: 720px; margin: 0 auto; font-family: var(--f-serif); font-size: 17px; line-height: 2.15; color: #c3d6de; }
+.prose p + p { margin-top: 1.4em; }
+.prose em { font-style: normal; color: #eef7fa; }
+
+.epigraph { margin: 84px auto 0; max-width: 640px; text-align: center; }
+.epigraph .q { display: block; font-family: var(--f-serif); font-size: 22px; line-height: 1.9; color: #e3f1f6; letter-spacing: .08em; }
+.epigraph cite { display: block; margin-top: 18px; font-style: normal; font-size: 13px; color: var(--muted); letter-spacing: .12em; }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 76px; border-top: 1px solid var(--hair); }
+.facts div { padding: 30px 26px 4px 0; }
+.facts div + div { padding-left: 26px; border-left: 1px solid var(--hair); }
+.facts b { display: block; font-family: var(--f-serif); font-weight: 600; font-size: 30px; letter-spacing: .1em; color: #eef7fa; line-height: 1.4; }
+.facts span { font-size: 14px; color: var(--muted); }
+
+/* ---------- 设计取向 · 点图 ---------- */
+.chart-wrap { margin-top: 56px; }
+.legend { display: flex; gap: 28px; justify-content: flex-end; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.dotplot { display: block; overflow: visible; }
+.dotplot .grid { stroke: rgba(143,220,239,.08); stroke-width: 1; }
+.dotplot .base { stroke: rgba(143,220,239,.35); stroke-width: 1; }
+.dotplot .row  { stroke: rgba(143,220,239,.10); stroke-width: 1; }
+.dotplot .lead { stroke: #26a3cc; stroke-width: 2; opacity: .45; }
+.dotplot .tick { fill: #6f8792; font-family: var(--f-latin); font-size: 11px; letter-spacing: 1px; }
+.dotplot .mlabel { fill: #dbe9ef; font-family: var(--f-serif); font-size: 17px; letter-spacing: 3px; }
+.dotplot .mnote { fill: #6f8792; font-size: 11px; letter-spacing: 2px; }
+.dotplot .val { fill: #eef7fa; font-family: var(--f-latin); font-size: 14px; font-weight: 600; }
+.chart-foot { margin-top: 26px; font-size: 12px; line-height: 1.9; color: #5f7884; }
+
+.keel { display: grid; grid-template-columns: 64px 1fr; gap: 26px; align-items: start; margin-top: 70px; padding-top: 34px; border-top: 1px solid var(--hair); }
+.keel img { width: 64px; height: 64px; filter: drop-shadow(0 0 10px rgba(65,210,243,.4)); }
+.keel h4 { font-family: var(--f-serif); font-weight: 600; font-size: 20px; letter-spacing: .3em; }
+.keel p { margin-top: 8px; font-family: var(--f-serif); font-size: 15px; line-height: 2; color: #a9bec8; }
+
+/* ---------- 晶格颤振 · 量表 ---------- */
+.gauge { margin-top: 44px; }
+.gauge-track { position: relative; height: 2px; background: linear-gradient(90deg, rgba(143,220,239,.15), #26a3cc 50%, #8fdcef); }
+.gauge-track .tick { position: absolute; top: -9px; width: 1px; height: 20px; background: rgba(143,220,239,.6); }
+.gauge-track .tick.major { top: -16px; height: 34px; background: #8fdcef; box-shadow: 0 0 10px rgba(65,210,243,.7); }
+.gauge-nums { position: relative; height: 30px; margin-top: 24px; font-family: var(--f-latin); font-size: 12px; color: #6f8792; letter-spacing: 1px; }
+.gauge-nums span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.gauge-steps { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 44px; margin-top: 40px; }
+.gauge-steps .no { font-family: var(--f-latin); font-size: 11px; letter-spacing: .4em; color: var(--cyan-soft); }
+.gauge-steps h5 { margin-top: 8px; font-family: var(--f-serif); font-weight: 600; font-size: 22px; letter-spacing: .3em; }
+.gauge-steps p { margin-top: 12px; font-family: var(--f-serif); font-size: 15px; line-height: 2; color: #a9bec8; }
+.gauge-steps p b { font-weight: 500; color: #eef7fa; }
+
+/* ---------- 编队 · 机制条目 ---------- */
+.mechs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; row-gap: 52px; }
+.mech { display: grid; grid-template-columns: 40px 1fr; column-gap: 20px; }
+.mech img { width: 40px; height: 40px; opacity: .92; }
+.mech .kind { font-family: var(--f-latin); font-size: 10px; letter-spacing: .4em; color: var(--muted); text-transform: uppercase; }
+.mech h4 { font-family: var(--f-serif); font-weight: 600; font-size: 19px; letter-spacing: .25em; line-height: 1.6; }
+.mech p { grid-column: 2; margin-top: 6px; font-family: var(--f-serif); font-size: 14.5px; line-height: 1.95; color: #a9bec8; }
+
+/* ---------- Triglav · 行星 ---------- */
+.planets { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 36px; }
+.planet img { display: block; width: 100%; height: auto; box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 0 1px var(--hair); }
+.planet .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; }
+.planet h4 { font-family: var(--f-latin); font-weight: 400; font-size: 20px; letter-spacing: .3em; text-transform: uppercase; }
+.planet .meta span { font-size: 12px; color: var(--muted); letter-spacing: .16em; }
+.planet p { margin-top: 10px; font-family: var(--f-serif); font-size: 14.5px; line-height: 1.95; color: #a9bec8; }
+
+/* ---------- 北天极学院 ---------- */
+.academy-banner { margin: 0 calc(-1 * var(--pad-x)) 76px; position: relative; }
+.academy-banner img { display: block; width: 100%; height: auto; }
+.academy-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--ink) 0%, transparent 18%, transparent 62%, var(--ink) 100%); }
+.academy { display: grid; grid-template-columns: 1fr 434px; column-gap: 56px; align-items: start; }
+.academy .prose { margin: 0; }
+.tree { display: grid; grid-template-columns: repeat(7, 44px); gap: 10px; padding: 26px; border: 1px solid var(--hair); background: radial-gradient(circle at center, rgba(65,210,243,.07), transparent 70%); }
+.tree .cell { width: 44px; height: 44px; display: block; position: relative; }
+.tree .cell img { display: block; width: 44px; height: 44px; opacity: .55; }
+.tree .cell.vital img { opacity: 1; filter: drop-shadow(0 0 6px rgba(65,210,243,.7)); }
+.tree .cell.special img { opacity: .8; }
+.tree .cell.void::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: rgba(143,220,239,.25); transform: translate(-50%,-50%); }
+.tree-cap { margin-top: 14px; font-size: 12px; color: #5f7884; letter-spacing: .1em; }
+.quotes { margin-top: 84px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; row-gap: 46px; }
+.quotes blockquote { font-family: var(--f-serif); font-size: 16px; line-height: 2; color: #d3e3ea; }
+.quotes cite { display: block; margin-top: 8px; font-style: normal; font-size: 12px; line-height: 1.7; color: #6f8792; }
+
+/* ---------- 剧情 · 人物 ---------- */
+.story { display: grid; grid-template-columns: 420px 1fr; column-gap: 56px; align-items: end; }
+.story .figure { position: relative; height: 620px; }
+.story .figure img { position: absolute; left: 50%; bottom: 0; width: 470px; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+.story .figure::before { content: ""; position: absolute; left: 50%; top: 42%; width: 520px; height: 520px; transform: translate(-50%,-50%);
+  background: radial-gradient(circle, rgba(65,210,243,.20), transparent 62%); }
+.story .name { font-family: var(--f-latin); font-weight: 300; font-size: 42px; letter-spacing: .3em; line-height: 1.2; color: #eef7fa; }
+.story .role { margin-top: 6px; font-size: 13px; letter-spacing: .3em; color: var(--cyan-soft); }
+.story .prose { margin: 30px 0 0; font-size: 16px; }
+.faces { display: flex; gap: 14px; margin-top: 34px; }
+.faces img { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 1px var(--hair); }
+.lines { margin-top: 76px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; border-top: 1px solid var(--hair); padding-top: 34px; }
+.lines .q { display: block; font-family: var(--f-serif); font-size: 15.5px; line-height: 1.95; color: #c8dbe2; }
+.lines span { display: block; margin-top: 10px; font-size: 11px; letter-spacing: .3em; color: #5f7884; }
+.cast { display: grid; grid-template-columns: 96px 1fr; column-gap: 28px; align-items: center; margin-top: 70px; padding-top: 34px; border-top: 1px solid var(--hair); }
+.cast img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 1px var(--hair); }
+.cast h4 { font-family: var(--f-latin); font-weight: 300; font-size: 24px; letter-spacing: .3em; }
+.cast p { margin-top: 4px; font-family: var(--f-serif); font-size: 15px; line-height: 1.95; color: #a9bec8; }
+
+/* ---------- 机密 · [CELESTITE DETECTED] ---------- */
+.slice.classified { background: #010306; }
+.classified .chapter h2 { letter-spacing: .14em; padding-left: .14em; font-family: var(--f-latin); font-weight: 300; font-size: 40px; }
+.classified .chapter h2 .br { color: #3b4d56; }
+.signal { display: block; margin: 0 auto 70px; }
+.silhouettes { display: flex; justify-content: center; align-items: flex-end; gap: 34px; margin: 0 -40px; }
+.silhouettes figure { display: flex; flex-direction: column; align-items: center; }
+.silhouettes img { display: block; filter: drop-shadow(0 0 1px #3fb7dc) drop-shadow(0 0 1px #3fb7dc) drop-shadow(0 0 12px rgba(63,183,220,.45)); }
+.silhouettes figcaption { margin-top: 18px; font-family: var(--f-serif); font-size: 13px; letter-spacing: .3em; color: #6a8692; text-align: center; line-height: 1.6; }
+.silhouettes figcaption small { display: block; font-family: Consolas, monospace; font-size: 10px; letter-spacing: .1em; color: #3a4f58; }
+.unknown { margin: 70px auto 0; max-width: 560px; text-align: center; font-family: Consolas, var(--f-sans); font-size: 13px; color: #5f7884; letter-spacing: .08em; line-height: 2; }
+.unknown b { color: #9fb8c2; font-weight: 400; }
+.redact { display: inline-block; height: 1.05em; vertical-align: -.12em; background: #1a2730; }
+.sovereign { margin-top: 100px; }
+.sovereign .silhouettes img { filter: drop-shadow(0 0 1px #c9b27e) drop-shadow(0 0 1px #c9b27e) drop-shadow(0 0 12px rgba(201,178,126,.35)); }
+.sovereign .head { text-align: center; margin-bottom: 56px; }
+.sovereign .head b { font-family: var(--f-serif); font-weight: 600; font-size: 24px; letter-spacing: .6em; padding-left: .6em; color: #d9c497; }
+.sovereign .head span { display: block; margin-top: 6px; font-size: 11px; color: #7a6c4e; }
+
+/* ---------- 致谢与兼容 ---------- */
+.credits { display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; }
+.credits h4 { font-family: var(--f-latin); font-weight: 300; font-size: 11px; letter-spacing: .45em; color: var(--cyan-soft); text-transform: uppercase; margin-bottom: 20px; }
+.credits dl { display: grid; grid-template-columns: 112px 1fr; row-gap: 12px; font-size: 14.5px; line-height: 1.8; }
+.credits dt { color: var(--muted); letter-spacing: .1em; }
+.credits dd { color: #d3e3ea; }
+.credits dd small { display: block; color: #6f8792; font-size: 12.5px; }
+.credits .fine { grid-column: 1 / -1; margin-top: 60px; padding-top: 26px; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.9; color: #5f7884; }
+.closing { margin-top: 100px; text-align: center; }
+.closing img { width: 120px; filter: drop-shadow(0 0 14px rgba(65,210,243,.8)); }
+.closing p { margin-top: 30px; font-family: var(--f-serif); font-size: 18px; letter-spacing: .4em; padding-left: .4em; color: var(--cyan-soft); }
+
+.chart-table { width: 100%; margin-top: 30px; border-collapse: collapse; font-size: 12.5px; color: #6f8792; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: 6px 0; text-align: right; font-weight: 400; border-bottom: 1px solid rgba(143,220,239,.08); }
+.chart-table th:first-child, .chart-table td:first-child { text-align: left; color: #8aa3ae; }
+.chart-table td.hl { color: #eef7fa; }
+
+/* ---------- 封面：显卡要求单独成行 ---------- */
+.cover-notes dd + dd { margin-top: 4px; }
+.cover-notes dd.gpu { line-height: 1.75; }
+
+/* ---------- 战斗特性：颤振作为一项机制 ---------- */
+.trait-feature { margin: 72px 0; padding: 34px 0 6px; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.tf-head { display: grid; grid-template-columns: 40px 180px 1fr; column-gap: 20px; align-items: start; }
+.tf-head img { width: 40px; height: 40px; }
+.tf-head .kind { font-size: 10px; color: var(--muted); }
+.tf-head h4 { font-family: var(--f-serif); font-weight: 600; font-size: 22px; letter-spacing: .3em; line-height: 1.5; }
+.tf-head p { font-family: var(--f-serif); font-size: 15px; line-height: 2; color: #a9bec8; }
+.trait-feature .gauge-steps { margin-top: 28px; padding-bottom: 26px; }
+
+/* ---------- 天青素 ---------- */
+.materials { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; margin-top: 72px; }
+.material { padding-top: 26px; border-top: 1px solid var(--hair); position: relative; }
+.material::before { content: ""; position: absolute; left: 0; top: -1px; width: 36px; height: 1px; background: var(--cyan); }
+.material .grade { font-size: 10px; color: var(--cyan-soft); }
+.material h4 { margin: 8px 0 18px; font-family: var(--f-serif); font-weight: 600; font-size: 22px; letter-spacing: .3em; }
+.material blockquote { font-family: var(--f-serif); font-size: 14.5px; line-height: 1.95; color: #b9ccd5; }
+.material blockquote + blockquote { margin-top: 18px; }
+.material cite { display: block; margin-top: 4px; font-style: normal; font-size: 12px; color: #6f8792; }
+.public { max-width: 720px; margin: 84px auto 0; font-family: var(--f-serif); font-size: 17px; line-height: 2.15; color: #c3d6de; text-align: center; }
+.public em { font-style: normal; color: #eef7fa; }
+
+
+/* 天青素标本 */
+.specimen { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: -20px 0 56px; }
+.specimen .ring { width: 136px; height: 136px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--hair); box-shadow: inset 0 0 44px rgba(65,210,243,.14), 0 0 0 10px rgba(2,6,12,1), 0 0 0 11px rgba(143,220,239,.08); }
+.specimen img { display: block; filter: drop-shadow(0 0 14px rgba(65,210,243,.65)); }
+.specimen .latin { font-size: 10px; color: var(--muted); }
+
+/* 过渡 · 检索记录：逐行失效 */
+.probe { width: 520px; margin: 96px auto 0; padding-left: 22px; border-left: 1px solid var(--hair);
+  font-family: Consolas, var(--f-sans); font-size: 13px; line-height: 2.15; letter-spacing: .05em; color: #8aa3ae; }
+.probe .pl b { display: inline-block; width: 18px; color: var(--cyan-soft); font-weight: 400; }
+.probe .ok, .probe .pwarn, .probe .err { padding-left: 18px; }
+.probe .ok { color: #55707c; }
+.probe .pwarn { color: #b9ccd5; }
+.probe .err { color: #3fb7dc; letter-spacing: .12em; text-shadow: 0 0 8px rgba(63,183,220,.6); }
+
+/* 受限区域：硬切。底色骤暗，叠扫描线 */
+.redzone { position: relative; margin: 0 calc(-1 * var(--pad-x)) -112px; padding: 0 var(--pad-x) 112px;
+  background: repeating-linear-gradient(180deg, rgba(63,183,220,.035) 0 1px, transparent 1px 4px), #010306; }
+.tear { position: relative; margin: 0 calc(-1 * var(--pad-x)) 76px; padding: 0 var(--pad-x) 40px; text-align: center; }
+.glitch { position: relative; display: inline-block; font-family: var(--f-latin); font-weight: 300; font-size: 46px;
+  letter-spacing: .3em; padding-left: .3em; line-height: 1.3; color: #d6f3fb; text-shadow: 0 0 18px rgba(63,183,220,.5); }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; box-sizing: border-box; padding-left: .3em; background: #04121a; }
+.glitch::before { color: #3fb7dc; transform: translateX(-7px); clip-path: inset(22% 0 56% 0); }
+.glitch::after { color: #9feaff; transform: translateX(9px); clip-path: inset(66% 0 10% 0); }
+.tear-sub { display: flex; justify-content: space-between; max-width: 760px; margin: 30px auto 0; padding-top: 14px;
+  border-top: 1px solid rgba(63,183,220,.18); font-size: 12px; color: #55707c; letter-spacing: .2em; }
+.tear-sub .latin { font-size: 10px; color: #3a4f58; }
+.redzone .epigraph { margin-top: 70px; }
+
+/* 典藏款：银色剪影，位于太乙之上 */
+.collector { margin-top: 100px; }
+.collector .head { text-align: center; margin-bottom: 40px; }
+.collector .head b { font-family: var(--f-serif); font-weight: 600; font-size: 20px; letter-spacing: .6em; padding-left: .6em; color: #c8d3d8; }
+.collector .head span { display: block; margin-top: 6px; font-size: 11px; color: #5f6f76; }
+.collector .silhouettes img { filter: drop-shadow(0 0 1px #c8d3d8) drop-shadow(0 0 1px #c8d3d8) drop-shadow(0 0 12px rgba(200,211,216,.35)); }
+.collector .unknown { margin-top: 34px; }
+.sovereign { margin-top: 90px; }
+
+/* 传闻：唯一一次露面的名字。斜体、残影、虚线下划，像是从别人嘴里听来的 */
+.rumor { display: inline-block; transform: skewX(-12deg); margin: 0 .15em; padding: 0 .1em;
+  color: #a9c3cd; letter-spacing: .12em; border-bottom: 1px dotted rgba(143,220,239,.5);
+  text-shadow: 4px 0 0 rgba(143,220,239,.16), -4px 0 0 rgba(143,220,239,.08); }
+
+/* "只是不擅长。"：单独一行，留出停顿 */
+.prose .beat { margin-top: 1.1em; text-align: right; letter-spacing: .3em; }
+
+/* 诗篇来源：单独一行，略向右收 */
+.epigraph .q .src { display: block; margin-top: 10px; padding-right: 6%; text-align: right;
+  font-family: var(--f-sans); font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+
+.chart-foot p + p { margin-top: 2px; }
+
+
+/* 天青石威胁分级：体型越大，越难被读出 —— 模糊、信号断续、重影，最大者几乎没入黑暗。
+   遮罩作用在外扩的 .th-img 上，并以径向渐隐收边，避免模糊后出现矩形硬边 */
+.redzone .silhouettes .threat { position: relative; }
+.th-img { position: relative; padding: 36px; margin: -36px;
+  -webkit-mask-image: var(--mask, none); mask-image: var(--mask, none);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.th-img img { position: relative; display: block;
+  filter: drop-shadow(0 0 1px #3fb7dc) drop-shadow(0 0 1px #3fb7dc) drop-shadow(0 0 8px rgba(63,183,220,.4)) blur(var(--b, 0px));
+  opacity: var(--o, 1); }
+.th-img .ghost { position: absolute; left: 36px; top: 36px; }
+
+.threat.t1 { --b: 0px; }
+.threat.t2 { --b: .3px; }
+.threat.t3 { --b: .9px; --o: .9;
+  --mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%),
+          repeating-linear-gradient(180deg, #000 0 15px, rgba(0,0,0,.4) 15px 17px); }
+.threat.t4 { --b: 1.6px; --o: .8;
+  --mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%),
+          repeating-linear-gradient(180deg, #000 0 11px, rgba(0,0,0,.15) 11px 14px, #000 14px 23px, rgba(0,0,0,.4) 23px 26px); }
+.threat.t5 { --b: 3px; --o: .62;
+  --mask: radial-gradient(ellipse 50% 50% at 50% 48%, #000 45%, transparent 98%),
+          repeating-linear-gradient(180deg, #000 0 7px, rgba(0,0,0,.1) 7px 11px, #000 11px 19px, rgba(0,0,0,.25) 19px 21px); }
+.threat.t6 { --b: 4.5px; --o: .62;
+  --mask: radial-gradient(ellipse 48% 50% at 50% 45%, #000 30%, rgba(0,0,0,.5) 64%, transparent 94%),
+          repeating-linear-gradient(180deg, #000 0 5px, rgba(0,0,0,.08) 5px 9px, #000 9px 13px, rgba(0,0,0,.2) 13px 18px); }
+
+/* 重影：传感器无法锁定同一个位置 */
+.threat.t4 .ghost { transform: translate(5px, -2px); --o: .22; }
+.threat.t5 .ghost { transform: translate(-11px, 3px); --o: .26; }
+.threat.t6 .ghost { transform: translate(16px, -6px); --o: .22; }
+.threat.t6 .ghost.g2 { transform: translate(-20px, 8px) scale(1.04); --o: .14; }
+
+/* 最大者：周围的光被吸走（只有暗场，没有亮边），并叠加干扰扫描线 */
+.threat.t6::before { content: ""; position: absolute; left: 50%; top: 42%; width: 480px; height: 480px; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(0,0,0,.9) 0 32%, rgba(0,0,0,.5) 50%, transparent 70%); }
+.threat.t6 .th-img::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(63,183,220,.07) 0 1px, transparent 1px 3px); }
+.threat.t5 figcaption, .threat.t6 figcaption { opacity: .75; }
+.credits .fine p + p { margin-top: 2px; }
+
+
+/* ---------- 军械：两列紧凑陈列 ---------- */
+.arsenal { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; border-top: 1px solid var(--hair); }
+.ar-cell { display: grid; grid-template-columns: 150px 1fr; column-gap: 20px; align-items: center;
+  padding: 22px 0; border-bottom: 1px solid var(--hair); }
+.ar-guns { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+.ar-guns img { flex: none; display: block; max-width: none; filter: drop-shadow(0 0 8px rgba(65,210,243,.25)) drop-shadow(0 4px 8px rgba(0,0,0,.7)); }
+.ar-head { display: flex; align-items: baseline; gap: 12px; }
+.ar-head h4 { font-family: var(--f-serif); font-weight: 600; font-size: 19px; letter-spacing: .25em; line-height: 1.4; }
+.ar-head h4 small { margin-left: 8px; font-family: var(--f-latin); font-weight: 300; font-size: 9px; letter-spacing: .35em; color: var(--muted); text-transform: uppercase; }
+.ar-head .slot { padding: 0 7px; font-size: 10.5px; line-height: 18px; letter-spacing: .2em; border: 1px solid var(--hair); color: var(--muted); }
+.ar-head .slot.s-energy { border-color: rgba(65,210,243,.45); color: #8fdcef; }
+.ar-head .slot.s-ballistic { border-color: rgba(226,200,143,.4); color: #d9c497; }
+.ar-head .slot.s-missile { border-color: rgba(143,220,239,.25); color: #b9ccd5; }
+.ar-line { margin-top: 6px; font-family: var(--f-serif); font-size: 13.5px; line-height: 1.85; color: #a9bec8; }
+.ar-names { margin-top: 6px; font-size: 11px; color: #5f7884; letter-spacing: .04em; }
+
+/* 标题内连字符：收紧字距 */
+.chapter h2 .hy { letter-spacing: .08em; }
+
+/* 收束：红光在警示框处达到顶点，随后与信号一同沉入黑暗；底部与下一章底色衔接，没有硬边 */
+.closing-signal .flatline { display: block; margin: 110px auto 0; }
+.closing-signal .eor { margin-top: 18px; text-align: center;
+  font-family: Consolas, monospace; font-size: 11px; letter-spacing: .5em; padding-left: .5em; color: rgba(63,183,220,.4); }
+/* 隐藏舰船的开头：诗篇 */
+.hidden-intro { margin-top: 110px; }
+.hidden-intro .epigraph { margin-top: 0; }
+.hidden-intro + .collector { margin-top: 70px; }
+
+/* 受限区标题：去掉错位故障效果，改为冷静的系统提示 */
+.detect { display: inline-flex; align-items: center; gap: .9em;
+  font-family: var(--f-latin); font-weight: 300; font-size: 38px; letter-spacing: .42em; padding-left: .42em; line-height: 1.3;
+  color: #bfeaf6; text-shadow: 0 0 14px rgba(63,183,220,.35); }
+.detect .br { font-weight: 200; color: #3fb7dc; letter-spacing: 0; opacity: .8; }
+
+
+/* 受限区抬头：档案条目字段 + 表格方格式的检出对象。冷静，但像一张被填写过的表单 */
+.rec-head { display: flex; justify-content: center; gap: 0; margin-bottom: 34px;
+  font-family: Consolas, var(--f-sans); font-size: 12px; letter-spacing: .12em; color: #8aa3ae; }
+.rec-head > span { padding: 0 20px; border-left: 1px solid rgba(63,183,220,.22); }
+.rec-head > span:first-child { border-left: 0; }
+.rec-head em { font-style: normal; margin-right: 10px; color: #4f6873; letter-spacing: .2em; }
+.rec-head .live { color: #ff6b6b; }
+.rec-head .live em { color: #8a4a4a; }
+.rec-head .live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 9px; border-radius: 50%;
+  background: #ff4d4d; box-shadow: 0 0 8px rgba(255,60,60,.9); vertical-align: 1px; }
+
+/* 强制读取的后果：日志刷屏 → 时间戳回退 → 写入失控、行距坍缩成残影 → 写坏。
+   与上方检索记录同一列、同一条左侧竖线；细字、单色，只有出错处用暗红 */
+.breach { width: 520px; margin: 0 auto; padding: 0 0 0 22px; border-left: 1px solid var(--hair); text-align: left;
+  font-family: Consolas, var(--f-sans); font-size: 13px; line-height: 2.05; letter-spacing: .05em; color: #6f97a6; }
+.breach .bl { position: relative; white-space: pre; }
+.breach .ts { display: inline-block; width: 128px; color: #3f5a66; }
+.breach .n { margin-left: 18px; color: #8fb3c0; }
+.breach .bad { color: #b06060; }
+.breach .crush { color: rgba(111,151,166,.32); line-height: 1.6; }
+.breach .crush .ts { color: rgba(63,90,102,.4); }
+.breach .rot { margin-top: 26px; color: #9a6a6a; }
+.breach .rot .ts { color: #6a4646; }
+.breach .x { color: #c46a6a; }
+.breach .rd { display: inline-block; width: .6em; height: .95em; vertical-align: -.12em; background: #3a2226; }
+.breach .rd.w2 { width: 1.2em; } .breach .rd.w3 { width: 1.8em; }
+/* 单条切片：同色，只取中间一道细条向右错开 */
+.breach .gslice { position: absolute; left: 0; top: 0; transform: translateX(7px); clip-path: inset(44% 0 38% 0);
+  color: #b07878; }
+.breach .last { margin-top: 2px; opacity: .55; }
+.redzone .tear .rec-head { margin: 96px 0 0; }
+.redzone .tear .tear-sub { margin-top: 22px; }
+
+/* 受限区顶部：从检索记录的底色渐入，不留硬边 */
+.redzone { padding-top: 0; }
+.redzone::before { content: ""; position: absolute; left: 0; right: 0; top: -180px; height: 180px; pointer-events: none; background: linear-gradient(180deg, rgba(1,3,6,0), #010306); }
+.redzone > .tear { padding-top: 34px; }
+
+/* ---------- 检索 → 后果：一条完整的控制台序列 ---------- */
+.probe { margin: 96px auto 0; color: #b9ccd5; }
+.probe .pl { color: #b9ccd5; }
+.probe .r { padding-left: 18px; color: #7f9aa6; }
+.probe .r.hl { color: #dbe9ef; }
+.probe .r.err { color: #3fb7dc; letter-spacing: .12em; text-shadow: 0 0 8px rgba(63,183,220,.6); }
+/* 重复检索时开始变暗，承接下方的受限区 */
+.probe .d1 { opacity: .62; }
+.probe .d2 { opacity: .4; }
+.probe .d3 { opacity: .3; }
+.probe .r.err.d3 { opacity: .55; }
+
+/* 去掉之前叠在检索记录上的暗化遮罩；受限区底色改为自身渐入 */
+.redzone::before { content: none; }
+.redzone { background:
+  linear-gradient(180deg, #030a13 0, rgba(3,10,19,0) 240px),
+  repeating-linear-gradient(180deg, rgba(63,183,220,.035) 0 1px, transparent 1px 4px),
+  #010306; }
+
+/* 字段与封锁提示：与控制台同一列 */
+.redzone .tear .rec-head { width: 520px; margin: 72px auto 0; padding-left: 22px; justify-content: flex-start; text-align: left; }
+.redzone .tear .rec-head > span:first-child { padding-left: 0; }
+.sealed { width: 520px; margin: 22px auto 0; padding-left: 22px; text-align: left;
+  font-family: Consolas, var(--f-sans); font-size: 13px; line-height: 2.05; letter-spacing: .05em; color: #b9ccd5; }
+.sealed .ret { color: #eef9fc; text-shadow: 0 0 8px rgba(63,183,220,.45); }
+
+/* 检索与后果连成同一条控制台竖线；字段之间用留白而非竖线分隔 */
+.probe { padding-bottom: 34px; }
+.redzone > .tear { padding-top: 0; }
+.breach { padding-top: 34px; padding-bottom: 6px; }
+.redzone .tear .rec-head > span { border-left: 0; padding: 0 34px 0 0; }
+
+/* 强制读取之后立即开始刷屏 */
+.probe { padding-bottom: 14px; }
+.breach { padding-top: 10px; }
+
+/* 信号：带余辉的示波轨迹 */
+.signal, .closing-signal .flatline { display: block; margin-left: auto; margin-right: auto; filter: drop-shadow(0 0 4px rgba(63,183,220,.45)); }
+.probe .r { line-height: 1.9; }
+
+/* 强制读取的返回：无法解析的数据；随后开启时间戳，日志接管 */
+.probe .pl.d3 { opacity: .5; }
+.probe .r.hex { color: #6f8f9c; letter-spacing: .08em; }
+.probe .r.hex .q4 { color: #b06060; }
+.probe .r.ts-on { color: #8fb3c0; }
+
+/* 时间戳开启后立即接上日志 */
+.probe { padding-bottom: 4px; }
+.breach { padding-top: 4px; }
+
+/* 回传残片：与控制台同列、同字体；红色只落在"无"、截断处与半个 WARN 上 */
+.frag { position: relative; width: 520px; margin: 76px auto 0; padding: 4px 0 4px 22px; border-left: 1px solid var(--hair);
+  font-family: Consolas, var(--f-sans); font-size: 13px; line-height: 2.05; letter-spacing: .05em; color: #dbe9ef; text-align: left; }
+.frag::before { content: ""; position: absolute; left: -120px; right: -120px; top: -60px; bottom: -60px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 30% 50%, rgba(190,30,40,.13), rgba(190,30,40,.04) 55%, transparent 75%); }
+.frag .dim { color: #8aa3ae; }
+.frag .red { color: #ff5a5a; text-shadow: 0 0 8px rgba(255,60,60,.55); }
+.frag .cut { display: inline-block; width: 9em; height: 1.05em; vertical-align: -.15em; margin-left: 2px; background: #2a1116; }
+
+/* 残片之后：空几行，再继续回传，承接下方的隐藏舰船 */
+.frag .gap { height: 3.4em; }
+.frag .cont { color: #eef9fc; text-shadow: 0 0 8px rgba(63,183,220,.45); }
+.hidden-intro { margin-top: 90px; }

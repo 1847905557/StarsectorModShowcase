@@ -1,0 +1,129 @@
+/* ============================================================
+   各阶段
+   ============================================================ */
+
+/* ---------- 封面：十字竖臂在页底接上脊线 ---------- */
+.cover { height: 1400px; padding: 0; }
+.cover-bg { position: absolute; inset: 0 0 auto; height: 1500px; background: url("../assets/cover/hero.jpg") center top / 1080px 1500px no-repeat; }
+.cover-title { position: absolute; left: 0; right: 0; top: 1060px; text-align: center; }
+.cover-title .latin { font-size: 13px; letter-spacing: .9em; padding-left: .9em; color: var(--cyan-hi);  }
+.cover-title h1 { margin-top: 12px; font-weight: 700; font-size: 84px; line-height: 1.15;
+  letter-spacing: .3em; padding-left: .3em; color: #f6efec; text-shadow: 0 0 40px rgba(127, 0, 0, .95), 0 0 2px #000; }
+.cover-title .sub { margin-top: 10px; font-family: var(--f-old); font-size: 19px; letter-spacing: .26em; color: var(--cyan); }
+.cover-foot { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 44px; z-index: 2; }
+.cover-foot .l { color: #e0584a; font-size: 14px; letter-spacing: .3em; }
+.cover-foot .r { font-family: var(--f-mono); font-size: 11px; letter-spacing: .24em; color: var(--muted); padding-top: 3px; }
+
+/* ---------- 接触：舰队行列横跨脊线，大主教压在脊线上 ---------- */
+.fleet { position: relative; display: flex; align-items: center; height: 400px; margin: 0 calc(-1 * var(--pad-x)) 70px; }
+.fleet::before { content: ""; position: absolute; left: 24px; right: 24px; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hair-red) 15%, var(--hair-red) 85%, transparent); }
+.fleet .side { flex: 1 1 0; display: flex; align-items: center; }
+.fleet .side.a { justify-content: flex-end; }
+.fleet figure { position: relative; margin: 0 -16px; }
+.fleet img { display: block; }
+.fleet figcaption { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--f-sans); font-size: 12px; letter-spacing: .26em; color: var(--muted); }
+.fleet figure.mid figcaption { color: var(--cyan-hi); }
+
+/* 每艘舰船一行：左 = 应对建议，右 = 名号与一句话 */
+.ships .st { align-items: flex-start; }
+.ships .st + .st { margin-top: 26px; }
+.ships .r .sys { margin-top: 4px; font-family: var(--f-sans); font-weight: 300; font-size: 13px; color: var(--muted); }
+.ships .r .sys b { font-weight: 500; color: var(--cyan-hi); letter-spacing: .08em; }
+.ships .l .bounty { margin-top: 10px; }
+.ships .l .bounty b { display: block; font-family: var(--f-latin); font-weight: 700; font-size: 40px; line-height: 1.1; letter-spacing: .04em; color: #f3d9d2; text-shadow: 0 0 22px rgba(127, 0, 0, .9); }
+.ships .l .bounty b small { font-family: var(--f-serif); font-size: 15px; letter-spacing: .2em; margin-left: 8px; }
+.retinue .r .nm { font-size: 18px; }
+/* ---------- 交火：武器横轨跨过脊线，与舰队行列呼应 ---------- */
+.rail { position: relative; margin: 46px calc(-1 * var(--pad-x)) 0; padding: 0 20px; }
+.rail .row { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 6px; padding-bottom: 46px; }
+.rail .row::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 34px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hair) 8%, var(--hair) 92%, transparent); }
+.rail .row.tri { gap: 0; }
+.rail .row.tri .side { flex: 1 1 0; display: flex; align-items: flex-end; gap: 6px; }
+.rail .row.tri .side.l { justify-content: flex-end; padding-right: 6px; }
+.rail .row.tri .side.r { justify-content: flex-start; padding-left: 6px; }
+.rail .row.duo .side { gap: 22px; }
+.rail .row.duo .side.l { padding-right: 30px; }
+.rail .row.duo .side.r { padding-left: 30px; }
+.rail .row.r2 { margin-top: 20px; padding-bottom: 40px; gap: 14px; }
+.rail figure { position: relative; text-align: center; flex: 0 0 auto; }
+.rail img { display: block; margin: 0 auto; }
+.rail figcaption { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--f-latin); font-size: 8.5px; letter-spacing: .14em; color: var(--cyan); opacity: .8; text-transform: uppercase; }
+.rail figure.big figcaption { color: var(--cyan-hi); opacity: 1;  }
+.arms { margin-top: 54px; }
+.arms .r .nm { font-size: 19px; }
+.arms .r .nm + .latin { margin-top: 0; }
+
+/* ---------- 亚瑟之盾：同一艘十字军的三个状态横跨脊线，爆发态压在脊线上 ---------- */
+.triad { position: relative; display: flex; align-items: center; justify-content: center; margin: 0 calc(-1 * var(--pad-x)); padding-bottom: 34px; }
+.triad::before { content: ""; position: absolute; left: 24px; right: 24px; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hair-red) 15%, var(--hair-red) 85%, transparent); }
+.triad figure { position: relative; flex: 0 0 320px; margin: 0 -20px; text-align: center; }
+.triad img { display: block; width: 320px; height: auto; margin: -30px 0 -34px; }
+.triad figcaption { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--f-sans); font-size: 12px; letter-spacing: .26em; color: var(--muted); }
+.triad figure.mid figcaption { color: var(--cyan-hi); }
+.triad + .st { margin-top: 40px; }
+
+/* ---------- 圣战：编队序列在右，情报在左 ---------- */
+.host li { list-style: none; font-size: 17px; letter-spacing: .2em; line-height: 2; color: #eadcd8; }
+.host li i { font-style: normal; font-size: 13px; color: var(--dim); margin-right: .6em; letter-spacing: .1em; }
+
+/* ---------- 远离 ---------- */
+.final { text-align: center; }
+.final .w { display: table; margin: 0 auto; padding: 8px 48px; background: transparent;
+  font-weight: 600; font-size: 32px; line-height: 1.6; letter-spacing: .32em; color: #f4d9d2; text-shadow: 0 0 26px rgba(127, 0, 0, .9); }
+.final .latin { display: table; margin: 10px auto 0; padding: 0 30px; background: transparent; font-size: 12px; color: var(--cyan); }
+.colophon { margin-top: 72px; }
+.colophon dl > div + div { margin-top: 12px; }
+.colophon dt { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .3em; color: var(--dim); }
+.colophon .l dt { }
+.colophon dd { font-size: 14.5px; letter-spacing: .06em; color: #d9cdc9; }
+.colophon .r dd span { margin-left: 10px; font-family: var(--f-mono); font-size: 11px; color: var(--dim); }
+.colophon .end { margin-top: 64px; text-align: center; }
+.colophon .end .old { display: inline-block; padding: 4px 34px; background: transparent; font-size: 15px; color: var(--cyan); }
+.colophon .end small { display: block; margin-top: 2px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .3em; color: var(--dim); }
+
+/* ============================================================
+   导出工具栏（不参与导出）
+   ============================================================ */
+.toolbar {
+  position: fixed; top: 16px; right: 16px; z-index: 100;
+  width: 260px; padding: 14px 16px; max-height: calc(100vh - 32px); overflow-y: auto;
+  background: rgba(16, 7, 8, .96); border: 1px solid var(--hair);
+  font-family: var(--f-sans); font-weight: 400; font-size: 13px; line-height: 1.5; letter-spacing: 0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .5);
+}
+.toolbar h4 { font-size: 13px; letter-spacing: .3em; color: var(--cyan-hi); margin-bottom: 10px; }
+.toolbar label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); }
+.toolbar input, .toolbar select { width: 96px; background: var(--bg0); color: var(--text); border: 1px solid var(--hair); padding: 2px 6px; font-family: var(--f-mono); font-size: 13px; }
+.toolbar button { width: 100%; margin-top: 6px; padding: 7px 0; cursor: pointer; background: rgba(89, 171, 171, .12); color: var(--cyan-hi); border: 1px solid rgba(89, 171, 171, .45); font-family: var(--f-sans); font-size: 14px; letter-spacing: .2em; }
+.toolbar button:hover { background: rgba(89, 171, 171, .25); }
+.toolbar button:disabled { opacity: .5; cursor: wait; }
+.toolbar .log { margin-top: 10px; max-height: 160px; overflow: auto; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0; color: var(--muted); white-space: pre-wrap; }
+.toolbar .hint { margin-top: 8px; font-size: 11px; color: var(--dim); }
+.toolbar .nav-title { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.nav { display: flex; flex-direction: column; }
+.nav a { display: flex; gap: 10px; padding: 4px 6px; color: var(--muted); text-decoration: none; font-size: 13px; border-left: 2px solid transparent; }
+.nav a i { font-style: normal; font-family: var(--f-mono); font-size: 11px; color: var(--dim); width: 18px; }
+.nav a.on { color: var(--cyan-hi); border-left-color: var(--cyan); }
+.slice-btn { position: absolute; top: 12px; right: 12px; z-index: 50; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0;
+  background: rgba(16, 7, 8, .9); color: var(--cyan-hi); border: 1px solid rgba(89, 171, 171, .4); transition: opacity .15s; }
+.slice:hover .slice-btn { opacity: 1; }
+body.show-cuts [data-cut] { outline: 1px dashed rgba(240, 180, 160, .6); outline-offset: 6px; }
+
+/* 船体插件图标：与名号同一行，位于名号左侧 */
+.nm-ic { display: flex; align-items: center; gap: 12px; }
+.hm-ic { display: block; flex: 0 0 auto; width: 44px; height: 44px; image-rendering: pixelated; }
+.latin-ic { padding-left: 56px; }
+
+/* ---------- 目击记录：改装舰剪影，左右各一，隔着脊线 ---------- */
+.sight { display: flex; margin-top: 4px; }
+.sight figure { flex: 1 1 0; text-align: center; }
+.sight img { display: block; margin: 0 auto; }
+.sight figcaption { position: relative; margin-top: -46px; }
+.sight figcaption b { display: block; font-size: 20px; font-weight: 600; letter-spacing: .34em; padding-left: .34em; color: var(--text-hi); text-shadow: 0 0 14px rgba(0, 0, 0, .9); }
+.sight figcaption span { display: block; margin-top: 2px; font-family: var(--f-sans); font-size: 12px; letter-spacing: .2em; color: var(--muted); }

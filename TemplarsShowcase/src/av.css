@@ -1,0 +1,318 @@
+/* ============================================================
+   样张：「敌方舰级识别」电子先锋式编排（只作用于 .slice.av）
+   · 一屏一个重点：巨型标题 → 全家福 → 逐级加重的舰级条目 → 一块血红的终点
+   · 单一主声部：左侧编号窄栏 + 血红竖轴，右侧主读线
+   · 疏密对比：低 / 中威胁两两并排、紧凑；帕拉丁单列放大；大主教独占一块血红，条顿作为其随从收在块内
+   · 巨字只出现一次（ARCHBISHOP）；本节不画中轴
+   ============================================================ */
+
+.slice.av { --pad-x: 40px; padding: 72px 40px 64px; }
+.slice.av::before { display: none; }
+
+/* ---------- 裁切标记 / 竖排侧标 ---------- */
+.av-crop { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+.av-crop::before, .av-crop::after { content: ""; position: absolute; background: rgba(166, 239, 232, .55); }
+.av-crop::before { width: 22px; height: 1px; } .av-crop::after { width: 1px; height: 22px; }
+.av-crop.tl { left: 18px; top: 26px; }  .av-crop.tl::before, .av-crop.tl::after { left: 0; top: 0; }
+.av-crop.tr { right: 18px; top: 26px; } .av-crop.tr::before, .av-crop.tr::after { right: 0; top: 0; }
+.av-crop.bl { left: 18px; bottom: 22px; } .av-crop.bl::before, .av-crop.bl::after { left: 0; bottom: 0; }
+.av-crop.br { right: 18px; bottom: 22px; } .av-crop.br::before, .av-crop.br::after { right: 0; bottom: 0; }
+.av-rail { position: absolute; right: 22px; top: 84px; writing-mode: vertical-rl; font-family: var(--f-mono); font-size: 10px;
+  letter-spacing: .5em; color: var(--dim); white-space: nowrap; }
+
+/* ---------- 第一屏：巨型标题 ---------- */
+.av-head { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: end; }
+.av-code { grid-column: 1; display: flex; gap: 22px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .3em; color: var(--muted); }
+.av-code span:first-child { color: var(--cyan-hi); }
+.av-code .hot { color: #fff; background: #7f0000; padding: 0 10px; }
+.av-count { grid-column: 2; grid-row: 1; justify-self: end; margin-right: 40px; display: flex; align-items: flex-end; gap: 14px; }
+.av-count b { font-family: var(--f-latin); font-weight: 700; font-size: 64px; line-height: .8; color: var(--blood-hi); }
+.av-count span { font-family: var(--f-mono); font-size: 10.5px; line-height: 1.6; letter-spacing: .26em; color: var(--muted); }
+.av-title { grid-column: 1 / -1; margin: 30px 0 0 -6px; font-weight: 700; font-size: 150px; line-height: 1; letter-spacing: -.01em; color: var(--text-hi); white-space: nowrap;
+  text-shadow: -2px 0 0 rgba(192, 50, 42, .55), 2px 0 0 rgba(89, 171, 171, .45), 0 0 46px rgba(127, 0, 0, .7); }
+/* 题记与古英语同一行：题记在左，古英语在右，压住标题下沿 */
+.av-epi { grid-column: 1; grid-row: 3; margin-top: 22px; max-width: 540px; padding-left: 22px; border-left: 3px solid #7f0000; }
+.av-epi p { font-size: 18px; line-height: 1.6; color: #eadfdb; }
+.av-epi cite { display: block; margin-top: 4px; font-style: normal; font-family: var(--f-mono); font-size: 11px; letter-spacing: .3em; color: var(--dim); }
+.av-old { grid-column: 2; grid-row: 3; align-self: start; margin: -34px 46px 0 0; text-align: right; font-family: var(--f-old); font-size: 46px; line-height: 1; color: var(--cyan); }
+
+/* 全家福：收紧上下留白 */
+.slice.av .fleet { height: 340px; margin-top: 8px; margin-bottom: 34px; }
+
+/* ---------- 舰级条目：左编号窄栏 + 血红竖轴 + 右主读线 ---------- */
+.av-ships { position: relative; }
+.av-ships::before { content: ""; position: absolute; left: 150px; top: 0; bottom: 0; width: 3px; background: #7f0000; }
+.av-row { position: relative; display: flex; isolation: isolate; }
+.av-row + .av-row { margin-top: 46px; }
+.av-row .id { flex: 0 0 150px; padding: 2px 28px 0 0; text-align: right; font-family: var(--f-mono); }
+.av-row .id b { font-family: var(--f-latin); font-weight: 700; font-size: 32px; line-height: 1; color: var(--text-hi); }
+.av-row .id span { display: block; margin-top: 4px; font-size: 12px; letter-spacing: .2em; color: var(--dim); }
+.av-row .id i { display: block; margin-top: 10px; font-style: normal; font-size: 11px; letter-spacing: .24em; color: #e7a79c; }
+.av-row::after { content: ""; position: absolute; left: 142px; top: 15px; width: 19px; height: 3px; background: var(--cyan-hi); }
+.av-row .tx { flex: 1 1 0; min-width: 0; padding-left: 40px; }
+.av-row .tx.duo { display: flex; gap: 44px; }
+.av-row .cell { flex: 1 1 0; min-width: 0; }
+.av-row h3 { font-weight: 600; letter-spacing: .12em; color: var(--text-hi); line-height: 1.15; }
+.av-row h3 small { margin-left: 12px; font-size: 14px; font-weight: 400; letter-spacing: .2em; color: var(--muted); }
+.av-row .la { display: block; margin-top: 5px; font-family: var(--f-latin); font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--cyan); }
+.av-row p { margin-top: 10px; font-size: 15px; line-height: 1.75; color: #e0d5d1; }
+.av-row p em { font-style: normal; margin-right: 10px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; color: var(--blood-hi); }
+.av-row .sys { margin-top: 6px; font-family: var(--f-sans); font-weight: 300; font-size: 13px; color: var(--muted); }
+.av-row .sys b { font-weight: 500; color: var(--cyan-hi); letter-spacing: .08em; }
+
+/* 威胁条：发丝轨 + 血红实心段（--t / 5） */
+.threat { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.threat i { position: relative; flex: 0 0 180px; height: 1px; background: rgba(166, 239, 232, .25); }
+.threat i::after { content: ""; position: absolute; left: 0; top: -2px; height: 5px; width: calc(var(--t) * 20%); background: var(--blood-hi); }
+.threat span { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .26em; color: var(--muted); }
+
+/* 低威胁：并排、紧凑 */
+.av-row.compact h3 { font-size: 24px; }
+/* 中威胁：并排、名号放大 */
+.av-row.band h3 { font-size: 36px; }
+.av-row.band .threat i::after { box-shadow: 0 0 10px rgba(192, 50, 42, .7); }
+/* 帕拉丁：单列、再放大；竖轴刻度换成红 */
+.av-row.heavy h3 { font-size: 52px; }
+.av-row.heavy .threat i { flex-basis: 300px; }
+.av-row.heavy .threat i::after { box-shadow: 0 0 12px rgba(192, 50, 42, .8); }
+.av-row.heavy p { font-size: 16.5px; max-width: 720px; }
+.av-row.heavy::after { background: var(--blood-hi); width: 27px; left: 138px; top: 22px; }
+
+/* 终点：大主教 —— 本节唯一一块平涂血红，唯一一个巨字；条顿作为其随从收在块内 */
+.av-row.apex { margin: 56px -40px 0; padding: 44px 40px 40px; background: #4e0909; z-index: 0; }
+.av-row.apex::after { display: none; }
+.av-row.apex .id b, .av-row.apex h3 { color: #fff; }
+.av-row.apex h3 { font-size: 88px; letter-spacing: .1em; text-shadow: -2px 0 0 rgba(89, 171, 171, .5), 0 0 40px rgba(0, 0, 0, .5); }
+.av-row.apex h3 small { color: #e7a79c; font-size: 17px; }
+.av-row.apex .la { color: #f3d9d2; }
+.av-row.apex .ghost { position: absolute; right: -10px; top: 18px; z-index: -1; font-family: var(--f-latin); font-weight: 700; font-size: 180px;
+  line-height: 1; letter-spacing: .02em; white-space: nowrap; color: #5d0f0f; pointer-events: none; }
+.av-row.apex .threat i { flex-basis: 300px; background: rgba(255, 255, 255, .3); }
+.av-row.apex .threat i::after { background: #fff; }
+.av-row.apex .threat span, .av-row.apex .sys { color: #e7a79c; }
+.av-row.apex .sys b { color: #fff; }
+.av-row.apex .verdict { margin-top: 14px; font-size: 26px; line-height: 1.5; color: #fff; letter-spacing: .04em; }
+.av-row.apex .bounty { margin-top: 6px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .22em; color: #e7a79c; }
+.av-row.apex .retinue { display: flex; gap: 22px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(243, 217, 210, .25); max-width: 760px; }
+.av-row.apex .retinue > b { font-family: var(--f-latin); font-weight: 700; font-size: 22px; line-height: 1.2; color: #f3d9d2; }
+.av-row.apex .retinue h4 { font-weight: 600; font-size: 20px; letter-spacing: .14em; color: #fff; }
+.av-row.apex .retinue h4 span { margin-left: 14px; font-family: var(--f-latin); font-weight: 400; font-size: 10.5px; letter-spacing: .24em; color: #e7a79c; text-transform: uppercase; }
+.av-row.apex .retinue p { margin-top: 4px; font-size: 14.5px; color: #f3e3de; }
+.av-row.apex .retinue p em { color: #ffb4a8; }
+
+/* ---------- 舰图贴在各自条目里：同一比例（原全家福 ×0.9），从上往下由小到大 ---------- */
+.av-row .cell { display: flex; align-items: flex-start; gap: 22px; }
+.av-row .ct { flex: 1 1 0; min-width: 0; }
+.av-row .spr { flex: 0 0 auto; margin: 0; }
+.av-row .spr img { display: block; }
+.av-row.compact .spr, .av-row.band .spr { margin-top: -4px; }
+.av-row.heavy .cell { gap: 40px; align-items: center; }
+.av-row.heavy .ct { max-width: 620px; }
+/* 大主教：舰图压在血红块右侧，舰体后一圈暗晕把它从红底里托出来 */
+.av-row.apex .tx { max-width: 540px; position: relative; z-index: 1; }
+.av-row.apex .apex-spr { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); z-index: 0; }
+.av-row.apex .apex-spr::before { content: ""; position: absolute; inset: -60px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(10, 2, 2, .75), rgba(10, 2, 2, 0)); }
+.av-row.apex .retinue { align-items: flex-start; }
+.av-row.apex .retinue .spr { margin-top: -6px; }
+.av-row .cell .threat i { flex-basis: 120px; }
+.threat span { white-space: nowrap; }
+.slice.av .av-ships { margin-top: 64px; }
+.av-row.heavy .cell .threat i { flex-basis: 300px; }
+
+/* ============================================================
+   风格层：电子报告 + 礼拜文书（排版不动）
+   · 去海报：标题收小、辉光与错位收弱、去掉巨字与大红数字、血红块压暗
+   · 电子报告：等宽报头与字段、扫描线、发丝框角、SYS 字段
+   · 宗教：罗马数字配小十字、Uncial 拉丁名、朱红小标（rubric）、抄本式双细线、经文铭刻
+   ============================================================ */
+
+/* 报头：一行等宽字段，字段之间用短发丝分隔 */
+.av-code { gap: 14px; align-items: center; font-size: 11px; letter-spacing: .28em; }
+.av-code i { width: 18px; height: 1px; background: rgba(166, 239, 232, .3); }
+.av-code .hot { background: none; color: var(--blood-hi); padding: 0; border: 1px solid rgba(192, 50, 42, .6); padding: 0 8px; }
+.av-count { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 2px; align-items: baseline; margin-right: 40px;
+  font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .26em; color: var(--muted); }
+.av-count dt { text-align: right; }
+.av-count dd { font-family: var(--f-latin); font-weight: 700; color: var(--text-hi); letter-spacing: .2em; }
+.av-count dd:first-of-type { font-size: 22px; color: var(--blood-hi); }
+
+/* 标题：收小一档，辉光与错位都收弱 */
+.av-title { font-size: 112px; letter-spacing: .04em; margin-top: 40px;
+  text-shadow: -1px 0 0 rgba(192, 50, 42, .35), 1px 0 0 rgba(89, 171, 171, .3), 0 0 30px rgba(127, 0, 0, .5); }
+.av-old { font-size: 36px; margin-top: -22px; }
+
+/* 序号：罗马数字，头顶一枚小十字（与旗帜十字同形：等臂、臂中一道细缝） */
+.av-row .id b { position: relative; display: inline-block; font-weight: 400; font-size: 26px; letter-spacing: .14em; color: #eadfdb; padding-top: 20px; }
+.av-row .id b::before { content: ""; position: absolute; right: 50%; top: 0; width: 13px; height: 13px; margin-right: -6.5px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 13 13'><path d='M5 0h3v5h5v3H8v5H5V8H0V5h5z' fill='%2359abab'/><path d='M6.25 0h.5v13h-.5zM0 6.25h13v.5H0z' fill='%23030a0b'/></svg>") no-repeat; }
+.av-row .id span { font-family: var(--f-latin); font-size: 13px; letter-spacing: .14em; color: var(--muted); margin-top: 6px; }
+.av-row .id span::before { content: "· "; color: var(--dim); }
+.av-row.heavy .id b::before { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 13 13'><path d='M5 0h3v5h5v3H8v5H5V8H0V5h5z' fill='%23c0322a'/><path d='M6.25 0h.5v13h-.5zM0 6.25h13v.5H0z' fill='%23030a0b'/></svg>"); }
+
+/* 名号下的拉丁名：Uncial，配两道抄本式细线 */
+.av-row .la { font-family: var(--f-old); font-size: 13px; letter-spacing: .08em; text-transform: none; color: var(--cyan);
+  padding-bottom: 6px; background: linear-gradient(rgba(166, 239, 232, .22), rgba(166, 239, 232, .22)) 0 100% / 100% 1px no-repeat,
+  linear-gradient(rgba(166, 239, 232, .12), rgba(166, 239, 232, .12)) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+.av-row.band h3 { font-size: 32px; } .av-row.heavy h3 { font-size: 44px; }
+
+/* 朱红小标（rubric）：标签前一枚红色小方块，像抄本里的朱笔起首 */
+.av-row p em { color: var(--blood-hi); }
+.av-row p em::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 7px 2px 0; background: var(--blood-hi); transform: rotate(45deg); }
+
+/* 威胁条：读数改成报告字段 */
+.threat span { font-size: 10px; }
+.threat span::before { content: "THREAT "; color: var(--dim); }
+
+/* SYS 字段：战术系统像报告里的一行字段 */
+.av-row .sys::before { content: "SYS"; margin-right: 10px; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .24em; color: var(--dim);
+  border: 1px solid rgba(166, 239, 232, .2); padding: 0 5px; }
+
+/* 大主教：不再是海报色块 —— 压暗的血色底 + 扫描线 + 发丝内框与框角 + 顶部一行经文铭刻 */
+.av-row.apex { background: #2a0607 repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); padding-top: 64px; }
+.av-row.apex::before { content: ""; position: absolute; inset: 14px 18px; border: 1px solid rgba(231, 167, 156, .22); pointer-events: none; z-index: 0;
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 26px 26px no-repeat, linear-gradient(#000, #000) 100% 0 / 26px 26px no-repeat,
+                linear-gradient(#000, #000) 0 100% / 26px 26px no-repeat, linear-gradient(#000, #000) 100% 100% / 26px 26px no-repeat,
+                linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)); }
+.av-row.apex .inscr { position: absolute; left: 0; right: 0; top: 28px; text-align: center; font-family: var(--f-old); font-size: 14px; letter-spacing: .12em;
+  color: rgba(231, 167, 156, .55); z-index: 1; }
+.av-row.apex h3 { font-size: 72px; text-shadow: 0 0 24px rgba(127, 0, 0, .7); }
+.av-row.apex .id b { color: #f3d9d2; }
+.av-row.apex .la { color: #f3d9d2; background: linear-gradient(rgba(243, 217, 210, .28), rgba(243, 217, 210, .28)) 0 100% / 100% 1px no-repeat,
+  linear-gradient(rgba(243, 217, 210, .14), rgba(243, 217, 210, .14)) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+.av-row.apex .sys::before { color: #c98b81; border-color: rgba(243, 217, 210, .25); }
+.av-row.apex .threat span::before { color: #c98b81; }
+.av-row.apex .retinue > b { font-weight: 400; font-size: 18px; letter-spacing: .14em; }
+.av-row.apex .verdict { font-size: 23px; }
+.av-row .cell .threat i { flex-basis: 96px; }
+.av-row .cell .threat span::before { content: ""; }
+.av-row.heavy .cell .threat span::before { content: "THREAT "; }
+.av-row .sys { white-space: nowrap; }
+.av-row.apex .tx { max-width: 600px; }
+.av-row.apex .verdict { font-size: 22px; letter-spacing: .02em; }
+
+/* ============================================================
+   庄严化：用图形代替序号，舰船区块收窄颜色与字样
+   · 左栏不再写序号：只有一枚旗帜十字，随威胁加重而变大（常规青 → 帕拉丁红 → 大主教双色）
+   · 区块内只留：名号（亮）· 称号与系统（灰）· 拉丁名（青）· 正文（暖白）· 标签（红字）· 威胁条（红）
+   · 去掉 SYS 方框、朱笔菱形、威胁读数、拉丁名下的双线
+   ============================================================ */
+.av-row .id { padding-top: 6px; }
+.av-row .id .crest { display: inline-block; width: 22px; height: 22px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%2359abab'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%23030a0b'/></svg>") center / contain no-repeat; }
+.av-row.band .id .crest { width: 28px; height: 28px; }
+.av-row.heavy .id .crest { width: 36px; height: 36px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%23c0322a'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%23030a0b'/></svg>"); }
+.av-row.apex .id .crest { width: 46px; height: 46px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%23f3d9d2'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%232a0607'/></svg>"); }
+.av-row .id .org { display: block; margin-top: 14px; font-style: normal; font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; color: #e7a79c; }
+/* 竖轴上的刻度对准十字中心 */
+.av-row::after { top: 16px; }
+.av-row.band::after { top: 19px; }
+.av-row.heavy::after { top: 23px; }
+
+/* 区块内统一：标签只是红字，系统只是灰字，拉丁名只有一道细线 */
+.av-row p em::before { content: none; }
+.av-row p em { font-family: var(--f-serif); font-size: 12px; letter-spacing: .2em; margin-right: 12px; }
+.av-row .sys::before { content: none; }
+.av-row .sys, .av-row .sys b { font-family: var(--f-serif); font-weight: 400; font-size: 13px; color: var(--muted); letter-spacing: .06em; }
+.av-row .sys b { font-family: var(--f-latin); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+.av-row .la { background: linear-gradient(rgba(166, 239, 232, .2), rgba(166, 239, 232, .2)) 0 100% / 100% 1px no-repeat; }
+.av-row .cell .threat i, .av-row .threat i { flex-basis: 100%; }
+.av-row .threat { margin-top: 12px; }
+.av-row .threat span { display: none; }
+
+/* 标题上方报头：统一为一种灰，只有「极高」一处红字；去掉青色时间码与红框 */
+.av-code, .av-code span:first-child { color: var(--muted); }
+.av-code i { background: rgba(214, 203, 199, .18); }
+.av-code .hot { border: 0; padding: 0; color: var(--blood-hi); }
+.av-count, .av-count dd, .av-count dd:first-of-type { color: var(--muted); }
+.av-count dd:first-of-type { font-size: 18px; color: var(--text); }
+
+/* ============================================================
+   铺开到全部小节（与「敌方舰级识别」同一套逻辑）
+   ============================================================ */
+.slice.av.first { padding-top: 104px; }
+.slice.av + .slice.av { padding-top: 96px; }
+.av-head > .av-old:nth-child(3) { grid-row: 3; }          /* 无题记时：古英语仍在标题右下 */
+
+/* 条目列表：与舰级条目同一结构（左十字窄栏 + 血红竖轴 + 右主读线） */
+.av-list { position: relative; margin-top: 64px; }
+.av-list::before { content: ""; position: absolute; left: 150px; top: 0; bottom: 0; width: 3px; background: #7f0000; }
+.av-row .note { margin-top: 6px; font-family: var(--f-sans); font-weight: 300; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+.av-row b.hi { font-weight: 400; color: #f2cfc7; }
+.av-row.plain h3 { font-size: 30px; }
+.av-row.plain + .av-row.plain { margin-top: 34px; }
+
+/* 结语：与条目同一左缘，大字 + 拉丁一行 */
+.av-decree { margin: 64px 0 0 190px; }
+.av-decree .w { font-weight: 600; font-size: 40px; line-height: 1.5; letter-spacing: .2em; color: #f4d9d2; text-shadow: 0 0 26px rgba(127, 0, 0, .9); }
+.av-decree .la { display: block; margin-top: 10px; font-family: var(--f-old); font-size: 18px; letter-spacing: .1em; color: var(--cyan); }
+
+/* 武器陈列：不受本节左栏影响，仍以页面中线对称 */
+.slice.av .rail { margin-top: 56px; }
+.av-creed { margin: 6px 0 0 190px; }
+.av-creed small { display: block; font-family: var(--f-mono); font-size: 11px; letter-spacing: .24em; color: var(--dim); }
+.av-creed .la { display: block; margin-top: 8px; font-family: var(--f-old); font-size: 16px; letter-spacing: .08em; color: var(--cyan-hi); }
+.av-creed q { display: block; margin-top: 4px; quotes: none; font-size: 21px; letter-spacing: .26em; color: #dff6f2; }
+.av-creed + .av-list { margin-top: 70px; }
+
+/* 无毁湖光：本节的血红终点块（不带经文） */
+.av-row.apex.arms-apex { padding-bottom: 48px; }   /* 顶部留白与大主教块一致，容纳经文铭刻 */
+.av-row.apex .note { color: #e7c3bb; }
+.av-row.apex.arms-apex .apex-spr { right: 150px; }
+
+/* 晶格三态：图在左，同一宽度；图下一行小字说明状态 */
+.av-row.lattice .cell { gap: 30px; align-items: flex-start; }
+.av-row.lattice .spr { margin: -26px -10px -30px -26px; text-align: center; }
+.av-row.lattice .spr figcaption { margin-top: -18px; font-family: var(--f-sans); font-size: 12px; letter-spacing: .26em; color: var(--muted); }
+.av-row.heavy.lattice .spr figcaption { color: var(--cyan-hi); }
+.av-row.lattice + .av-row.lattice { margin-top: 40px; }
+.av-row.heavy.lattice h3 { font-size: 40px; }
+
+/* 圣战编队：竖排名单，每项前一枚小十字 */
+.av-row .host li { list-style: none; display: flex; align-items: baseline; gap: 14px; font-size: 17px; letter-spacing: .2em; line-height: 2.05; color: #eadcd8; }
+.av-row .host li::before { content: ""; flex: 0 0 9px; height: 9px; transform: translateY(-1px);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%2359abab'/></svg>") center / contain no-repeat; }
+.av-row .host li i { font-style: normal; font-size: 12px; letter-spacing: .14em; color: var(--dim); }
+
+/* 目击剪影：紧接在「改装舰」条目之下 */
+.slice.av .sight { margin: 18px 0 0 150px; }
+
+/* 实机截图：通栏，宽度与正文一致 */
+.slice.av .shot { margin: 64px -16px 0; }
+
+/* 结尾：名单两栏，与条目同一左缘 */
+.av-colo { display: flex; gap: 80px; margin: 56px 0 0 190px; }
+.av-colo dl > div + div { margin-top: 12px; }
+.av-colo dt { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .3em; color: var(--dim); }
+.av-colo dd { font-size: 14.5px; letter-spacing: .06em; color: #d9cdc9; }
+.av-colo dd span { margin-left: 10px; font-family: var(--f-mono); font-size: 11px; color: var(--dim); }
+.av-end { margin: 64px 0 40px 190px; }
+.av-end .la { display: block; font-family: var(--f-old); font-size: 18px; letter-spacing: .08em; color: var(--cyan); }
+.av-end small { display: block; margin-top: 4px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .3em; color: var(--dim); }
+/* 标题较长的小节：古英语另起一行靠右，不压标题 */
+.av-head.wide .av-old { margin-top: 6px; }
+/* 重条目的正文与其它条目同一字号 */
+.av-row.heavy p { font-size: 15px; }
+.av-row.heavy .note { font-size: 13.5px; }
+/* 目击剪影：两枚落在两侧背景线之间 */
+.slice.av .sight { margin: 18px 0 0 0; padding: 0 200px 0 190px; justify-content: space-between; }
+.slice.av .sight figure { flex: 0 0 auto; }
+
+/* 武器陈列：罗兰单独成条后，其余 13 件按尺寸两行，各自居中，等距排列（不再留中线空位） */
+.rail .row.even { display: flex; justify-content: center; align-items: flex-end; gap: 34px; }
+.rail .row.even.r2 { gap: 40px; margin-top: 20px; }
+.slice.av .rail + .av-list { margin-top: 56px; }
+/* 罗兰：重条目里收一段外壳铭文 */
+.av-row .inscript { margin-top: 16px; padding-left: 16px; border-left: 1px solid rgba(166, 239, 232, .25); }
+.av-row .inscript small { display: block; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .24em; color: var(--dim); }
+.av-row .inscript .la { margin-top: 6px; font-size: 15px; color: var(--cyan-hi); background: none; padding-bottom: 0; }
+.av-row .inscript .q { display: block; margin-top: 2px; quotes: none; font-size: 19px; letter-spacing: .26em; color: #dff6f2; }
+.av-row.heavy + .av-row.apex { margin-top: 56px; }
+.av-row.heavy .cell.top { align-items: flex-start; gap: 30px; }
+.av-row .la + .note { margin-top: 10px; }
+/* 晶格三态：图缩小，与缩短后的条目文字高度相当 */
+.av-row.lattice .spr { margin: -18px -6px -22px -18px; }
+.av-row.lattice .spr figcaption { margin-top: -12px; }
+.av-row.lattice + .av-row.lattice { margin-top: 32px; }

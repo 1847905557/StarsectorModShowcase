@@ -1,0 +1,15 @@
+# 版本存档：留在磁盘上，不进 git
+versions/
+
+# 打包产物：python -I tools/build.py 重新生成
+dist/
+
+# 小样与自检截图（脚本照样提交）
+**/comps/*.png
+**/comps/*.jpg
+
+# 临时文件与缓存
+_shot.html
+_measure.html
+__pycache__/
+*.pyc

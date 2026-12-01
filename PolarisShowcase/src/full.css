@@ -1,0 +1,288 @@
+/* ============================================================
+   北极星之首 · 完整版（v3）在 v2.css 之上补充的章节样式
+   原则：线条为主体、无框无卡片；给人读的字分两级（宋体读物 / 黑体小字），装饰性文字不抢读物
+   ============================================================ */
+:root {
+  --ink: #01030a; --hair: rgba(143,220,239,.18); --muted: #8199a4; --cyan-soft: #8fdcef;
+  --serif-read: "Source Han Serif SC Light", "Source Han Serif SC", var(--f-serif);
+  --sans-read: "Source Han Sans CN Light", var(--f-sans);
+}
+/* 新章节的星场由 .stars 提供；样张沿用的三节仍用 ::before */
+.arrival::before, .doctrine::before, .arsenal::before, .traits::before, .system::before,
+.academy::before, .story::before, .credits::before { content: none; }
+.stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-size: 1080px 2600px; background-repeat: repeat-y; }
+.slice > svg.art { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+.slice.celestine { overflow: hidden; }
+
+/* 共用：宋体读物 / 黑体小字 */
+.prose p + p { margin-top: 1.2em; }
+.prose em { font-style: normal; color: #f2fafc; }
+.scale-note { margin-top: 26px; text-align: center; font-family: var(--sans-read); font-weight: 300; font-size: 12.5px; letter-spacing: .24em; color: #7f97a2; }
+.latin.k { font-size: 10px; color: var(--cyan); }
+
+/* ---------- 实机截图：无框，四周淡入深空 ---------- */
+.shots { display: flex; gap: 32px; margin-top: 80px; }
+.shots + .shots { margin-top: 32px; }
+.shot { flex: 1; min-width: 0; }
+.shot img, .shot .shot-ph { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.shot.wide { margin: 0 calc(-1 * var(--pad-x) + 40px); }
+.shot img { -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
+                    mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); }
+.shot-ph { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(ellipse at center, rgba(143,220,239,.05), transparent 70%);
+  outline: 1px dashed rgba(143,220,239,.16); outline-offset: -1px;
+  font-family: var(--sans-read); font-size: 13px; letter-spacing: .3em; color: #5d7783; }
+.shot-ph::after { content: attr(data-path); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0; color: #3d525c; }
+.shot figcaption { display: flex; align-items: baseline; gap: 14px; margin-top: 14px; padding-left: 4px; }
+.shot figcaption b { font-family: var(--serif-read); font-weight: 300; font-size: 17px; letter-spacing: .24em; color: #e6f0f3; }
+.shot figcaption span { font-family: var(--sans-read); font-size: 12.5px; letter-spacing: .14em; color: #8ea5af; }
+.shot.wide figcaption { padding-left: calc(var(--pad-x) - 40px); }
+
+/* ============================================================ Ⅰ 来者 */
+.arrival .chapter { margin-left: 360px; }
+.arrival .prose { margin: 0 0 0 360px; max-width: 528px; }
+.epi { max-width: 660px; margin: 120px auto 0; text-align: center;
+  font-family: var(--serif-read); font-weight: 300; font-size: 22px; line-height: 2; letter-spacing: .08em; color: #e3eef2; }
+.epi::before, .epi::after { content: ""; display: block; width: 1px; height: 54px; margin: 0 auto 30px; background: linear-gradient(transparent, rgba(207,234,243,.4)); }
+.epi::after { margin: 30px auto 0; background: linear-gradient(rgba(207,234,243,.4), transparent); }
+.facts { position: relative; display: flex; justify-content: space-between; margin-top: 110px; padding-top: 50px; }
+.facts > svg { position: absolute; left: 0; top: 0; }
+.facts .fx { width: 260px; text-align: center; }
+.facts .fx:nth-of-type(1) { margin-top: 26px; }
+.facts .fx:nth-of-type(3) { margin-top: 26px; }
+.facts b { display: block; font-family: var(--f-serif-thin); font-weight: 200; font-size: 34px; letter-spacing: .12em; line-height: 1.4; color: #f2fafc; }
+.facts span { display: block; margin-top: 10px; font-family: var(--sans-read); font-weight: 300; font-size: 13.5px; line-height: 1.85; color: #a7bbc4; }
+
+/* ============================================================ Ⅲ 后-决战教条 */
+.chapter h2 .hy { letter-spacing: .06em; }
+.doctrine .prose { margin: 0 0 0 auto; max-width: 600px; }
+.chart { margin-top: 70px; }
+.radar { display: block; margin: 0 auto; overflow: visible; }
+.radar .mlabel { fill: #dbe7eb; font-family: var(--serif-read); font-size: 17px; letter-spacing: 3px; }
+.radar .mnote { fill: #7f97a2; font-family: var(--sans-read); font-size: 11.5px; letter-spacing: 2px; }
+.radar .val { fill: #f2fafc; font-family: var(--f-latin); font-size: 15px; }
+.legend { display: flex; justify-content: center; gap: 30px; margin-top: 10px; font-family: var(--sans-read); font-size: 12.5px; color: #a7bbc4; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.chart-foot { max-width: 640px; margin: 22px auto 0; text-align: center; font-family: var(--sans-read); font-weight: 300; font-size: 12px; line-height: 1.9; color: #7f97a2; }
+.keel { display: flex; align-items: center; gap: 30px; max-width: 640px; margin: 96px auto 0; }
+.keel-art { position: relative; width: 120px; height: 120px; flex: none; }
+.keel-art svg, .keel-art img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.keel-art img { filter: drop-shadow(0 0 10px rgba(143,220,239,.45)); }
+.keel h4 { font-family: var(--f-serif-thin); font-weight: 200; font-size: 26px; letter-spacing: .32em; color: #f2fafc; }
+.keel p { margin-top: 10px; font-family: var(--sans-read); font-weight: 300; font-size: 14.5px; line-height: 1.95; color: #b3c6ce; }
+
+/* ============================================================ Ⅳ 炮口与发射台 */
+.armory { display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 46px; }
+.arm { width: 424px; display: flex; gap: 22px; align-items: center; }
+.arm:nth-child(4n+2), .arm:nth-child(4n+3) { transform: translateY(18px); }
+.arm-guns { width: 150px; flex: none; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+.arm-guns img { flex: none; max-width: none; display: block; filter: drop-shadow(0 0 8px rgba(143,220,239,.22)); }
+.arm-text { min-width: 0; }
+.arm-head { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.arm-head h4 { font-family: var(--f-serif-thin); font-weight: 200; font-size: 23px; letter-spacing: .26em; color: #f2fafc; line-height: 1.3; }
+.arm-head .latin { font-size: 9px; letter-spacing: .38em; color: #6f8792; }
+.arm-head .slot { margin-left: auto; font-family: var(--sans-read); font-size: 11px; letter-spacing: .2em; }
+.slot.s-energy { color: #8fdcef; } .slot.s-ballistic { color: #d9c497; } .slot.s-missile { color: #b9ccd5; }
+.traj { display: block; margin: 6px 0 4px; }
+.arm p { font-family: var(--sans-read); font-weight: 300; font-size: 13.5px; line-height: 1.85; color: #b3c6ce; }
+
+/* ============================================================ Ⅴ 浸染至蓝 */
+.traits .prose { margin: 0 auto 0 0; max-width: 620px; }
+.prose .beat { margin-top: 1.1em; text-align: right; letter-spacing: .3em; }
+.flutter { display: flex; gap: 40px; align-items: center; margin: 100px calc(-1 * var(--pad-x) + 30px) 0 calc(-1 * var(--pad-x) + 10px); }
+.fl-art { flex: none; }
+.spiral { display: block; }
+.fl-text { flex: 1; padding-right: 60px; }
+.fl-head { display: flex; align-items: center; gap: 16px; }
+.fl-head img { filter: drop-shadow(0 0 8px rgba(143,220,239,.4)); }
+.fl-head .latin { font-size: 10px; color: var(--cyan); }
+.fl-head h4 { font-family: var(--f-serif-thin); font-weight: 200; font-size: 30px; letter-spacing: .32em; color: #f2fafc; line-height: 1.3; }
+.fl-lede { margin: 18px 0 26px; font-family: var(--serif-read); font-weight: 300; font-size: 16px; line-height: 2; color: #d0dee3; }
+.step { position: relative; padding-left: 22px; margin-top: 22px; }
+.step::before { content: ""; position: absolute; left: 0; top: 10px; width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgba(207,234,243,.55); }
+.step:nth-child(4)::before { background: #8fdcef; box-shadow: 0 0 8px rgba(143,220,239,.8); border-color: transparent; }
+.step .latin { font-size: 9.5px; color: #6f8792; }
+.step h5 { margin-top: 2px; font-family: var(--serif-read); font-weight: 300; font-size: 19px; letter-spacing: .3em; color: #eef6f8; }
+.step p { margin-top: 4px; font-family: var(--sans-read); font-weight: 300; font-size: 14px; line-height: 1.9; color: #b3c6ce; }
+.step p b { font-weight: 400; color: #eef6f8; }
+.mechs { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 46px; margin-top: 110px; padding: 40px 0; }
+.mechs > svg.net { position: absolute; left: calc(-1 * var(--pad-x)); top: -20px; z-index: -1; }
+.mech { width: 404px; display: flex; gap: 20px; }
+.mech:nth-of-type(even) { transform: translateY(30px); }
+.mech-ico { position: relative; width: 40px; height: 40px; flex: none; margin-top: 4px; }
+.mech-ico::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1px solid rgba(207,234,243,.22); }
+.mech-ico img { display: block; opacity: .95; }
+.mech .latin { font-size: 9.5px; color: #6f8792; }
+.mech h4 { font-family: var(--serif-read); font-weight: 300; font-size: 20px; letter-spacing: .26em; color: #eef6f8; line-height: 1.6; }
+.mech p { margin-top: 4px; font-family: var(--sans-read); font-weight: 300; font-size: 14px; line-height: 1.9; color: #b3c6ce; }
+
+/* ============================================================ Ⅵ Triglav：一张以真实轨道次序画出的星系图 */
+.orrery { position: relative; margin: 10px calc(-1 * var(--pad-x)) 0; }
+.orrery > svg { position: absolute; left: 0; top: 0; }
+.pw { position: absolute; border-radius: 50%; overflow: hidden; box-shadow: 0 0 40px rgba(143,220,239,.10); }
+.pw img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pw.ghost { opacity: .32; filter: blur(1.2px) saturate(.6); box-shadow: none;
+  -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 72%); mask-image: radial-gradient(circle, #000 40%, transparent 72%); }
+.pt { position: absolute; width: 360px; }
+.pt.l { text-align: right; }
+.pt h4 { display: inline; font-family: var(--f-latin); font-weight: 300; font-size: 22px; letter-spacing: .34em; text-transform: uppercase; color: #f2fafc; }
+.pt span { margin-left: 14px; font-family: var(--sans-read); font-size: 12.5px; letter-spacing: .16em; color: var(--cyan); }
+.pt.l span { margin-left: 14px; }
+.pt p { margin-top: 10px; font-family: var(--sans-read); font-weight: 300; font-size: 14px; line-height: 1.9; color: #b3c6ce; }
+
+/* ============================================================ Ⅶ 北天极学院 */
+.banner { position: relative; margin: 0 calc(-1 * var(--pad-x)) 80px; }
+.banner img { display: block; width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 62%, transparent 100%), linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+          mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 62%, transparent 100%), linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.ac { display: flex; gap: 50px; align-items: flex-start; }
+.ac .prose { flex: 1; margin: 0; }
+.ac-tree { flex: none; margin-right: -20px; }
+.ctree { position: relative; }
+.ctree svg { position: absolute; inset: 0; }
+.ctree img { position: absolute; display: block; opacity: .55; }
+.ctree img.special { opacity: .8; }
+.ctree img.vital { opacity: 1; filter: drop-shadow(0 0 6px rgba(143,220,239,.7)); }
+.tree-cap { margin-top: 14px; text-align: center; font-family: var(--sans-read); font-weight: 300; font-size: 12.5px; letter-spacing: .1em; color: #8ea5af; }
+.quotes { position: relative; height: 470px; margin-top: 100px; }
+.quotes blockquote { position: absolute; width: 410px; font-family: var(--serif-read); font-weight: 300; font-size: 16.5px; line-height: 2; color: #dbe7eb; }
+.quotes cite { display: block; margin-top: 8px; font-style: normal; font-family: var(--sans-read); font-size: 12px; line-height: 1.75; color: #8199a4; }
+.quotes .q0 { left: 0; top: 0; }
+.quotes .q1 { right: 0; top: 46px; }
+.quotes .q2 { left: 86px; top: 248px; }
+.quotes .q3 { right: 40px; top: 300px; }
+
+/* ============================================================ Ⅷ 一名普通学员 */
+.st { display: flex; align-items: flex-end; gap: 30px; }
+.st-fig { position: relative; width: 500px; height: 660px; flex: none; margin-left: -50px; }
+.st-fig .halo { position: absolute; inset: 0; }
+.st-fig img { position: absolute; left: 50%; bottom: 0; width: 470px; height: auto; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+.st-text { flex: 1; padding-bottom: 40px; }
+.st .name { font-family: var(--f-latin); font-weight: 300; font-size: 40px; letter-spacing: .32em; color: #f2fafc; line-height: 1.2; }
+.st .role { margin-top: 8px; font-family: var(--sans-read); font-size: 13px; letter-spacing: .3em; color: var(--cyan); }
+.st .prose { margin: 28px 0 0; max-width: none; }
+.faces { display: flex; gap: 16px; margin-top: 30px; }
+.faces img { width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(207,234,243,.2), 0 0 0 6px rgba(1,3,10,1), 0 0 0 7px rgba(207,234,243,.08); }
+.lines { position: relative; height: 260px; margin-top: 90px; }
+.lines .ln { position: absolute; width: 330px; }
+.lines .l0 { left: 20px; top: 0; } .lines .l1 { left: 330px; top: 92px; } .lines .l2 { right: 0; top: 16px; }
+.lines .q { display: block; font-family: var(--serif-read); font-weight: 300; font-size: 16px; line-height: 1.95; color: #dbe7eb; }
+.lines .when { display: block; margin-top: 8px; font-family: var(--sans-read); font-size: 11.5px; letter-spacing: .3em; color: #8199a4; }
+.cast { display: flex; align-items: center; gap: 28px; max-width: 640px; margin: 70px 0 0 auto; }
+.cast img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(207,234,243,.2), 0 0 0 8px rgba(1,3,10,1), 0 0 0 9px rgba(207,234,243,.08); }
+.cast h4 { font-family: var(--f-latin); font-weight: 300; font-size: 24px; letter-spacing: .32em; color: #f2fafc; }
+.cast p { margin-top: 6px; font-family: var(--sans-read); font-weight: 300; font-size: 14.5px; line-height: 1.95; color: #b3c6ce; }
+
+/* ============================================================ Ⅸ 天青素：受限区接在公开部分之后 */
+.celestine .descend { display: none; }
+.celestine .probe { margin-top: 110px; }
+
+/* ============================================================ Ⅹ 致谢 */
+.cr { display: flex; gap: 70px; }
+.cr > div { flex: 1; }
+.cr h4 { font-size: 11px; color: var(--cyan); margin-bottom: 22px; }
+.cr dl { display: grid; grid-template-columns: 116px 1fr; row-gap: 12px; font-family: var(--sans-read); font-weight: 300; font-size: 14px; line-height: 1.8; }
+.cr dt { color: #8199a4; letter-spacing: .08em; }
+.cr dd { color: #d0dee3; }
+.cr dd small { display: block; color: #8199a4; font-size: 12.5px; }
+.fine { margin-top: 64px; font-family: var(--sans-read); font-weight: 300; font-size: 12px; line-height: 1.9; color: #7f97a2; }
+.fine p + p { margin-top: 2px; }
+.closing { position: relative; height: 640px; margin: 40px calc(-1 * var(--pad-x)) -110px; text-align: center; }
+.closing > svg { position: absolute; left: 0; top: -40px; }
+.closing img { position: absolute; left: 50%; top: 400px; width: 118px; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 12px rgba(143,220,239,.85)) drop-shadow(0 0 48px rgba(143,220,239,.3)); }
+.closing p { position: absolute; left: 0; right: 0; top: 520px; font-family: var(--serif-read); font-weight: 300; font-size: 18px; letter-spacing: .44em; padding-left: .44em; color: #c9dde4; }
+
+/* v3.0 修正：双曲线轨道在引言前淡出，不穿过读物；台词三条不重叠；龙骨说明不断孤字 */
+.arrival > svg.art { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 52%, transparent 64%); mask-image: linear-gradient(180deg, #000 0, #000 52%, transparent 64%); }
+.lines { height: 300px; }
+.lines .l0 { left: 20px; top: 0; } .lines .l1 { left: 300px; top: 150px; } .lines .l2 { right: 0; left: auto; top: 30px; width: 300px; }
+.keel { max-width: 760px; }
+.keel p { text-wrap: pretty; }
+
+/* v3.1 台词沿圆弧排列（替代原来无轴线的散放） */
+.arcq { position: relative; height: auto; }
+.arcq .aq-arc { position: absolute; left: 0; top: 0; overflow: visible; }
+.aq { position: absolute; }
+.aq .q { display: block; font-family: var(--serif-read); font-weight: 300; font-size: 16.5px; line-height: 1.95; color: #dbe7eb; text-wrap: pretty; }
+.aq .c { display: block; margin-top: 6px; font-family: var(--sans-read); font-weight: 300; font-size: 12px; line-height: 1.75; color: #8199a4; }
+.lines.arcq .aq .c { letter-spacing: .3em; }
+.quotes.arcq { margin-top: 110px; }
+.lines.arcq { margin-top: 80px; }
+
+/* Triglav 恒星辉光：整节背景上的径向渐变，四周自然淡出 */
+.system::after { background: radial-gradient(ellipse 46% 22% at 50% 15%, rgba(143,220,239,.10), transparent 72%); }
+/* 星系图上沿：轨道与小行星带在顶部 260px 内淡入，不再被 SVG 边界切成直线 */
+.orrery > svg { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 260px); mask-image: linear-gradient(180deg, transparent 0, #000 260px); }
+/* 圆弧两端淡出，不碰上下的人物与头像 */
+.arcq .aq-arc path { }
+.arcq .aq-arc { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 60px, #000 calc(100% - 80px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 60px, #000 calc(100% - 80px), transparent 100%); }
+.aq .c { text-wrap: balance; }
+.quotes.arcq .aq { width: 560px !important; }
+
+/* v3.2 学院：左栏 = 一段说明 + 沿弧排列的四段台词，右栏 = 特质树 */
+.ac { align-items: stretch; }
+.ac-left { flex: 1; min-width: 0; }
+.ac-left .prose { margin: 0; }
+.ac-left .quotes.arcq { margin-top: 44px; }
+.ac-left .quotes.arcq .aq { width: 380px !important; }
+.ac-left .aq .q { font-size: 15.5px; line-height: 1.9; }
+.ac-left .aq .c { margin-top: 4px; font-size: 11.5px; }
+/* 特质树：核心特质只做细环，不再加光，图标保持清晰 */
+.ctree img.vital { filter: none; }
+/* 学员台词：紧凑 */
+.lines.arcq { margin-top: 44px; }
+.lines.arcq .aq .q { line-height: 1.7; }
+.lines.arcq .aq .c { margin-top: 2px; }
+.cast { margin-top: 30px; }
+/* GREAT：整体左移，描述保持一行 */
+.cast { max-width: none; margin-left: 150px; margin-right: 0; }
+.cast p { white-space: nowrap; }
+/* GREAT：整块居中 */
+.cast { width: fit-content; margin-left: auto; margin-right: auto; }
+
+/* 天青素受限区：深色底改由伪元素承担，上下两端长距离渐隐，
+   顶部从公开部分的星云里慢慢沉下去，底部再慢慢浮回与「致谢」相同的深空 */
+.celestine .redzone { background: none; padding-bottom: 380px; }
+.celestine .redzone::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(63,183,220,.035) 0 1px, transparent 1px 4px), #010306;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 420px, #000 calc(100% - 420px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 420px, #000 calc(100% - 420px), transparent 100%); }
+/* 导出引擎不支持伪元素上的遮罩：改为直接用带透明度的渐变作底，扫描线只铺在中段 */
+.celestine .redzone::before { content: none; }
+.celestine .redzone { background:
+  repeating-linear-gradient(180deg, rgba(63,183,220,.035) 0 1px, transparent 1px 4px) 0 420px / 100% calc(100% - 840px) no-repeat,
+  linear-gradient(180deg, rgba(1,3,6,0) 0, rgba(1,3,6,.6) 180px, #010306 420px, #010306 calc(100% - 420px), rgba(1,3,6,.6) calc(100% - 180px), rgba(1,3,6,0) 100%); }
+/* 受限区底色：真实元素 + 遮罩，上下各 420px 渐隐（扫描线随之一起淡出，不留硬边） */
+.celestine .redzone { background: none; }
+.rz-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(63,183,220,.035) 0 1px, transparent 1px 4px), #010306;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 420px, #000 calc(100% - 420px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 420px, #000 calc(100% - 420px), transparent 100%); }
+/* 旧的逐节星云渐变（星云场出现之前的做法）：导出时不受遮罩约束，会在节的上下沿被切断；星云场已承担氛围，撤掉 */
+.fleet, .celestine { --neb: none; }
+.slice:not(.cover)::after { background: none; }
+.system::after { background: none; }
+/* 天青素很长：星场纵向重复 */
+.celestine::before { background-repeat: repeat-y; }
+/* 受限区底色：渐隐拉长并做缓动，避免肉眼可见的分界 */
+.rz-bg {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.18) 160px, rgba(0,0,0,.5) 320px, rgba(0,0,0,.82) 480px, #000 640px,
+                      #000 calc(100% - 760px), rgba(0,0,0,.82) calc(100% - 560px), rgba(0,0,0,.5) calc(100% - 380px), rgba(0,0,0,.18) calc(100% - 190px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.18) 160px, rgba(0,0,0,.5) 320px, rgba(0,0,0,.82) 480px, #000 640px,
+                      #000 calc(100% - 760px), rgba(0,0,0,.82) calc(100% - 560px), rgba(0,0,0,.5) calc(100% - 380px), rgba(0,0,0,.18) calc(100% - 190px), transparent 100%); }
+.celestine .redzone { padding-bottom: 560px; }
+/* 压暗从控制台开始：底色向上延伸到检索记录顶部，在检索记录这一段里缓慢压暗，进入受限区时已接近全暗 */
+.rz-bg { top: -700px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.22) 220px, rgba(0,0,0,.48) 440px, rgba(0,0,0,.74) 660px, rgba(0,0,0,.92) 860px, #000 1040px,
+                      #000 calc(100% - 760px), rgba(0,0,0,.82) calc(100% - 560px), rgba(0,0,0,.5) calc(100% - 380px), rgba(0,0,0,.18) calc(100% - 190px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.22) 220px, rgba(0,0,0,.48) 440px, rgba(0,0,0,.74) 660px, rgba(0,0,0,.92) 860px, #000 1040px,
+                      #000 calc(100% - 760px), rgba(0,0,0,.82) calc(100% - 560px), rgba(0,0,0,.5) calc(100% - 380px), rgba(0,0,0,.18) calc(100% - 190px), transparent 100%); }
+/* 致谢是全页最后一节：星云场与星轨在页面底部淡出，不被图片下沿切断 */
+.credits .field { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 520px), transparent 100%);
+                          mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 520px), transparent 100%); }
+.closing > svg { -webkit-mask-image: radial-gradient(ellipse 52% 50% at 50% 49%, #000 55%, transparent 100%);
+                         mask-image: radial-gradient(ellipse 52% 50% at 50% 49%, #000 55%, transparent 100%); }
+/* 星云场长 32000px，页面超过这个高度时会在末尾露出边界；致谢底部另做一次淡出作保险 */

@@ -1,0 +1,147 @@
+/* ============================================================
+   圣殿骑士团 Continued · 详情页
+   版式：主 KV 之下是一整张连续的“电子信纸”，各阶段只是信里的小节。
+   · 纸：氧化酒红底 + 纸纹；旗帜红只从两侧边缘洇入。
+   · 脊线：封面十字竖臂向下延伸，改为旗帜式双线（中间一道细缝）。
+   · 左 .l = 星域的声音（暗红，贴脊线右对齐）；右 .r = 骑士团的声音（青光）。
+   · 纹样即引导：节点向文字伸出折线连接线；强调分三级，线越粗越红越危险。
+   · 纹样只在文字区之外，且设对比度上限，不喧宾夺主。
+   ============================================================ */
+
+@font-face { font-family: "Cinzel"; src: url("../fonts/Cinzel.ttf") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "Uncial Antiqua"; src: url("../fonts/UncialAntiqua-Regular.ttf") format("truetype"); }
+
+:root {
+  --bg0: #030a0b;            /* 信纸：深青黑 */
+  --bg-out: #020606;         /* 纸外：更深 */
+  --paper-edge: #040d0e;     /* 纸边 */
+  --blood: #7f0000;
+  --blood-hi: #c0322a;
+  --cyan: #59abab;
+  --cyan-hi: #a6efe8;
+  --spine: rgba(140, 220, 214, .5);
+  --spine-hi: #7fcac4;       /* 脊线：不透明的十字青 */
+  --spine-slit: #a3241e;     /* 脊线中缝：血红 */
+  --hair: rgba(150, 220, 215, .14);
+  --hair-red: rgba(192, 50, 42, .3);
+  --trace-crit: rgba(150, 232, 224, .72);
+  --text: #d6cbc7;
+  --text-hi: #f3ede9;
+  --muted: #8a7b78;
+  --dim: #5a4c4a;
+
+  --f-serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "SimSun", serif;
+  --f-sans: "Source Han Sans CN", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --f-latin: "Cinzel", "Trajan Pro", serif;
+  --f-old: "Uncial Antiqua", serif;
+  --f-mono: "Consolas", "Cascadia Mono", monospace;
+
+  --page-w: 1080px;
+  --pad-x: 56px;
+  --gut: 40px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg-out); }
+body {
+  color: var(--text);
+  font-family: var(--f-serif);
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.8;
+  letter-spacing: .01em;
+  -webkit-font-smoothing: antialiased;
+}
+/* 一整张长信：.page 统一铺纸，小节本身无底色，所以切片边界处纸面连续 */
+.page { width: var(--page-w); margin: 0 auto; position: relative; isolation: isolate;
+  background-color: var(--bg0);
+  background-image:
+    url("bg.svg"),
+    url("../assets/paper/grain.png"),
+    linear-gradient(90deg, var(--paper-edge) 0, rgba(4, 13, 14, .5) 38px, transparent 110px, transparent calc(100% - 110px), rgba(4, 13, 14, .5) calc(100% - 38px), var(--paper-edge) 100%);
+  background-size: 1080px auto, 512px 1024px, 100% 100%;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-position: 0 0, 0 0, 0 0; }
+/* bg.svg 由 tools/make_bg.py 按页面实测位置生成：线稿本身是背景，并在阶段标题与重点行处引导视线 */
+
+/* 小节：只负责内边距与脊线、边缘折线轨 */
+.slice { position: relative; overflow: hidden; padding: 84px var(--pad-x); background: transparent; }
+.slice.cover { background: #020708; }
+.slice.cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg0)); }
+/* 纸的上沿：一道旗帜式折线收口，让纸看起来是从 KV 下“展”出来的；下沿是它的上下镜像，作为结尾 */
+.slice.first { padding-top: 120px; }
+.slice > .lip { position: absolute; top: 0; left: 0; right: 0; height: 22px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='22' viewBox='0 0 1080 22' preserveAspectRatio='none'><path d='M0 6 H150 L170 16 H410 L430 6 H650 L670 16 H910 L930 6 H1080' fill='none' stroke='%238cdcd6' stroke-opacity='.45' stroke-width='1.4'/></svg>") center / 100% 100% no-repeat; }
+.slice > .lip.end { top: auto; bottom: 0; transform: scaleY(-1); }
+/* 脊线：中间一道青线，两侧各一道暗血红发丝（1px + 2px + 1px）。
+   整根画在一张以中轴为镜像的矢量图里：边框与渐变会按设备像素各自取整，在 125% / 150% 缩放下左右差 1px；
+   矢量按覆盖率抗锯齿，几何对称则像素也对称 */
+.slice:not(.cover)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; margin-left: -4px; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' preserveAspectRatio='none'><rect x='0' y='0' width='1' height='8' fill='%23862019'/><rect x='7' y='0' width='1' height='8' fill='%23862019'/><rect x='3' y='0' width='2' height='8' fill='%237fcac4'/></svg>") 0 0 / 8px 100% no-repeat; }
+.slice.first::before { top: 6px; }
+.slice.last::before { bottom: 6px; }
+/* 沿脊线的一道微光 */
+.slice:not(.cover)::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: none; }
+
+/* ---------- 文字 ---------- */
+.latin { font-family: var(--f-latin); font-weight: 400; letter-spacing: .26em; text-transform: uppercase; }
+.old { font-family: var(--f-old); letter-spacing: .06em; }
+.log { font-family: var(--f-mono); font-size: 11px; letter-spacing: .22em; color: var(--blood-hi); }
+
+/* ---------- 站点：脊线两侧的一行。左 = 星域，右 = 骑士团 ---------- */
+.st { position: relative; display: flex; }
+.st > .l, .st > .r { flex: 1 1 0; min-width: 0; }
+.st > .l { padding-right: var(--gut); text-align: right; }
+.st > .r { padding-left: var(--gut); }
+.st p, .st .note { text-wrap: pretty; }
+.st + .st { margin-top: 30px; }
+.st.dot::before { content: ""; position: absolute; left: 50%; top: 10px; width: 7px; height: 7px; margin-left: -3.5px;
+  border-radius: 50%; background: var(--bg0); border: 1px solid var(--cyan-hi); z-index: 1; }
+/* 连接线：从节点横出，45° 退一格，再横出，把视线引向这一行 */
+.st.dot::after { content: ""; position: absolute; left: calc(50% + 7px); top: 13px; width: 26px; height: 12px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='12' viewBox='0 0 26 12'><path d='M0 .8 H8 L14 6.8 H26' fill='none' stroke='%238cdcd6' stroke-opacity='.3' stroke-width='1'/></svg>") no-repeat; }
+/* 强调·警告：线加粗，红端帽 */
+/* 强调·危急：双线 + 折角括框（括住右栏标题） */
+.l .log { display: block; margin-bottom: 2px; }
+.l p + p { margin-top: 6px; }
+.l em { font-style: normal; color: #f2cfc7; }
+.r .note { margin-top: 6px; font-family: var(--f-sans); font-weight: 300; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+.r .nm { font-weight: 600; font-size: 23px; line-height: 1.3; letter-spacing: .14em; color: var(--text-hi); }
+.r .nm small { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.r .nm + .latin { display: block; margin-top: 2px; font-size: 10.5px; color: var(--cyan); }
+/* ---------- 阶段标记：脊线上的标签耳 + 战斗日志时间 + 一句完整的话 ---------- */
+.ph { position: relative; margin-bottom: 44px; }
+.ph .knot { display: block; width: 360px; height: 26px; margin: 0 auto 12px; position: relative;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='26' viewBox='0 0 360 26'><g fill='none' stroke-width='1.4'><path d='M0 13 H116 L130 3 H160 L170 13 H190 L200 3 H230 L244 13 H360' stroke='%238cdcd6' stroke-opacity='.55'/><path d='M0 13 H116 L130 23 H160 L170 13 H190 L200 23 H230 L244 13 H360' stroke='%23c0322a' stroke-opacity='.5'/></g><circle cx='180' cy='13' r='3' fill='%23a6efe8'/></svg>") center / 360px 26px no-repeat;
+}
+.ph .st .l .log { margin: 0; }
+.ph .st .r .old { font-size: 15px; color: var(--cyan); line-height: 1.6; }
+.ph h2 { position: relative; display: table; margin: 12px auto 0; padding: 4px 40px;
+  background: transparent;
+  font-weight: 600; font-size: 40px; line-height: 1.35; letter-spacing: .16em; color: var(--text-hi); text-align: center; }
+/* 小节之间不再另起一页 */
+.slice + .slice { padding-top: 56px; }
+
+/* 骑士团铭文：站在脊线右侧，出处在左侧 */
+.creed .r .latin { display: block; font-size: 11px; letter-spacing: .14em; color: var(--cyan-hi); text-shadow: 0 0 12px rgba(120, 220, 210, .45); }
+.creed .r q { display: block; margin-top: 4px; quotes: none; font-size: 21px; letter-spacing: .26em; color: #dff6f2; }
+.creed .l small { display: block; padding-top: 3px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .22em; color: var(--dim); }
+
+/* 题记：取自战例的一句话，脊线左侧，不展开故事 */
+.epi .l p { font-size: 17px; color: #eadfdb; }
+.epi .l small { display: block; margin-top: 4px; font-family: var(--f-sans); font-size: 12px; letter-spacing: .16em; color: var(--dim); }
+
+/* ---------- 实机截图：通栏，脊线在图上方断开 ---------- */
+.shot { position: relative; margin: 48px calc(-1 * var(--pad-x) + 24px) 0; }
+.shot .frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #07161a; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot figcaption { display: flex; justify-content: center; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.shot figcaption b { font-weight: 500; letter-spacing: .16em; color: var(--text); }
+.shot-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(ellipse at center, rgba(40, 110, 108, .10), transparent 70%), #07161a;
+  color: var(--dim); font-size: 13px; letter-spacing: .2em; }
+.shot-ph::after { content: attr(data-path); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0; color: #4a3c3a; }
+.ph > .st { align-items: baseline; }
+.ph .st .l .log { line-height: 1.6; }

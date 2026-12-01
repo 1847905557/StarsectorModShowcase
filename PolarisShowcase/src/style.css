@@ -1,0 +1,341 @@
+/* ============================================================
+   北极星之首 · 详情页
+   视觉方向：星图典藏 —— 大量留白、衬线标题、发丝线、真实比例的舰影
+   技术元素只作为点缀（编号、细线），不作为主体
+   ============================================================ */
+
+:root {
+  --ink: #02060c;            /* 页面底色：近黑的深蓝 */
+  --ink-2: #061220;
+  --cyan: #41d2f3;           /* plsp.faction color */
+  --cyan-soft: #8fdcef;
+  --mist: rgba(143, 220, 239, .55);
+  --hair: rgba(143, 220, 239, .18);   /* 发丝线 */
+  --text: #dbe9ef;
+  --muted: #7f97a3;
+
+  --f-serif: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  --f-sans: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --f-latin: "Bahnschrift", "Segoe UI", sans-serif;
+
+  --page-w: 1080px;
+  --pad-x: 96px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #000; }
+body {
+  color: var(--text);
+  font-family: var(--f-sans);
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: .02em;
+  -webkit-font-smoothing: antialiased;
+}
+.page { width: var(--page-w); margin: 0 auto; }
+
+/* ---------- 切片 ---------- */
+.slice {
+  position: relative;
+  overflow: hidden;
+  padding: 112px var(--pad-x) 112px;
+  background: var(--ink);
+}
+
+/* ---------- 通用元素 ---------- */
+.latin {
+  font-family: var(--f-latin);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: .42em;
+}
+
+/* 四芒星：取自北极星徽记的中心形状，作为全页唯一的装饰符号 */
+.star {
+  display: inline-block; width: 14px; height: 14px; vertical-align: middle;
+  background: var(--cyan-soft);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+/* 章节标题：小号英文编号 + 衬线大标题 + 一句短引 */
+.chapter { text-align: center; margin-bottom: 72px; }
+.chapter .no { font-size: 12px; color: var(--cyan-soft); }
+.chapter h2 {
+  margin-top: 22px;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: 54px;
+  letter-spacing: .5em;
+  padding-left: .5em;
+  line-height: 1.3;
+  color: #eef7fa;
+}
+.chapter .rule {
+  width: 1px; height: 44px; margin: 22px auto 20px;
+  background: linear-gradient(var(--mist), transparent);
+}
+.chapter p {
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: 18px; color: var(--muted); letter-spacing: .12em;
+}
+
+/* 竖排诗行 */
+.vertical {
+  writing-mode: vertical-rl;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  letter-spacing: .5em;
+  color: var(--cyan-soft);
+}
+
+/* ============================================================
+   00 · 封面
+   ============================================================ */
+.cover { height: 1450px; padding: 0; }
+.cover-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 32% at 50% 30%, rgba(65,210,243,.16), transparent 70%),
+    linear-gradient(180deg, rgba(2,6,12,.35), rgba(2,6,12,.12) 30%, rgba(2,6,12,.75) 66%, var(--ink) 88%),
+    url(../assets/bg/background.jpg) 50% 0 / 1700px auto no-repeat;
+}
+/* 两道极淡的轨道椭圆，围住徽记 */
+.cover-orbit {
+  position: absolute; left: 50%; top: 420px;
+  border: 1px solid var(--hair); border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+}
+.cover-orbit.a { width: 860px; height: 250px; }
+.cover-orbit.b { width: 560px; height: 150px; border-color: rgba(143,220,239,.10); transform: translate(-50%, -50%) rotate(9deg); }
+
+.cover-crest {
+  position: absolute; left: 50%; top: 420px; width: 230px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 18px rgba(65,210,243,.85)) drop-shadow(0 0 70px rgba(65,210,243,.35));
+}
+.cover-title {
+  position: absolute; top: 620px; left: 0; right: 0; text-align: center;
+}
+.cover-title h1 {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 112px;
+  letter-spacing: .32em;
+  padding-left: .32em;
+  line-height: 1.2;
+  color: #f2fafc;
+  text-shadow: 0 0 40px rgba(65,210,243,.35);
+}
+.cover-title .latin { margin-top: 18px; font-size: 20px; letter-spacing: 1.1em; padding-left: 1.1em; color: var(--cyan-soft); }
+
+.cover-line {
+  position: absolute; top: 950px; left: 50%; width: 1px; height: 100px;
+  background: linear-gradient(var(--mist), transparent);
+}
+.cover-intro {
+  position: absolute; top: 1080px; left: 50%; width: 640px; transform: translateX(-50%);
+  text-align: center;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: 18px; line-height: 2.2; color: #c3d6de;
+}
+.cover-intro .sign {
+  display: block; margin-top: 30px;
+  font-size: 17px; color: var(--cyan-soft); letter-spacing: .2em;
+}
+.cover .vertical.left  { position: absolute; left: 70px; top: 150px; font-size: 15px; }
+.cover .vertical.left small { display: block; margin-top: 1.5em; font-size: 12px; color: var(--muted); letter-spacing: .3em; }
+.cover .vertical.right { position: absolute; right: 70px; top: 150px; font-size: 11px; font-family: var(--f-latin); letter-spacing: .6em; color: var(--muted); }
+
+/* 封面底部：发布须知，信息完整但视觉退后 */
+.cover-notes {
+  position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 76px;
+  padding-top: 26px;
+  border-top: 1px solid var(--hair);
+  display: grid; grid-template-columns: 1fr 1.25fr 1fr; column-gap: 40px;
+  font-size: 13px; line-height: 1.9; color: var(--muted);
+}
+.cover-notes dt { font-family: var(--f-latin); font-size: 10px; letter-spacing: .4em; color: var(--cyan-soft); margin-bottom: 6px; }
+.cover-notes dd b { font-weight: 500; color: var(--text); }
+.cover-notes .hot { color: #f3d9a6; }
+.cover-foot {
+  position: absolute; left: 0; right: 0; bottom: 30px; text-align: center;
+  font-size: 12px; color: #55707c; letter-spacing: .14em;
+}
+
+/* ============================================================
+   舰队 · 全家福
+   ============================================================ */
+/* 阵列铭录：每个舰级一行，舰首朝上，坐在同一条底线上 */
+.lineup { margin: 0 -56px; }
+.ln-row {
+  display: grid; grid-template-columns: 92px 1fr; align-items: end;
+  padding: 36px 0 24px; border-bottom: 1px solid var(--hair);
+}
+.ln-row:first-child { border-top: 1px solid var(--hair); }
+.ln-cls b { display: block; font-family: var(--f-serif); font-weight: 600; font-size: 18px; letter-spacing: .3em; }
+.ln-cls span { display: block; margin-top: 4px; font-size: 9px; color: var(--muted); }
+.ln-ships { display: flex; justify-content: space-between; align-items: flex-end; }
+.ln-ship { flex: none; display: flex; flex-direction: column; align-items: center; }
+.ln-img { display: flex; align-items: flex-end; }
+.ln-img img, .pick-img img { flex: none; display: block; max-width: none; }   /* 禁止压缩，保持原图宽高比 */
+.ln-img img { filter: drop-shadow(0 0 8px rgba(65,210,243,.25)) drop-shadow(0 6px 10px rgba(0,0,0,.7)); }
+.ln-ship.picked .ln-img img { filter: drop-shadow(0 0 10px rgba(143,220,239,.85)) drop-shadow(0 0 24px rgba(65,210,243,.5)); }
+.ln-ship figcaption {
+  margin-top: 16px; text-align: center; white-space: nowrap;
+  font-family: var(--f-serif); font-size: 14px; letter-spacing: .2em; color: #b9ccd5; line-height: 1.5;
+}
+.ln-ship figcaption small {
+  display: block; font-family: var(--f-latin); font-size: 9px; letter-spacing: .2em;
+  color: #5f7884; text-transform: uppercase;
+}
+.ln-ship figcaption i, .pick .cls i { font-style: normal; color: var(--cyan); margin-right: 6px; }
+.fleet-scale {
+  margin-top: 40px; text-align: center;
+  font-size: 12px; color: #55707c; letter-spacing: .24em;
+}
+
+/* 点到为止的三则介绍 */
+.picks {
+  display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px;
+  margin-top: 72px;
+}
+.pick { position: relative; }
+.pick-img { height: 184px; display: flex; align-items: flex-end; margin-bottom: 26px; }
+.pick-img img { filter: drop-shadow(0 0 12px rgba(65,210,243,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.7)); }
+.pick .cls {
+  position: relative; padding-top: 22px; border-top: 1px solid var(--hair);
+  font-size: 11px; color: var(--cyan-soft);
+}
+.pick .cls::before {
+  content: ""; position: absolute; left: 0; top: -1px; width: 36px; height: 1px; background: var(--cyan);
+}
+.pick h3 {
+  margin-top: 10px;
+  font-family: var(--f-serif); font-weight: 600; font-size: 30px; letter-spacing: .3em;
+  color: #eef7fa; line-height: 1.5;
+}
+.pick h3 small {
+  display: block; font-family: var(--f-latin); font-weight: 300; font-size: 11px; letter-spacing: .4em;
+  color: var(--muted); text-transform: uppercase;
+}
+.pick p { margin-top: 16px; font-family: var(--f-serif); font-size: 15px; line-height: 2; color: #a9bec8; }
+
+/* ---------- 实机演示 ---------- */
+.shots { margin-top: 100px; }
+.shots .label { text-align: center; margin-bottom: 44px; }
+.shots .label .latin { display: block; font-size: 12px; color: var(--cyan-soft); }
+.shots .label b { display: block; margin-top: 10px; font-family: var(--f-serif); font-weight: 500; font-size: 26px; letter-spacing: .4em; padding-left: .4em; }
+.shot { margin: 0 calc(-1 * var(--pad-x) + 40px) 48px; }
+.shot .frame {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  background: var(--ink-2);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px var(--hair);
+}
+.shot .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot figcaption {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: 18px; padding: 0 4px;
+}
+.shot figcaption b { font-family: var(--f-serif); font-weight: 500; font-size: 18px; letter-spacing: .2em; }
+.shot figcaption span { font-size: 13px; color: var(--muted); }
+.shot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 calc(-1 * var(--pad-x) + 40px) 48px; }
+.shot-pair .shot { margin: 0; }
+.shot-pair figcaption b { font-size: 16px; }
+
+/* 缺图占位：build.py 在找不到截图文件时生成 */
+.shot-ph {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px;
+  background:
+    radial-gradient(ellipse at center, rgba(65,210,243,.08), transparent 70%),
+    var(--ink-2);
+  color: #5b7783; font-size: 14px; letter-spacing: .2em;
+}
+.shot-ph::after { content: attr(data-path); font-family: Consolas, monospace; font-size: 12px; letter-spacing: 0; color: #3d525c; }
+
+/* ============================================================
+   导出工具栏（不参与导出）
+   ============================================================ */
+.toolbar {
+  position: fixed; top: 16px; right: 16px; z-index: 100;
+  width: 260px; padding: 14px 16px;
+  background: rgba(6,18,32,.95); border: 1px solid var(--hair);
+  font-family: var(--f-sans); font-weight: 400; font-size: 13px; line-height: 1.5; letter-spacing: 0;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+.toolbar h4 { font-size: 13px; letter-spacing: .3em; color: var(--cyan); margin-bottom: 10px; }
+.toolbar label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); }
+.toolbar input, .toolbar select {
+  width: 96px; background: var(--ink); color: var(--text); border: 1px solid var(--hair);
+  padding: 2px 6px; font-family: Consolas, monospace; font-size: 13px;
+}
+.toolbar button {
+  width: 100%; margin-top: 6px; padding: 7px 0; cursor: pointer;
+  background: rgba(65,210,243,.12); color: var(--cyan-soft); border: 1px solid rgba(65,210,243,.4);
+  font-family: var(--f-sans); font-size: 14px; letter-spacing: .2em;
+}
+.toolbar button:hover { background: rgba(65,210,243,.25); }
+.toolbar button:disabled { opacity: .5; cursor: wait; }
+.toolbar .log { margin-top: 10px; max-height: 160px; overflow: auto; font-family: Consolas, monospace; font-size: 11px; color: var(--muted); white-space: pre-wrap; }
+.toolbar .hint { margin-top: 8px; font-size: 11px; color: #5b7783; }
+
+.slice-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 50;
+  padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0;
+  background: rgba(6,18,32,.9); color: var(--cyan-soft); border: 1px solid rgba(65,210,243,.4);
+  transition: opacity .15s;
+}
+.slice:hover .slice-btn { opacity: 1; }
+body.show-cuts [data-cut] { outline: 1px dashed rgba(243,217,166,.6); outline-offset: 6px; }
+
+/* 封面主视觉文案：一行主句，一行细注 */
+.cover-intro .kv { font-family: var(--f-serif); font-weight: 400; font-size: 30px; letter-spacing: .5em; padding-left: .5em; color: #e6f4f8; line-height: 1.6; }
+.cover-intro .kv-sub { margin-top: 22px; font-size: 13px; letter-spacing: .45em; padding-left: .45em; color: var(--muted); }
+
+/* ============================================================
+   背景：色温推进（每节上下两端首尾相接）+ 北天极星轨 + 稀疏星点
+   ============================================================ */
+.slice { isolation: isolate; background: linear-gradient(180deg, var(--bg-a, var(--ink)), var(--bg-b, var(--ink))); }
+.slice[data-name^="01_"] { --bg-a: #02060c; --bg-b: #040b16; }
+.slice[data-name^="02_"] { --bg-a: #040b16; --bg-b: #05101d; }
+.slice[data-name^="03_"] { --bg-a: #05101d; --bg-b: #050f1b; }
+.slice[data-name^="04_"] { --bg-a: #050f1b; --bg-b: #040d18; }
+.slice[data-name^="05_"] { --bg-a: #040d18; --bg-b: #070f17; }
+.slice[data-name^="06_"] { --bg-a: #070f17; --bg-b: #0a1016; }   /* Triglav：白星的一点暖意 */
+.slice[data-name^="07_"] { --bg-a: #0a1016; --bg-b: #06111e; }   /* 学院：冷白天光 */
+.slice[data-name^="08_"] { --bg-a: #06111e; --bg-b: #040b15; }
+.slice[data-name^="09_"] { --bg-a: #040b15; --bg-b: #02060c; }   /* 天青素：逐渐压暗 */
+.slice[data-name^="10_"] { --bg-a: #010306; --bg-b: #030913; }
+
+/* 稀疏星点：两组不同周期的平铺，避免明显重复 */
+.slice::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 37px 61px, rgba(200,235,245,.55), transparent 1.5px),
+    radial-gradient(1px 1px at 211px 143px, rgba(200,235,245,.35), transparent 1.5px),
+    radial-gradient(1.4px 1.4px at 318px 27px, rgba(200,235,245,.45), transparent 2px),
+    radial-gradient(1px 1px at 129px 302px, rgba(200,235,245,.3), transparent 1.5px),
+    radial-gradient(1px 1px at 271px 371px, rgba(200,235,245,.4), transparent 1.5px);
+  background-size: 383px 419px; opacity: .55; }
+.slice::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 91px 211px, rgba(170,220,240,.4), transparent 1.5px),
+    radial-gradient(1.2px 1.2px at 503px 87px, rgba(170,220,240,.3), transparent 1.8px),
+    radial-gradient(1px 1px at 377px 463px, rgba(170,220,240,.35), transparent 1.5px);
+  background-size: 587px 541px; opacity: .5; }
+
+/* 北天极星轨：只在章节标题背后淡淡出现 */
+.chapter { position: relative; }
+.chapter::before { content: ""; position: absolute; left: 50%; top: -60px; width: 760px; height: 380px; transform: translateX(-50%);
+  z-index: -1; pointer-events: none; opacity: .09;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='760' height='380' viewBox='0 0 760 380'><g fill='none' stroke='%238fdcef' stroke-width='1'><circle cx='380' cy='40' r='90'/><circle cx='380' cy='40' r='150' stroke-dasharray='2 6'/><circle cx='380' cy='40' r='215'/><circle cx='380' cy='40' r='285' stroke-dasharray='1 9'/><circle cx='380' cy='40' r='360'/><path d='M380 40 L380 400 M380 40 L60 330 M380 40 L700 330 M380 40 L170 380 M380 40 L590 380' stroke-dasharray='1 7'/></g><circle cx='380' cy='40' r='2.5' fill='%238fdcef'/></svg>") center top / 760px 380px no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 100%); mask-image: linear-gradient(180deg, #000 40%, transparent 100%); }
+
+/* 工具栏内的目录（不参与导出） */
+.toolbar { max-height: calc(100vh - 32px); overflow-y: auto; }
+.toolbar .nav-title { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.nav { display: flex; flex-direction: column; }
+.nav a { display: flex; gap: 10px; padding: 4px 6px; color: var(--muted); text-decoration: none; font-size: 13px; border-left: 2px solid transparent; }
+.nav a i { font-style: normal; font-family: Consolas, monospace; font-size: 11px; color: #4f6470; width: 18px; }
+.nav a:hover { color: var(--text); background: rgba(65,210,243,.06); }
+.nav a.on { color: var(--cyan-soft); border-left-color: var(--cyan); background: rgba(65,210,243,.08); }
