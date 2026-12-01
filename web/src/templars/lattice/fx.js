@@ -143,6 +143,16 @@ export class Arcs {
     this.list.push({ pts: bolt(ax, ay, bx, by, 0.18), width, life, max: life, fringe, core });
   }
 
+  /** 沿给定折线（如一段圆弧）的电弧：每段各自做中点位移，再首尾相接 */
+  addPath(path, width, life, fringe, core = { r: 1, g: 1, b: 1, a: 1 }) {
+    const pts = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const seg = bolt(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1], 0.22);
+      pts.push(...(i ? seg.slice(1) : seg));
+    }
+    this.list.push({ pts, width, life, max: life, fringe, core });
+  }
+
   advance(dt) {
     this.list = this.list.filter((a) => (a.life -= dt) > 0);
   }

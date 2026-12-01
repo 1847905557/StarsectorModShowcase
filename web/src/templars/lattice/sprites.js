@@ -71,12 +71,16 @@ export class SpriteFx {
   constructor(textures, renderOrder = 12) {
     this.batches = {};
     this.group = new THREE.Group();
-    for (const [k, t] of Object.entries(textures)) {
-      this.batches[k] = new Batch(t);
-      this.batches[k].mesh.renderOrder = renderOrder;
-      this.group.add(this.batches[k].mesh);
-    }
+    this.renderOrder = renderOrder;
+    for (const [k, t] of Object.entries(textures)) if (t) this.addTexture(k, t);
     this.list = [];
+  }
+
+  addTexture(name, texture) {
+    const b = new Batch(texture);
+    b.mesh.renderOrder = this.renderOrder;
+    this.batches[name] = b;
+    this.group.add(b.mesh);
   }
 
   /**

@@ -7,7 +7,7 @@ export const SOUNDS = {};
 export const IMAGES = {
   bg: "bg/antioch.jpg", hitGlow: "fx/hit_glow.png", lattice: "lattice/tem_all_lattice.png",
   exp0: "fx/explosion0.png", exp1: "fx/explosion1.png", exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png",
-  sq: "fx/particlealpha32sq.png",
+  sq: "fx/particlealpha32sq.png", lanceFringe: "fx/tem_lancelotfringe.png", lanceCore: "fx/tem_lancelotcore.png",
 };
 for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.png`;
 IMAGES.tem_drone_interdictor = "ships/tem_drone_interdictor.png";
@@ -49,6 +49,7 @@ export class ContactSection {
 
   apply(p) {
     this.section.apply(p);
+    this.p = p;
     this.scene.setView(sample(this.camera, p, 1), sample(this.camera, p, 2));
     const i = Math.floor((p - B0) / STEP);
     const id = p >= B0 && i >= 0 && i < FOCUS.length ? FOCUS[i] : null;
@@ -61,7 +62,18 @@ export class ContactSection {
 
   capture() { this.scene.resize(); }
 
-  frame(dt) { this.scene.frame(dt); }
+  /** 镜头跟随：对准的舰船离开原位（冲刺、冲锋）时，镜头随它移动，背景星点的视差体现速度 */
+  frame(dt) {
+    const sc = this.scene, s = sc.byId[this.focus];
+    const want = s ? [s.x - s.homeX, s.y - s.homeY] : [0, 0];
+    this.follow ??= [0, 0];
+    const k = Math.min(1, dt * 6);
+    this.follow[0] += (want[0] - this.follow[0]) * k;
+    this.follow[1] += (want[1] - this.follow[1]) * k;
+    const p = this.p ?? 0;
+    sc.setView(sample(this.camera, p, 1), sample(this.camera, p, 2) + this.follow[0], this.follow[1]);
+    sc.frame(dt);
+  }
 
   setupPicker() {
     const box = this.$(".ships");

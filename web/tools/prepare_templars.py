@@ -28,6 +28,8 @@ FILES = {
     "graphics/templars/lattice/tem_all_lattice.png": "lattice/tem_all_lattice.png",
     "graphics/templars/lattice/tem_crusader_shield_01.png": "lattice/tem_crusader_shield_01.png",
     "graphics/templars/backgrounds/tem_antioch_background.jpg": "bg/antioch.jpg",
+    "graphics/templars/fx/tem_lancelotfringe.png": "fx/tem_lancelotfringe.png",   # 兰斯洛特之矛的光束贴图
+    "graphics/templars/fx/tem_lancelotcore.png": "fx/tem_lancelotcore.png",
 }
 SOUNDS = [
     "sfx_shields/tem_lattice_hit_weak_1.ogg", "sfx_shields/tem_lattice_hit_weak_2.ogg",
