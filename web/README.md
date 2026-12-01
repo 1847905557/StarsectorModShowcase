@@ -34,6 +34,7 @@ python -I web/tools/prepare_templars.py "D:/MyItems/Starsector/mods/Templars" "D
 ## 检查用参数
 
 - `?at=0.4`：打开后直接滚到本节 40% 处。
+- `?capture&at=0.62&full&warm=1.15`：满载激发后 0.1 秒定格。
 - `?capture&at=0.62&flux=0.6&warm=0.9`：不滚动，舞台固定在视口；预设幅能 60%，先模拟 0.9 秒再定格。用 Edge 无头截图检查画面时用（`common/edge.py`）。
 
 ## 已知限制

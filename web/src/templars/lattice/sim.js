@@ -191,6 +191,12 @@ export class LatticeSim {
     return out;
   }
 
+  /** 满载激发用：把幅能直接设到 level（全为硬幅能）。超过离线阈值时晶格视为已离线，不再播放离线特效 */
+  setFlux(level) {
+    this.flux = Math.min(1, Math.max(0, level)) * this.ship.maxFlux;
+    if (this.fluxLevel >= LATTICE.EMPTY_THRESHOLD) this.reduction = 0;
+  }
+
   /** 激发亚瑟之盾。返回 false 表示正在充能或仍在受击窗口内 */
   triggerPriwen() {
     const p = this.priwen;

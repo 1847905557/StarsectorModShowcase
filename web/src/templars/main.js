@@ -107,6 +107,7 @@ async function main() {
     document.body.classList.add("capture");
     st.disable();
     scene.sim.flux = Number(params.get("flux") || 0) * scene.sim.ship.maxFlux;  // &flux=0.6：预设幅能水平
+    if (params.has("full")) fullBurst(scene);                                    // &full：满载激发
     apply(Math.min(1, at), 1);
     scene.resize();
     // &warm=3：先同步模拟 3 秒，截图时画面里已有弹丸与命中
@@ -117,6 +118,7 @@ async function main() {
   }
 
   $("#priwen-btn").addEventListener("click", () => scene.sim.triggerPriwen());
+  $("#priwen-full").addEventListener("click", () => fullBurst(scene));
   $("#replay").addEventListener("click", () => {
     const top = $("#lattice").offsetTop;
     lenis ? lenis.scrollTo(top) : window.scrollTo({ top, behavior: "smooth" });
@@ -139,6 +141,14 @@ async function main() {
   };
   requestAnimationFrame(loop);
 }
+/** 满载激发：幅能拉满（全为硬幅能），强度 = 1 + 0.5 = 1.5，apparentPower ≈ 184，越过电弧（150）与长衬底音（175）的门槛 */
+function fullBurst(scene) {
+  const sim = scene.sim;
+  if (sim.priwen.state === "charging" || sim.priwenVulnerable() || sim.destroyed) return;
+  sim.setFlux(1);
+  sim.triggerPriwen();
+}
+
 function onSimEvent(e, sound, scene) {
   const pitch = scene.sim.ship.pitch, vol = 1.22; // 巡洋舰 PITCH_MULT / VOLUME_MULT
   if (e.type === "hit") {
@@ -232,7 +242,7 @@ function updateHud(scene) {
   const shown = p.state === "charging" || p.sinceEnd >= 0 ? p.power : power;
   $("#priwen-power").textContent = shown.toFixed(2);
   $("#priwen-area").textContent = `${Math.round(sim.priwenArea(shown))}`;
-  $("#priwen-btn").disabled = p.state === "charging" || sim.priwenVulnerable();
+  $("#priwen-btn").disabled = $("#priwen-full").disabled = p.state === "charging" || sim.priwenVulnerable();
 
   const win = $("#window");
   if (sim.priwenVulnerable()) {
