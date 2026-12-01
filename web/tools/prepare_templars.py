@@ -17,7 +17,14 @@ CORE = Path(sys.argv[2] if len(sys.argv) > 2 else "D:/MyItems/Starsector/starsec
 FONTS = WEB.parent / "TemplarsShowcase" / "fonts"
 
 FILES = {
+    "graphics/templars/ships/tem_martyr.png": "ships/tem_martyr.png",
+    "graphics/templars/ships/tem_jesuit.png": "ships/tem_jesuit.png",
     "graphics/templars/ships/tem_crusader.png": "ships/tem_crusader.png",
+    "graphics/templars/ships/tem_chevalier.png": "ships/tem_chevalier.png",
+    "graphics/templars/ships/tem_paladin.png": "ships/tem_paladin.png",
+    "graphics/templars/ships/tem_archbishop.png": "ships/tem_archbishop.png",
+    "graphics/templars/ships/tem_teuton.png": "ships/tem_teuton.png",
+    "graphics/templars/ships/drone/tem_drone_interdictor.png": "ships/tem_drone_interdictor.png",
     "graphics/templars/lattice/tem_all_lattice.png": "lattice/tem_all_lattice.png",
     "graphics/templars/lattice/tem_crusader_shield_01.png": "lattice/tem_crusader_shield_01.png",
     "graphics/templars/backgrounds/tem_antioch_background.jpg": "bg/antioch.jpg",
@@ -59,6 +66,9 @@ def main() -> None:
     # 简化版（手机、无 WebGL2）用静态页已经做好的三张晶格示意图
     for f in ("crusader.png", "crusader_burst.png", "crusader_after.png"):
         copy(WEB.parent / "TemplarsShowcase" / "assets" / "lattice" / f, OUT / "static" / f)
+    # 纸上的舰图：静态页 prepare_assets.py 放大并烘焙过辉光的版本，与静态页一致
+    for f in (WEB.parent / "TemplarsShowcase" / "assets" / "ships").glob("*.png"):
+        copy(f, OUT / "static" / "ships" / f.name)
     # 信纸纹理：静态页 tools/make_paper.py 的输出
     copy(WEB.parent / "TemplarsShowcase" / "assets" / "paper" / "grain.png", OUT / "paper" / "grain.png")
     n = sum(1 for f in OUT.rglob("*") if f.is_file())

@@ -16,20 +16,104 @@
 <section class="prelude paper-bg">
   <div class="st">敌对势力 · 威胁通报</div>
   <h1>晶格</h1>
-  <p>演示版试制：只做了「包围」这一节。向下滚动。</p>
+  <p>演示版试制：「接触」与「包围」两节。向下滚动。</p>
   <div class="scroll-cue" aria-hidden="true"></div>
 </section>
 
-<!-- 一节 = 一个钉住的舞台；滚动推进镜头与叙事，舞台内可以开火 -->
-<section class="scene" id="lattice">
+<!-- 接触 · 舰级识别：纸上是舰级条目；纸分开后是舰船图鉴，镜头逐艘对准，就地演示舰船系统 -->
+<section class="scene contact" id="contact" data-section="contact">
   <div class="stage">
-    <canvas id="lattice-canvas" aria-label="十字军舰承受炮火的实时演示"></canvas>
-    <div class="float-layer" id="float-layer"></div>
+    <canvas aria-label="圣殿骑士团各舰级的舰船系统演示"></canvas>
+    <div class="float-layer"></div>
+    <nav class="spine" aria-hidden="true"><i></i><b></b></nav>
 
-    <nav class="spine" aria-hidden="true"><i></i><b id="spine-fill"></b></nav>
+    <div class="paper">
+      <div class="half top paper-bg"></div>
+      <div class="half bot paper-bg"></div>
+      <svg class="seam top" aria-hidden="true"><path/></svg>
+      <svg class="seam bot" aria-hidden="true"><path/></svg>
+      <div class="sheet" data-sheet="a">
+      <header class="av-head" data-r="0">
+        <div class="av-code"><span>T+00:00 · 接触</span></div>
+        <h2 class="av-title">舰级识别</h2>
+        <div class="av-old">Hīe Cumaþ</div>
+        <blockquote class="av-epi"><p>“我离去之时，身后抛下的只会是异教徒尸骸汇成的汪洋。”</p><cite>神罚 · 一名帕拉丁</cite></blockquote>
+      </header>
+      
+      <div class="av-ships">
+        <article class="av-row compact" data-r="0.12">
+          <div class="id"><i class="crest"></i></div>
+          <div class="tx duo">
+            <div class="cell"><figure class="spr"><img src="static/ships/tem_martyr.png" style="width:101px" alt=""></figure><div class="ct"><h3>殉道者<small>提灯人</small></h3><span class="la">Martyr · Illuminator</span>
+              <div class="threat" style="--t:2"><i></i></div>
+              <p><em>星域情报</em>被摧毁时，反应堆往往会猛烈爆炸，并在爆炸过程中把燃烧的残骸抛向目标。</p><p class="sys">至死方休 · <b>Riastrad</b></p></div></div>
+            <div class="cell"><figure class="spr"><img src="static/ships/tem_jesuit.png" style="width:126px" alt=""></figure><div class="ct"><h3>耶稣士<small>阐释者</small></h3><span class="la">Jesuit · Elucidator</span>
+              <div class="threat" style="--t:2"><i></i></div>
+              <p><em>星域情报</em>应视为相当于重型驱逐舰的威胁。甚至足以压倒体型大出一倍的舰船。</p><p class="sys">决裂驱动 · <b>Schism Drive</b></p></div></div>
+          </div>
+        </article>
+        <article class="av-row band" data-r="0.36">
+          <div class="id"><i class="crest"></i></div>
+          <div class="tx duo">
+            <div class="cell"><figure class="spr"><img src="static/ships/tem_crusader.png" style="width:155px" alt=""></figure><div class="ct"><h3>十字军<small>卫道士</small></h3><span class="la">Crusader · Bulwark</span>
+              <div class="threat" style="--t:3"><i></i></div>
+              <p><em>星域情报</em>攻守兼备。即使火力居于劣势并被团团包围，它都能保持出色表现。</p><p class="sys">庇护之盾 · <b>Aegis Shield</b></p></div></div>
+            <div class="cell"><figure class="spr"><img src="static/ships/tem_chevalier.png" style="width:175px" alt=""></figure><div class="ct"><h3>枪骑士<small>复仇者</small></h3><span class="la">Chevalier · Avenger</span>
+              <div class="threat" style="--t:3"><i></i></div>
+              <p><em>星域情报</em>舰艏的巨型光束武器，足以熔穿最坚固的装甲并压垮大多数护盾系统。</p><p class="sys">神引之触 · <b>Divine Reach</b></p></div></div>
+          </div>
+        </article>
+        <article class="av-row heavy" data-r="0.6">
+          <div class="id"><i class="crest"></i></div>
+          <div class="tx">
+            <div class="cell"><figure class="spr"><img src="static/ships/tem_paladin.png" style="width:164px" alt=""></figure><div class="ct"><h3>帕拉丁<small>惩戒者</small></h3><span class="la">Paladin · Retributor</span>
+              <div class="threat" style="--t:4"><i></i></div>
+              <p><em>星域情报</em>需要纯粹而压倒性的力量时，圣殿骑士团便会把帕拉丁-级 “惩戒者” 作为王牌投入战场。</p><p class="sys">神圣冲锋 · <b>Holy Charge</b></p></div></div>
+          </div>
+        </article>
+        <article class="av-row apex" data-r="0.8">
+          <span class="inscr" aria-hidden="true">Non est super terram potestas quæ comparetur ei</span>
+          <div class="id"><i class="crest"></i><i class="org">霸主战争委员会</i></div>
+          <figure class="spr apex-spr"><img src="static/ships/tem_archbishop.png" style="width:243px" alt=""></figure>
+          <div class="tx"><h3>大主教<small>否决者</small></h3><span class="la">Archbishop · Nullifier</span>
+            <div class="threat" style="--t:5"><i></i></div>
+            <p class="verdict">目前没有已知战术能够有效抵消该舰级的优势。</p>
+            <p class="bounty">提供稳定击败方法者，可领取现行悬赏 · 1,200,000 星币</p>
+            <p class="sys">拦截者无人机 · <b>Interdictor Drones</b></p>
+            <div class="retinue"><figure class="spr"><img src="static/ships/tem_teuton.png" style="width:54px" alt=""></figure><div><h4>条顿<span>Teuton · 多样化武装 Varied Armament</span></h4>
+              <p><em>星域情报</em>可承受主力舰级武器打击，并以同等火力还击。</p></div></div>
+          </div>
+        </article>
+      </div>
+      </div>
+    </div>
+
+    <div class="beats">
+
+    </div>
+
+    <aside class="hud card" aria-live="off">
+      <div class="hud-title" data-ui="class">—</div>
+      <div class="hud-status" data-ui="name">—</div>
+      <div class="kv"><span>结构</span><b data-ui="hp">—</b><span>装甲</span><b data-ui="armor">—</b>
+        <span>幅能</span><b data-ui="flux">—</b><span>航速</span><b data-ui="speed">—</b></div>
+      <div class="hud-ship" data-ui="sys">—</div>
+    </aside>
+
+    <div class="weapons ships" role="group" aria-label="舰船"></div>
+  </div>
+</section>
+
+<!-- 一节 = 一个钉住的舞台；滚动推进镜头与叙事，舞台内可以开火 -->
+<section class="scene" id="lattice" data-section="lattice">
+  <div class="stage">
+    <canvas aria-label="十字军舰承受炮火的实时演示"></canvas>
+    <div class="float-layer"></div>
+
+    <nav class="spine" aria-hidden="true"><i></i><b></b></nav>
 
     <!-- 信纸：每节一轮开合。纸上是通报，纸沿折缝分开后是演示，本节结束时合上 -->
-    <div class="paper" id="paper">
+    <div class="paper">
       <div class="half top paper-bg"></div>
       <div class="half bot paper-bg"></div>
       <svg class="seam top" aria-hidden="true"><path/></svg>
@@ -43,23 +127,23 @@
           <div class="av-old">Priwen</div>
         </header>
         <div class="av-list">
-          <article class="av-row band" data-r="0.15">
+          <article class="av-row band lattice" data-r="0.15">
             <div class="id"><i class="crest"></i></div>
-            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader.png" style="width:150px" alt=""><figcaption>晶格待机</figcaption></figure><div class="ct">
+            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader.png" style="width:170px" alt=""><figcaption>晶格待机</figcaption></figure><div class="ct">
               <h3>晶格护盾</h3><span class="la">Lattice · Standby</span>
               <p><em>战术评估</em>这套强大的被动防御系统会吸收伤害，并缓慢将其转化为可供耗散的幅能；因此，<b class="hi">不够猛烈的攻击无法逐步磨垮圣殿舰船。</b></p>
               <p class="note">一套覆盖整个船体、能够被动抵消伤害的异星防护系统，用于取代常规护盾。常开，无法手动关闭。</p></div></div></div>
           </article>
-          <article class="av-row heavy" data-r="0.45">
+          <article class="av-row heavy lattice" data-r="0.45">
             <div class="id"><i class="crest"></i></div>
             <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_burst.png" style="width:170px" alt=""><figcaption>亚瑟之盾爆发</figcaption></figure><div class="ct">
               <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
               <p><em>战术评估</em>将积聚的幅能向外分流，形成强劲的环形冲击。强度取决于舰船幅能水平，启动后还会产生额外幅能，常用于争取时间，或<b class="hi">一举结束战斗。</b></p>
               <p class="note">舰船将积聚的幅能向外分流。对附近所有目标施加巨量硬幅能，并在此过程中摧毁附近物体。</p></div></div></div>
           </article>
-          <article class="av-row band" data-r="0.75">
+          <article class="av-row band lattice" data-r="0.75">
             <div class="id"><i class="crest"></i></div>
-            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_after.png" style="width:150px" alt=""><figcaption>冲击之后</figcaption></figure><div class="ct">
+            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_after.png" style="width:170px" alt=""><figcaption>冲击之后</figcaption></figure><div class="ct">
               <h3>受击窗口</h3><span class="la">Fenestra</span>
               <p><em>战术评估</em>爆发结束后，护盾暂时强制关闭。<b class="hi">此为唯一可确认的受击窗口。</b></p>
               <p class="note">启动亚瑟之盾后，舰船会短暂暴露，护盾失效，同时产生额外幅能。</p></div></div></div>
@@ -82,7 +166,7 @@
         <div class="code">战术评估</div>
         <h3>反常的抗性</h3><span class="la">Contra Naturam</span>
         <p>晶格与常规护盾相反：<b>高爆</b>几乎全数被吸收，<b>动能</b>有相当一部分直接透过晶格。幅能超过约 18% 后，动能弹透过的伤害会超过它本身的伤害。</p>
-        <dl class="readout" id="last-hit">
+        <dl class="readout" data-ui="last-hit">
           <dt>上一发</dt><dd data-k="name">—</dd>
           <dt>被吸收</dt><dd data-k="absorbed">—</dd>
           <dt>转为幅能</dt><dd data-k="flux">—</dd>
@@ -96,12 +180,12 @@
         <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
         <p>把积聚的幅能向外分流，形成环形冲击。强度 = 幅能水平 + 硬幅能占比的一半：积得越多，冲击越强、范围越广。范围内的敌方弹丸会被弹开。</p>
         <dl class="readout">
-          <dt>当前强度</dt><dd id="priwen-power">—</dd>
-          <dt>作用半径</dt><dd id="priwen-area">—</dd>
+          <dt>当前强度</dt><dd data-ui="priwen-power">—</dd>
+          <dt>作用半径</dt><dd data-ui="priwen-area">—</dd>
         </dl>
         <div class="acts">
-          <button class="act" id="priwen-btn" type="button">激发亚瑟之盾</button>
-          <button class="act ghost" id="priwen-full" type="button">满载激发</button>
+          <button class="act" data-act="priwen" type="button">激发亚瑟之盾</button>
+          <button class="act ghost" data-act="full" type="button">满载激发</button>
         </div>
         <p class="hint">晶格只会把幅能推到 75%，舰船自己开火也会积幅能。「满载激发」把幅能直接拉满再激发：强度 1.5，充能与冲击都会带电弧。</p>
       </article>
@@ -111,20 +195,20 @@
         <h3>受击窗口</h3><span class="la">Fenestra</span>
         <p>爆发结束后，晶格强制关闭。巡洋舰的窗口为 5 ×（强度 + 0.5）÷ 1.5 秒，这是唯一可确认的受击窗口。</p>
         <p>窗口内的命中直接落在装甲与结构上。</p>
-        <div class="window" id="window"><span>窗口</span><b id="window-t">—</b></div>
+        <div class="window" data-ui="window"><span>窗口</span><b data-ui="window-t">—</b></div>
       </article>
     </div>
 
-    <aside class="hud" id="hud" aria-live="off">
+    <aside class="hud" aria-live="off">
       <div class="hud-title">晶格护盾矩阵</div>
-      <div class="hud-status" id="hud-status">95% 伤害吸收</div>
-      <div class="bar flux"><span>幅能</span><div class="track"><i id="bar-flux"></i><em style="left:45%"></em><em style="left:60%"></em><em class="off" style="left:75%"></em></div><b id="val-flux">0</b></div>
-      <div class="bar armor"><span>装甲</span><div class="track"><i id="bar-armor"></i></div><b id="val-armor">100%</b></div>
-      <div class="bar hull"><span>结构</span><div class="track"><i id="bar-hull"></i></div><b id="val-hull">7500</b></div>
+      <div class="hud-status" data-ui="status">95% 伤害吸收</div>
+      <div class="bar flux"><span>幅能</span><div class="track"><i data-ui="bar-flux"></i><em style="left:45%"></em><em style="left:60%"></em><em class="off" style="left:75%"></em></div><b data-ui="val-flux">0</b></div>
+      <div class="bar armor"><span>装甲</span><div class="track"><i data-ui="bar-armor"></i></div><b data-ui="val-armor">100%</b></div>
+      <div class="bar hull"><span>结构</span><div class="track"><i data-ui="bar-hull"></i></div><b data-ui="val-hull">7500</b></div>
       <div class="hud-ship">十字军 · 巡洋舰</div>
     </aside>
 
-    <div class="weapons" id="weapons" role="radiogroup" aria-label="武器"></div>
+    <div class="weapons" role="radiogroup" aria-label="武器"></div>
   </div>
 </section>
 

@@ -56,7 +56,7 @@ b { color: var(--text-hi); font-weight: 600; }
 .scene { height: 1100vh; position: relative; }
 .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-body.armed .stage canvas { cursor: crosshair; }
+.armed .stage canvas { cursor: crosshair; }
 .float-layer { position: absolute; inset: 0; pointer-events: none; }
 /* 飘字：TEM_LatticeShield 的 addFloatingDamageText */
 .float-num { position: absolute; transform: translate(-50%, -50%); font-family: var(--f-sans); font-weight: 700; font-size: 15px;
@@ -114,7 +114,7 @@ body.armed .stage canvas { cursor: crosshair; }
 .hud { position: absolute; right: 3vw; bottom: 5vh; width: 300px; padding: 14px 16px 12px; font-family: var(--f-sans);
   font-size: 12px; letter-spacing: .08em; background: rgba(2, 8, 9, .72); border: 1px solid var(--hair);
   border-top: 2px solid var(--shield); opacity: 0; transition: opacity .4s, border-color .2s; }
-body.armed .hud { opacity: 1; }
+.armed .hud { opacity: 1; }
 .hud-title { color: var(--muted); letter-spacing: .2em; }
 .hud-status { font-size: 18px; color: var(--shield); margin: 2px 0 10px; letter-spacing: .06em; }
 .hud[data-status="warning"] { border-top-color: var(--critical); }
@@ -139,7 +139,7 @@ body.armed .hud { opacity: 1; }
 /* ---------- 武器 ---------- */
 .weapons { position: absolute; left: 50%; bottom: 5vh; translate: -50% 0; display: flex; gap: 6px; opacity: 0;
   pointer-events: none; transition: opacity .4s; }
-body.armed .weapons { opacity: 1; pointer-events: auto; }
+.armed .weapons { opacity: 1; pointer-events: auto; }
 .wpn { display: grid; grid-template-columns: auto auto; column-gap: 8px; text-align: left; padding: 7px 12px;
   font-family: var(--f-sans); font-size: 11px; background: rgba(2, 8, 9, .72); border: 1px solid var(--hair); color: var(--muted); }
 .wpn i { font-style: normal; color: var(--text); letter-spacing: .2em; }
@@ -189,58 +189,20 @@ body.capture * { transition: none !important; }
   filter: drop-shadow(0 0 calc(var(--seam-glow) * 10px) rgba(166, 239, 232, .9)); }
 .spine { z-index: 6; }
 
-/* 纸上的内容：与静态页 av.css 同一套条目样式，按视口居中在 1080 版心里 */
+/* 纸上的内容：条目样式直接用静态页的 TemplarsShowcase/src/av.css（main.js 里引入），这里只管纸面的位置与版心 */
 .sheet { position: absolute; left: 50%; top: 0; width: min(1080px, 100vw); translate: -50% 0; padding: 10vh 40px 0;
   opacity: 0; color: var(--text); font-size: 15.5px; line-height: 1.8; }
-.sheet .av-head { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: end; }
-.sheet .av-code { font-family: var(--f-mono); font-size: 12px; letter-spacing: .3em; color: var(--cyan-hi); }
-.sheet .av-title { grid-column: 1 / -1; margin: 30px 0 0 -6px; font-weight: 700; font-size: clamp(84px, 8vw, 116px); line-height: 1;
-  letter-spacing: -.01em; color: var(--text-hi); white-space: nowrap;
-  text-shadow: -2px 0 0 rgba(192, 50, 42, .55), 2px 0 0 rgba(89, 171, 171, .45), 0 0 46px rgba(127, 0, 0, .7); }
-.sheet .av-old { grid-column: 2; grid-row: 3; align-self: start; margin: -34px 46px 0 0; text-align: right; font-family: var(--f-old); font-size: 46px;
-  line-height: 1; color: var(--cyan); }
-.sheet .av-list { position: relative; margin-top: 56px; }
-.sheet .av-list::before { content: ""; position: absolute; left: 150px; top: 0; bottom: 0; width: 3px; background: #7f0000; }
-.sheet .av-row { position: relative; display: flex; }
-.sheet .av-row::after { content: ""; position: absolute; left: 142px; top: 15px; width: 19px; height: 3px; background: var(--cyan-hi); }
-.sheet .av-row.heavy::after { background: var(--blood-hi); width: 27px; left: 138px; top: 22px; }
-.sheet .av-row .id { flex: 0 0 150px; padding: 2px 28px 0 0; text-align: right; }
-.sheet .crest { display: inline-block; width: 28px; height: 28px;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%2359abab'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%23030a0b'/></svg>") center / contain no-repeat; }
-.sheet .heavy .crest { width: 36px; height: 36px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%23c0322a'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%23030a0b'/></svg>"); }
-.sheet .av-row .tx { flex: 1 1 0; min-width: 0; padding-left: 40px; }
-.sheet .cell { display: flex; align-items: flex-start; gap: 30px; }
-.sheet .ct { flex: 1 1 0; min-width: 0; max-width: 620px; }
-.sheet .spr { flex: 0 0 auto; margin: -4px 0 0; text-align: center; }
+.sheet .av-head { position: relative; }
 .sheet .spr img { display: block; }
-.sheet .spr figcaption { margin-top: 6px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; color: var(--muted); }
-.sheet h3 { font-weight: 600; font-size: 36px; letter-spacing: .12em; line-height: 1.15; color: var(--text-hi); }
-.sheet .heavy h3 { font-size: 52px; }
-.sheet .la { display: block; margin-top: 5px; padding-bottom: 10px; border-bottom: 1px solid var(--hair); font-family: var(--f-old);
-  font-size: 15px; letter-spacing: .06em; color: var(--cyan); }
-.sheet p { margin-top: 10px; font-size: 15px; line-height: 1.75; color: #e0d5d1; }
-.sheet p em { font-style: normal; margin-right: 10px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; color: var(--blood-hi); }
-.sheet .note { margin-top: 6px; font-family: var(--f-sans); font-weight: 300; font-size: 13.5px; color: var(--muted); }
-.sheet b.hi { font-weight: 400; color: #f2cfc7; }
+/* 静态页里由 .slice.av 限定的几条，在纸上照样生效 */
+.sheet .av-ships, .sheet .av-list { margin-top: 64px; }
 
-/* 演示时的说明栏：沿用纸上的标题样式（古英语副题 + 发丝线） */
-.beat .la { display: block; margin: 4px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--hair); font-family: var(--f-old);
-  font-size: 15px; letter-spacing: .06em; }
-.beat .code { font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; }
 
-/* 开场与收尾也铺纸 */
-.prelude h1 { text-shadow: -2px 0 0 rgba(192, 50, 42, .55), 2px 0 0 rgba(89, 171, 171, .45), 0 0 46px rgba(127, 0, 0, .7); }
-
-/* 参数表：挂在同一根血红竖轴上，左栏是小标签，右栏是逐行的发丝表格 */
-.sheet .av-row + .av-row { margin-top: 40px; }
-.sheet .av-row.spec::after { background: var(--blood-hi); width: 11px; left: 146px; top: 12px; }
-.sheet .av-row.spec .id { padding-top: 4px; }
-.sheet .av-row.spec .sl { font-family: var(--f-sans); font-size: 11px; letter-spacing: .3em; color: var(--blood-hi); }
-.sheet .specs { width: 100%; max-width: 820px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; line-height: 1.7; }
-.sheet .specs th, .sheet .specs td { border-bottom: 1px solid var(--hair); }
-.sheet .specs tr:first-child > * { border-top: 1px solid var(--hair); }
-.sheet .specs th { width: 1%; padding: 7px 28px 7px 0; white-space: nowrap; vertical-align: top; text-align: left;
-  font-family: var(--f-sans); font-weight: 400; font-size: 12px; letter-spacing: .2em; color: var(--muted); }
-.sheet .specs td { padding: 7px 0; color: #e0d5d1; }
-.sheet .specs b { font-family: var(--f-mono); font-weight: 400; color: var(--cyan-hi); }
+/* ---------- 舰船图鉴：舰船卡与舰船选择 ---------- */
+.hud.card .kv { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 12px; align-items: baseline; }
+.hud.card .kv span { color: var(--muted); }
+.hud.card .kv b { font-family: var(--f-mono); font-weight: 400; color: var(--text); }
+.weapons.ships .wpn { grid-template-columns: auto; min-width: 104px; row-gap: 2px; }
+.weapons.ships .wpn b { grid-row: auto; font-family: var(--f-serif); font-size: 15px; letter-spacing: .12em; }
+.weapons.ships .wpn span { font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
+.weapons.ships .wpn[aria-pressed="true"] { border-color: var(--cyan-hi); color: var(--cyan-hi); box-shadow: inset 0 -2px 0 var(--cyan-hi); }

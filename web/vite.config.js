@@ -4,6 +4,8 @@ import { defineConfig } from "vite";
 // 相对路径：GitHub Pages 部署在 /<仓库名>/ 下也能直接用
 export default defineConfig({
   base: "./",
+  // 纸上的条目样式直接引用静态页的 TemplarsShowcase/src/av.css
+  server: { fs: { allow: [".."] } },
   build: {
     target: "es2022",
     rollupOptions: {

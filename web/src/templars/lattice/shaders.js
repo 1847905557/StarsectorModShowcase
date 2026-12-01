@@ -45,7 +45,8 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
 
-export const compositeFrag = /* glsl */ `
+/** nDist：同时生效的画面扭曲个数上限 */
+export const makeCompositeFrag = (nDist = 2) => /* glsl */ `
 precision highp float;
 layout(location = 0) out highp vec4 fragColor;
 varying vec2 fragUV;
@@ -54,15 +55,15 @@ uniform sampler2D buf;
 uniform vec2 resolution;
 uniform int size;
 uniform vec4 hits[${MAX_HITS}];   // xy = 屏幕像素，z = 半径（像素），w = 强度
-uniform vec4 dist[2];             // xy = 圆心（像素），z = 半径（像素），w = 强度（正 = 外推，负 = 内收）
-uniform float distHardness[2];    // 边缘硬度（setRingHardness）
+uniform vec4 dist[${nDist}];             // xy = 圆心（像素），z = 半径（像素），w = 强度（正 = 外推，负 = 内收）
+uniform float distHardness[${nDist}];    // 边缘硬度（setRingHardness）
 
 void main() {
   vec2 px = fragUV * resolution;
   vec2 uv = fragUV;
 
   // 扭曲：圆盘内沿径向偏移，越靠边缘越强，过了边缘迅速归零
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < ${nDist}; i++) {
     vec4 D = dist[i];
     if (D.z <= 0.0 || D.w == 0.0) continue;
     vec2 d = px - D.xy;
@@ -100,6 +101,7 @@ void main() {
 
   fragColor = vec4(color, 1.0);
 }`;
+export const compositeFrag = makeCompositeFrag(2);
 
 /** 星点：大小随深度，缓慢闪烁 */
 export const starVert = /* glsl */ `

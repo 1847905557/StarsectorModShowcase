@@ -52,6 +52,13 @@ export function linesSVG(w, h, { jogA = [0.36, 0.7], jogR = [0.2, 0.52] } = {}) 
     `<g fill="none" stroke-linejoin="miter">${s}</g></svg>`;
 }
 
+export const linesURL = (w, h) => `url("data:image/svg+xml;utf8,${encodeURIComponent(linesSVG(w, h))}")`;
+
+/** 开场、收尾等整屏纸面：线束按视口生成，挂在根元素上 */
+export function paintPageLines() {
+  document.documentElement.style.setProperty("--paper-lines", linesURL(window.innerWidth, window.innerHeight));
+}
+
 /** 开合用的折缝：静态页 .lip 的旗帜折线（1080 宽：150 / 170 / 410 / 430 / 650 / 670 / 910 / 930）按视口横向铺开 */
 export function seamPoints(w, y, depth = 12) {
   const xs = [150, 170, 410, 430, 650, 670, 910, 930].map((v) => (v / 1080) * w);
@@ -73,9 +80,9 @@ export class Paper {
 
   resize() {
     const w = this.root.clientWidth, h = this.root.clientHeight;
+    if (!w || !h) return; // 未显示（截图检查时隐藏的节）
     this.w = w; this.h = h;
-    const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(linesSVG(w, h))}")`;
-    document.documentElement.style.setProperty("--paper-lines", url);
+    this.root.style.setProperty("--paper-lines", linesURL(w, h));
     const seam = seamPoints(w, h / 2);
     const poly = (pts) => `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
     this.top.style.clipPath = poly([[0, -2], [w, -2], ...seam.slice().reverse()]);
