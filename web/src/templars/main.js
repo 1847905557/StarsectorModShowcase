@@ -3,6 +3,7 @@ import { setupScroll } from "../core/scroll.js";
 import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
 import { LatticeScene } from "./lattice/scene.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "./lattice/sim.js";
+import { Paper } from "./paper.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -19,15 +20,21 @@ for (const ms of [400, 600, 900, 1200]) SOUNDS[`activate${ms}`] = [`sounds/tem_p
 for (const k of ["weak", "mid", "strong", "ultra", "mega"]) SOUNDS[`blast_${k}`] = [`sounds/tem_priwenburstshield_blast_${k}.ogg`];
 for (const k of ["short", "med", "long"]) SOUNDS[`underlay_${k}`] = [`sounds/tem_priwenburstshield_underlay_${k}.ogg`];
 
-// 滚动进度 → 各段。镜头关键帧：[进度, 视野高度（游戏单位）, 视野中心 x]
-const BEATS = [
-  ["intro", 0.0, 0.13], ["standby", 0.13, 0.34], ["types", 0.34, 0.53],
-  ["priwen", 0.53, 0.71], ["fenestra", 0.71, 0.93],
-];
-const CAMERA = [[0, 3200, 0], [0.12, 600, -110], [0.34, 600, -110], [0.45, 500, -95], [0.53, 1150, -240],
-  [0.7, 1400, -280], [0.75, 640, -120], [0.93, 640, -120], [1, 2600, 0]];
-const PRESSURE = [[0, 0], [0.12, 0], [0.16, 0.18], [0.34, 0.4], [0.53, 0.45], [0.6, 0.6], [0.71, 0.5], [0.93, 0.5], [0.97, 0]];
-const PRIWEN_AUTO_AT = 0.6;
+// 滚动进度 → 节奏。纸（叙事）与战场（演示）交替：
+//   纸 A 标题与晶格护盾 → 分开：晶格待机、反常的抗性 → 合上：纸 B 亚瑟之盾激发器
+//   → 分开：激发、受击窗口 → 合上：纸 C 受击窗口，接下一节
+// 纸的开合：[进度, 张开程度 0–1]
+const PAPER = [[0, 0], [0.1, 0], [0.155, 1], [0.455, 1], [0.5, 0], [0.565, 0], [0.62, 1], [0.865, 1], [0.91, 0], [1, 0]];
+// 纸面内容：[名称, 出现, 消失]；纸张开前先淡出，合上后再淡入
+const SHEETS = [["a", -1, 0.11], ["b", 0.49, 0.575], ["c", 0.9, 2]];
+// 演示说明栏：[名称, 开始, 结束]
+const BEATS = [["standby", 0.16, 0.31], ["types", 0.31, 0.455], ["priwen", 0.625, 0.75], ["fenestra", 0.75, 0.865]];
+// 镜头：[进度, 视野高度（游戏单位）, 视野中心 x]。纸分开的同时镜头从远处推近
+const CAMERA = [[0, 1900, 0], [0.1, 1900, 0], [0.17, 600, -110], [0.31, 600, -110], [0.4, 500, -95], [0.455, 560, -110],
+  [0.565, 1500, -280], [0.64, 1150, -240], [0.72, 1400, -280], [0.77, 640, -120], [0.865, 640, -120], [1, 900, -170]];
+const PRESSURE = [[0, 0], [0.15, 0], [0.2, 0.18], [0.31, 0.4], [0.455, 0.45], [0.5, 0], [0.6, 0], [0.64, 0.45], [0.68, 0.6],
+  [0.75, 0.5], [0.865, 0.5], [0.9, 0]];
+const PRIWEN_AUTO_AT = 0.655;
 
 const smooth = (t) => t * t * (3 - 2 * t);
 function sample(keys, p, col) {
@@ -65,23 +72,36 @@ async function main() {
   // 点击舞台开火（按钮、面板上的点击不算）
   $("#lattice-canvas").addEventListener("pointerdown", (e) => scene.fireOn && scene.fireAt(e.clientX, e.clientY));
 
+  const paper = new Paper($("#paper"));
+  window.addEventListener("resize", () => paper.resize());
+  const sheets = [...document.querySelectorAll(".sheet")];
+
   const { ScrollTrigger, lenis } = setupScroll({ reducedMotion });
   let autoFired = false;
   const beats = [...document.querySelectorAll(".beat")];
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const apply = (p, direction) => {
+    const open = sample(PAPER, p, 1);
+    paper.set(open);
+    scene.paperOpen = open;
+    for (const el of sheets) {
+      const [, a, b] = SHEETS.find(([n]) => n === el.dataset.sheet);
+      const k = Math.min(smooth(clamp01((p - a) / 0.02)), smooth(clamp01((b - p) / 0.02)));
+      el.style.opacity = k;
+      el.style.transform = `translateY(${(1 - k) * 14}px)`;
+    }
     scene.setView(sample(CAMERA, p, 1), sample(CAMERA, p, 2));
     scene.pressure = sample(PRESSURE, p, 1);
-    scene.fireOn = p > 0.1 && p < 0.96;
+    scene.fireOn = open > 0.9;
     if (p < 0.04) { scene.sim.reset(); scene.shots = []; }
-    if (p < BEATS[3][1]) autoFired = false;
+    if (p < 0.6) autoFired = false;
     if (!autoFired && p >= PRIWEN_AUTO_AT && direction > 0) {
       autoFired = true;
       scene.sim.triggerPriwen();
     }
     for (const el of beats) {
       const [, a, b] = BEATS.find(([n]) => n === el.dataset.beat);
-      const fade = 0.025;
-      const clamp01 = (v) => Math.min(1, Math.max(0, v));
+      const fade = 0.02;
       const kIn = a <= 0 ? 1 : smooth(clamp01((p - a) / fade));
       const k = Math.min(kIn, smooth(clamp01((b - p) / fade)));
       el.style.opacity = k;
@@ -89,8 +109,7 @@ async function main() {
       el.classList.toggle("on", k > 0.5);
     }
     $("#spine-fill").style.transform = `scaleY(${p})`;
-    const veil = Math.min(smooth(Math.min(1, Math.max(0, (p - 0.1) / 0.04))), smooth(Math.min(1, Math.max(0, (0.95 - p) / 0.03))));
-    $(".beats").style.setProperty("--veil", veil);
+    $(".beats").style.setProperty("--veil", open);
     document.body.classList.toggle("armed", scene.fireOn);
   };
   const st = ScrollTrigger.create({
@@ -135,7 +154,7 @@ async function main() {
   const loop = (now) => {
     const dt = (now - last) / 1000;
     last = now;
-    scene.frame(dt);
+    if (scene.paperOpen > 0.002) scene.frame(dt);
     updateHud(scene);
     requestAnimationFrame(loop);
   };

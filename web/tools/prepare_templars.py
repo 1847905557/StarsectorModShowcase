@@ -59,6 +59,8 @@ def main() -> None:
     # 简化版（手机、无 WebGL2）用静态页已经做好的三张晶格示意图
     for f in ("crusader.png", "crusader_burst.png", "crusader_after.png"):
         copy(WEB.parent / "TemplarsShowcase" / "assets" / "lattice" / f, OUT / "static" / f)
+    # 信纸纹理：静态页 tools/make_paper.py 的输出
+    copy(WEB.parent / "TemplarsShowcase" / "assets" / "paper" / "grain.png", OUT / "paper" / "grain.png")
     n = sum(1 for f in OUT.rglob("*") if f.is_file())
     print(f"已复制 {n} 个文件到 {OUT}")
 

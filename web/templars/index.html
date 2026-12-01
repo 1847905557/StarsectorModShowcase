@@ -13,7 +13,7 @@
   <button class="sound" id="sound" type="button" aria-pressed="false">声音 · 关</button>
 </header>
 
-<section class="prelude">
+<section class="prelude paper-bg">
   <div class="st">敌对势力 · 威胁通报</div>
   <h1>晶格</h1>
   <p>演示版试制：只做了「包围」这一节。向下滚动。</p>
@@ -28,14 +28,56 @@
 
     <nav class="spine" aria-hidden="true"><i></i><b id="spine-fill"></b></nav>
 
-    <div class="beats">
-      <article class="beat center" data-beat="intro">
-        <div class="code">T+02:15 · 包围</div>
-        <h2>晶格护盾矩阵</h2>
-        <div class="old">Priwen</div>
-        <p class="lead">圣殿舰船没有护盾罩。晶格覆盖整个船体，取代常规护盾。</p>
-      </article>
+    <!-- 信纸：叙事段落写在纸上；进入演示时纸沿折缝上下分开，演示结束后再合上 -->
+    <div class="paper" id="paper">
+      <div class="half top paper-bg"></div>
+      <div class="half bot paper-bg"></div>
+      <svg class="seam top" aria-hidden="true"><path/></svg>
+      <svg class="seam bot" aria-hidden="true"><path/></svg>
 
+      <div class="sheet" data-sheet="a">
+        <header class="av-head">
+          <div class="av-code"><span>T+02:15 · 包围</span></div>
+          <h2 class="av-title">晶格护盾矩阵</h2>
+          <div class="av-old">Priwen</div>
+        </header>
+        <div class="av-list">
+          <article class="av-row band">
+            <div class="id"><i class="crest"></i></div>
+            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader.png" style="width:150px" alt=""><figcaption>晶格待机</figcaption></figure><div class="ct">
+              <h3>晶格护盾</h3><span class="la">Lattice · Standby</span>
+              <p><em>战术评估</em>这套强大的被动防御系统会吸收伤害，并缓慢将其转化为可供耗散的软幅能；因此，<b class="hi">不够猛烈的攻击无法逐步磨垮圣殿舰船。</b></p>
+              <p class="note">一套覆盖整个船体、能够被动抵消伤害的异星防护系统，用于取代常规护盾。</p></div></div></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="sheet mid" data-sheet="b">
+        <div class="av-list">
+          <article class="av-row heavy">
+            <div class="id"><i class="crest"></i></div>
+            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_burst.png" style="width:170px" alt=""><figcaption>亚瑟之盾爆发</figcaption></figure><div class="ct">
+              <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
+              <p><em>战术评估</em>将积聚的幅能向外分流，形成强劲的环形冲击。强度取决于舰船幅能水平，启动后还会产生额外幅能，常用于争取时间，或<b class="hi">一举结束战斗。</b></p>
+              <p class="note">舰船将积聚的幅能向外分流。对附近所有目标施加巨量硬幅能，并在此过程中摧毁附近物体。</p></div></div></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="sheet mid" data-sheet="c">
+        <div class="av-list">
+          <article class="av-row band">
+            <div class="id"><i class="crest"></i></div>
+            <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_after.png" style="width:150px" alt=""><figcaption>冲击之后</figcaption></figure><div class="ct">
+              <h3>受击窗口</h3><span class="la">Fenestra</span>
+              <p><em>战术评估</em>爆发结束后，护盾暂时强制关闭。此为唯一可确认的受击窗口。</p>
+              <p class="note">启动亚瑟之盾后，舰船会短暂暴露，护盾失效，同时产生额外幅能。</p></div></div></div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="beats">
       <article class="beat" data-beat="standby">
         <div class="code">战术评估</div>
         <h3>晶格待机</h3><span class="la">Lattice · Standby</span>
@@ -61,7 +103,7 @@
       <article class="beat" data-beat="priwen">
         <div class="code">系统 · T+02:40</div>
         <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
-        <p>把积聚的幅能向外分流，形成环形冲击。强度 = 幅能水平 + 硬幅能占比的一半：积得越多，冲击越强、范围越广。冲击会摧毁附近的弹丸。</p>
+        <p>把积聚的幅能向外分流，形成环形冲击。强度 = 幅能水平 + 硬幅能占比的一半：积得越多，冲击越强、范围越广。范围内的敌方弹丸会被弹开。</p>
         <dl class="readout">
           <dt>当前强度</dt><dd id="priwen-power">—</dd>
           <dt>作用半径</dt><dd id="priwen-area">—</dd>
@@ -95,7 +137,7 @@
   </div>
 </section>
 
-<section class="coda">
+<section class="coda paper-bg">
   <div class="st">下一节</div>
   <h2>战略态势：圣战</h2>
   <p>演示版试制中。</p>

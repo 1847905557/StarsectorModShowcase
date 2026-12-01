@@ -168,3 +168,66 @@ body.capture * { transition: none !important; }
   .hud { width: 250px; }
   .wpn span { display: none; }
 }
+
+/* ============================================================
+   信纸（静态详情页的纸面语言）。叙事段落在纸上，演示时纸沿折缝上下分开
+   ============================================================ */
+:root { --bg0: #030a0b; --paper-edge: #040d0e; --dim: #5a4c4a; --paper-lines: none; }
+.paper-bg { background-color: var(--bg0);
+  background-image: var(--paper-lines), url("/templars/paper/grain.png"),
+    linear-gradient(90deg, var(--paper-edge) 0, rgba(4, 13, 14, .5) 38px, transparent 110px, transparent calc(100% - 110px), rgba(4, 13, 14, .5) calc(100% - 38px), var(--paper-edge) 100%);
+  background-size: 100% 100%, 512px 1024px, 100% 100%;
+  background-repeat: no-repeat, repeat, no-repeat; }
+.prelude.paper-bg, .coda.paper-bg { background-attachment: fixed, scroll, scroll; }
+
+.paper { position: absolute; inset: 0; z-index: 5; pointer-events: none; --seam-glow: 0; }
+.paper .half { position: absolute; inset: 0; will-change: transform; }
+.paper .seam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+.paper .seam path { fill: none; stroke: #8cdcd6; stroke-width: 1.4; stroke-opacity: calc((.45 + var(--seam-glow) * .55) * var(--seam-on, 0));
+  filter: drop-shadow(0 0 calc(var(--seam-glow) * 10px) rgba(166, 239, 232, .9)); }
+.spine { z-index: 6; }
+
+/* 纸上的内容：与静态页 av.css 同一套条目样式，按视口居中在 1080 版心里 */
+.sheet { position: absolute; left: 50%; top: 0; width: min(1080px, 100vw); translate: -50% 0; padding: 13vh 40px 0;
+  opacity: 0; color: var(--text); font-size: 15.5px; line-height: 1.8; }
+.sheet.mid { top: 50%; padding-top: 0; translate: -50% -50%; }
+.sheet .av-head { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: end; }
+.sheet .av-code { font-family: var(--f-mono); font-size: 12px; letter-spacing: .3em; color: var(--cyan-hi); }
+.sheet .av-title { grid-column: 1 / -1; margin: 30px 0 0 -6px; font-weight: 700; font-size: clamp(84px, 8vw, 116px); line-height: 1;
+  letter-spacing: -.01em; color: var(--text-hi); white-space: nowrap;
+  text-shadow: -2px 0 0 rgba(192, 50, 42, .55), 2px 0 0 rgba(89, 171, 171, .45), 0 0 46px rgba(127, 0, 0, .7); }
+.sheet .av-old { grid-column: 2; grid-row: 3; align-self: start; margin: -34px 46px 0 0; text-align: right; font-family: var(--f-old); font-size: 46px;
+  line-height: 1; color: var(--cyan); }
+.sheet .av-list { position: relative; margin-top: 56px; }
+.sheet.mid .av-list { margin-top: 0; }
+.sheet .av-list::before { content: ""; position: absolute; left: 150px; top: 0; bottom: 0; width: 3px; background: #7f0000; }
+.sheet .av-row { position: relative; display: flex; }
+.sheet .av-row::after { content: ""; position: absolute; left: 142px; top: 15px; width: 19px; height: 3px; background: var(--cyan-hi); }
+.sheet .av-row.heavy::after { background: var(--blood-hi); width: 27px; left: 138px; top: 22px; }
+.sheet .av-row .id { flex: 0 0 150px; padding: 2px 28px 0 0; text-align: right; }
+.sheet .crest { display: inline-block; width: 28px; height: 28px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%2359abab'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%23030a0b'/></svg>") center / contain no-repeat; }
+.sheet .heavy .crest { width: 36px; height: 36px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M15 0h10v15h15v10H25v15H15V25H0V15h15z' fill='%23c0322a'/><path d='M19.4 0h1.2v40h-1.2zM0 19.4h40v1.2H0z' fill='%23030a0b'/></svg>"); }
+.sheet .av-row .tx { flex: 1 1 0; min-width: 0; padding-left: 40px; }
+.sheet .cell { display: flex; align-items: flex-start; gap: 30px; }
+.sheet .ct { flex: 1 1 0; min-width: 0; max-width: 620px; }
+.sheet .spr { flex: 0 0 auto; margin: -4px 0 0; text-align: center; }
+.sheet .spr img { display: block; }
+.sheet .spr figcaption { margin-top: 6px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; color: var(--muted); }
+.sheet h3 { font-weight: 600; font-size: 36px; letter-spacing: .12em; line-height: 1.15; color: var(--text-hi); }
+.sheet .heavy h3 { font-size: 52px; }
+.sheet .la { display: block; margin-top: 5px; padding-bottom: 10px; border-bottom: 1px solid var(--hair); font-family: var(--f-old);
+  font-size: 15px; letter-spacing: .06em; color: var(--cyan); }
+.sheet p { margin-top: 10px; font-size: 15px; line-height: 1.75; color: #e0d5d1; }
+.sheet p em { font-style: normal; margin-right: 10px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; color: var(--blood-hi); }
+.sheet .note { margin-top: 6px; font-family: var(--f-sans); font-weight: 300; font-size: 13.5px; color: var(--muted); }
+.sheet b.hi { font-weight: 400; color: #f2cfc7; }
+
+/* 演示时的说明栏：沿用纸上的标题样式（古英语副题 + 发丝线） */
+.beat .la { display: block; margin: 4px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--hair); font-family: var(--f-old);
+  font-size: 15px; letter-spacing: .06em; }
+.beat .code { font-family: var(--f-sans); font-size: 11px; letter-spacing: .24em; }
+
+/* 开场与收尾也铺纸 */
+.prelude h1 { text-shadow: -2px 0 0 rgba(192, 50, 42, .55), 2px 0 0 rgba(89, 171, 171, .45), 0 0 46px rgba(127, 0, 0, .7); }
