@@ -87,11 +87,12 @@ export class ContactSection {
   /** 演示某艘舰：有实录就播录像，没有就退回模拟演示（模拟始终在后台摆好，录像缺失时直接接上） */
   show(id) {
     this.scene.setFocus(id);
-    this.stage.classList.remove("reel-on");
+    this.shown = id;
+    // 换片期间保持 reel-on（录像压黑再亮起），不让底下的模拟画布在两段录像之间露出来闪一下；确认没有这段录像时才退回模拟
+    if (this.reel.ok[id] === false) this.stage.classList.remove("reel-on");
     this.reel.show(id).then((good) => {
       if (this.shown === id) this.stage.classList.toggle("reel-on", good);
     });
-    this.shown = id;
   }
 
   /** 截图检查：跳过换舰黑场，直接从战例开头算起 */

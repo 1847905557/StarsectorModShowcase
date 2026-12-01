@@ -20,6 +20,7 @@ export class Reel {
     this.want = null;    // 最近一次请求的录像
     this.active = false; // 外部条件：这一节在视口内且纸已分开
     this.last = 0;
+    this.fadeEnd = 0;    // 上一段录像淡出结束的时刻（performance.now()）
     el.muted = true;
     el.loop = true;
     el.playsInline = true;
@@ -32,6 +33,8 @@ export class Reel {
     this.cancel?.();
     this.want = id;
     this.id = null;
+    // 正在显示的录像开始淡出：记下淡出结束的时刻，换片要等到那时（连续换舰时沿用上一次的结束时刻）
+    if (this.el.classList.contains("on")) this.fadeEnd = performance.now() + 200;
     this.el.classList.remove("on");
     if (this.ok[id] === false) { this.el.pause(); return Promise.resolve(false); }
     return new Promise((resolve) => {
@@ -50,13 +53,16 @@ export class Reel {
       };
       const onLoad = () => done(true);
       const onErr = () => done(false);
-      this.cancel = () => { off(); resolve(false); };
-      el.addEventListener("loadeddata", onLoad);
-      el.addEventListener("error", onErr);
-      // 初始 preload="none" 免得页面一打开就下载录像；真要演示时改成 auto，否则 load() 之后浏览器不取数据，loadeddata 永远不来
-      el.preload = "auto";
-      el.src = `${this.dir}${id}.${EXT}`;
-      el.load();
+      // 等上一段录像淡出（.2s，见 style.css）再换片：立刻换 src 会把旧画面瞬间清空，淡出就变成一闪
+      const timer = setTimeout(() => {
+        el.addEventListener("loadeddata", onLoad);
+        el.addEventListener("error", onErr);
+        // 初始 preload="none" 免得页面一打开就下载录像；真要演示时改成 auto，否则 load() 之后浏览器不取数据，loadeddata 永远不来
+        el.preload = "auto";
+        el.src = `${this.dir}${id}.${EXT}`;
+        el.load();
+      }, Math.max(0, this.fadeEnd - performance.now()));
+      this.cancel = () => { clearTimeout(timer); off(); resolve(false); };
     });
   }
 
