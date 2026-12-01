@@ -14,8 +14,10 @@ npm run build      # 输出到 web/dist/，可直接部署
 Mod 素材有更新时重新复制（素材要进仓库，因为线上构建拿不到本机的 Mod 目录）：
 
 ```
-python -I web/tools/prepare_templars.py "D:/MyItems/Starsector/mods/Templars"
+python -I web/tools/prepare_templars.py "D:/MyItems/Starsector/mods/Templars" "D:/MyItems/Starsector/starsector-core"
 ```
+
+粒子和爆炸贴图（`public/templars/fx/`）取自原版 `starsector-core/graphics/fx`。
 
 ## 目录
 
@@ -25,7 +27,9 @@ python -I web/tools/prepare_templars.py "D:/MyItems/Starsector/mods/Templars"
 - `src/templars/lattice/`：「晶格护盾矩阵」一节。
   - `sim.js`：数值模拟。常数和公式取自 Mod 源码 `TEM_LatticeShield`、`TEM_LatticeShieldCollector`、`TEM_PriwenBurstStats`，舰船为十字军。
   - `shaders.js`：晶格遮罩与命中照明，移植自 Mod 的 `tem_lattice_shield_mask.frag`、`tem_lattice_shield.frag`。
-  - `scene.js`、`fx.js`：渲染、弹丸、粒子、亚瑟之盾。
+  - `priwen.js`：亚瑟之盾的画面，逐项对照 `TEM_PriwenBurstStats.apply()`：充能时的透明度、残影、粒子、电弧，爆发时的爆炸、大光晕、镜头光斑、高速粒子、弹丸反弹、强光、画面扭曲。
+  - `sprites.js`：带贴图的加法精灵（对应 `TEM_BoxBasedUtils.addSingleParticle`）。
+  - `scene.js`、`fx.js`：渲染、弹丸、粒子、电弧。
 
 ## 检查用参数
 
@@ -36,4 +40,4 @@ python -I web/tools/prepare_templars.py "D:/MyItems/Starsector/mods/Templars"
 
 - 音效是 Mod 原版的 ogg，Safari 可能无法播放。
 - 手机（触屏且屏幕窄）和不支持 WebGL2 的浏览器显示简化版：三张静态示意图加说明。
-- 亚瑟之盾只模拟了强度、充能时间、作用半径和受击窗口；对敌方造成的伤害没有模拟（画面里没有敌舰）。
+- 亚瑟之盾对敌舰的伤害、电磁弧和推力没有模拟（画面里没有敌舰）。光照（GraphicsLib StandardLight）用舰体剪影叠加近似，镜头光斑（BoxUtil FlareEntity）用程序生成的光带近似。

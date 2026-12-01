@@ -14,11 +14,10 @@ const SOUNDS = {
   up: ["sounds/tem_latticeshield_up.ogg"],
   down: ["sounds/tem_latticeshield_down.ogg"],
   warning: ["sounds/tem_latticeshield_warning.ogg"],
-  charge: ["sounds/tem_priwenburstshield_activate_900ms.ogg"],
-  blastMid: ["sounds/tem_priwenburstshield_blast_mid.ogg"],
-  blastStrong: ["sounds/tem_priwenburstshield_blast_strong.ogg"],
-  underlay: ["sounds/tem_priwenburstshield_underlay_med.ogg"],
 };
+for (const ms of [400, 600, 900, 1200]) SOUNDS[`activate${ms}`] = [`sounds/tem_priwenburstshield_activate_${ms}ms.ogg`];
+for (const k of ["weak", "mid", "strong", "ultra", "mega"]) SOUNDS[`blast_${k}`] = [`sounds/tem_priwenburstshield_blast_${k}.ogg`];
+for (const k of ["short", "med", "long"]) SOUNDS[`underlay_${k}`] = [`sounds/tem_priwenburstshield_underlay_${k}.ogg`];
 
 // 滚动进度 → 各段。镜头关键帧：[进度, 视野高度（游戏单位）, 视野中心 x]
 const BEATS = [
@@ -47,12 +46,16 @@ async function main() {
     return;
   }
 
-  const [ship, lattice, outline, bg] = await Promise.all([
-    "ships/tem_crusader.png", "lattice/tem_all_lattice.png", "lattice/tem_crusader_shield_01.png", "bg/antioch.jpg",
-  ].map(loadImage));
+  const IMAGES = {
+    ship: "ships/tem_crusader.png", lattice: "lattice/tem_all_lattice.png", outline: "lattice/tem_crusader_shield_01.png",
+    bg: "bg/antioch.jpg", hitGlow: "fx/hit_glow.png", exp0: "fx/explosion0.png", exp1: "fx/explosion1.png",
+    exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png", sq: "fx/particlealpha32sq.png",
+  };
+  const loaded = await Promise.all(Object.values(IMAGES).map(loadImage));
+  const images = Object.fromEntries(Object.keys(IMAGES).map((k, i) => [k, loaded[i]]));
 
   const sound = new SoundBank(SOUNDS);
-  const scene = new LatticeScene($("#lattice-canvas"), { ship, lattice, outline, bg }, {
+  const scene = new LatticeScene($("#lattice-canvas"), images, {
     reducedMotion, floatLayer: $("#float-layer"), onEvent: (e) => onSimEvent(e, sound, scene),
   });
   window.addEventListener("resize", () => scene.resize());
@@ -146,10 +149,17 @@ function onSimEvent(e, sound, scene) {
   } else if (e.type === "offline") sound.play("down", { pitch, volume: vol });
   else if (e.type === "online") sound.play("up", { pitch, volume: vol });
   else if (e.type === "warning") sound.play("warning", { pitch, volume: vol });
-  else if (e.type === "priwen-charge") sound.play("charge", { pitch: e.time > 0 ? Math.min(2, 0.9 / e.time) : 2 });
-  else if (e.type === "priwen-blast") {
-    sound.play(e.power > 0.8 ? "blastStrong" : "blastMid", { pitch, volume: 1 });
-    sound.play("underlay", { pitch, volume: 0.8 });
+  else if (e.type === "priwen-charge") {
+    // 按充能时间选 400 / 600 / 900 / 1200 毫秒的版本，再用音高拉到正好的长度
+    const ms = e.time <= 0.4 ? 400 : e.time <= 0.6 ? 600 : e.time <= 0.9 ? 900 : 1200;
+    sound.play(`activate${ms}`, { pitch: Math.min(4, ms / 1000 / Math.max(e.time, 0.01)) });
+  } else if (e.type === "priwen-blast") {
+    const ap = e.power * Math.sqrt(scene.sim.ship.maxFlux + 5000); // apparentPower
+    const [k, kp] = ap < 50 ? ["weak", pitch] : ap < 100 ? ["mid", (pitch + 0.5) / 1.5] : ap < 150 ? ["strong", (pitch + 1) / 2]
+      : ap < 200 ? ["ultra", (pitch + 1.5) / 2.5] : ["mega", (pitch + 2) / 3];
+    sound.play(`blast_${k}`, { pitch: kp });
+    const u = ap >= 175 ? "long" : ap >= 125 ? "med" : ap >= 75 ? "short" : null;
+    if (u) sound.play(`underlay_${u}`, { pitch, volume: e.power });
   }
 }
 

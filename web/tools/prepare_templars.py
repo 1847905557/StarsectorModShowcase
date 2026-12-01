@@ -3,7 +3,8 @@
 演示站在 GitHub Actions 上构建，拿不到本机的 Mod 目录，所以素材复制进仓库。
 贴图保持原始像素（着色器按原尺寸取样），音效保持 ogg。
 
-用法: python -I web/tools/prepare_templars.py ["D:/MyItems/Starsector/mods/Templars"]
+用法: python -I web/tools/prepare_templars.py ["D:/MyItems/Starsector/mods/Templars"] ["D:/MyItems/Starsector/starsector-core"]
+原版的特效贴图（粒子、爆炸）取自 starsector-core，按原版 EULA 非商业使用。
 """
 import shutil
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent.parent
 OUT = WEB / "public" / "templars"
 MOD = Path(sys.argv[1] if len(sys.argv) > 1 else "D:/MyItems/Starsector/mods/Templars")
+CORE = Path(sys.argv[2] if len(sys.argv) > 2 else "D:/MyItems/Starsector/starsector-core")
 FONTS = WEB.parent / "TemplarsShowcase" / "fonts"
 
 FILES = {
@@ -28,10 +30,13 @@ SOUNDS = [
     "sfx_shields/tem_lattice_hit_heavy_3.ogg",
     "sfx_systems/tem_latticeshield_up.ogg", "sfx_systems/tem_latticeshield_down.ogg",
     "sfx_systems/tem_latticeshield_warning.ogg",
-    "sfx_systems/tem_priwenburstshield_activate_900ms.ogg",
-    "sfx_systems/tem_priwenburstshield_blast_mid.ogg", "sfx_systems/tem_priwenburstshield_blast_strong.ogg",
-    "sfx_systems/tem_priwenburstshield_underlay_med.ogg",
+    *[f"sfx_systems/tem_priwenburstshield_activate_{ms}ms.ogg" for ms in (400, 600, 900, 1200)],
+    *[f"sfx_systems/tem_priwenburstshield_blast_{k}.ogg" for k in ("weak", "mid", "strong", "ultra", "mega")],
+    *[f"sfx_systems/tem_priwenburstshield_underlay_{k}.ogg" for k in ("short", "med", "long")],
 ]
+# 原版特效贴图：TEM_BoxBasedUtils 的平滑粒子用 hit_glow，spawnExplosion 用 EXPLOSION_PICKER 里的几张
+CORE_FX = ["hit_glow.png", "explosion0.png", "explosion1.png", "explosion2.png", "explosion_ring0.png",
+           "particlealpha32sq.png"]
 
 
 def copy(src: Path, dst: Path) -> None:
@@ -47,6 +52,8 @@ def main() -> None:
         copy(MOD / s, OUT / d)
     for s in SOUNDS:
         copy(MOD / "sounds/templars" / s, OUT / "sounds" / Path(s).name)
+    for f in CORE_FX:
+        copy(CORE / "graphics/fx" / f, OUT / "fx" / f)
     for f in ("Cinzel.ttf", "Cinzel-OFL.txt", "UncialAntiqua-Regular.ttf", "UncialAntiqua-OFL.txt"):
         copy(FONTS / f, WEB / "public" / "fonts" / f)
     # 简化版（手机、无 WebGL2）用静态页已经做好的三张晶格示意图

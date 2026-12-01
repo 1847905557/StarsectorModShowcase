@@ -37,7 +37,7 @@ void main() {
   fragColor = vec4(lattice.rgb * maskColor.rgb * hullAlpha, lattice.a * hullAlpha * maskColor.a);
 }`;
 
-/** 第二道：按命中点照亮遮罩，再与画面合成；附带亚瑟之盾冲击波的折射 */
+/** 第二道：按命中点照亮遮罩，再与画面合成；附带画面扭曲（GraphicsLib DistortionEntity 的近似） */
 export const compositeVert = /* glsl */ `
 varying vec2 fragUV;
 void main() {
@@ -54,20 +54,22 @@ uniform sampler2D buf;
 uniform vec2 resolution;
 uniform int size;
 uniform vec4 hits[${MAX_HITS}];   // xy = 屏幕像素，z = 半径（像素），w = 强度
-uniform vec4 ring;                // xy = 圆心（像素），z = 半径（像素），w = 强度
-uniform float ringWidth;
+uniform vec4 dist[2];             // xy = 圆心（像素），z = 半径（像素），w = 强度（正 = 外推，负 = 内收）
+uniform float distHardness[2];    // 边缘硬度（setRingHardness）
 
 void main() {
   vec2 px = fragUV * resolution;
   vec2 uv = fragUV;
 
-  // 冲击波：环带内沿径向推开画面
-  if (ring.w > 0.0) {
-    vec2 d = px - ring.xy;
-    float r = length(d);
-    float k = (r - ring.z) / ringWidth;
-    float band = exp(-k * k * 3.0);
-    uv -= normalize(d + 1e-4) * band * ring.w * 18.0 / resolution;
+  // 扭曲：圆盘内沿径向偏移，越靠边缘越强，过了边缘迅速归零
+  for (int i = 0; i < 2; i++) {
+    vec4 D = dist[i];
+    if (D.z <= 0.0 || D.w == 0.0) continue;
+    vec2 d = px - D.xy;
+    float x = length(d) / D.z;
+    if (x >= 1.0) continue;
+    float edge = 1.0 - smoothstep(mix(0.2, 0.95, distHardness[i]), 1.0, x);
+    uv -= normalize(d + 1e-4) * x * edge * D.w * D.z * 0.12 / resolution;
   }
 
   vec3 color = texture(tex, uv).xyz;
@@ -96,13 +98,6 @@ void main() {
     color = mix(color, result, alpha);
   }
 
-  // 冲击波前沿的一圈亮边
-  if (ring.w > 0.0) {
-    float r = length(px - ring.xy);
-    float k = (r - ring.z) / (ringWidth * 0.35);
-    color += vec3(0.39, 0.78, 1.0) * exp(-k * k) * ring.w * 0.55;
-  }
-
   fragColor = vec4(color, 1.0);
 }`;
 
@@ -129,7 +124,7 @@ void main() {
   gl_FragColor = vec4(vec3(0.78, 0.9, 1.0) * a, a);
 }`;
 
-/** 粒子与弹丸共用：柔边圆点，颜色和透明度逐点给出 */
+/** 粒子与弹丸共用：hit_glow 贴图的点精灵，颜色和透明度逐点给出 */
 export const glowVert = /* glsl */ `
 attribute float aSize;
 attribute vec4 aColor;
@@ -142,9 +137,9 @@ void main() {
 }`;
 
 export const glowFrag = /* glsl */ `
+uniform sampler2D map;   // 原版 graphics/fx/hit_glow.png
 varying vec4 vColor;
 void main() {
-  vec2 c = gl_PointCoord - 0.5;
-  float a = exp(-dot(c, c) * 14.0) * vColor.a;
+  float a = texture2D(map, gl_PointCoord).a * vColor.a;
   gl_FragColor = vec4(vColor.rgb * a, a);
 }`;

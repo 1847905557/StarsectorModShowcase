@@ -1,19 +1,39 @@
 // 晶格护盾演示场景：three.js 正交相机，世界单位 = 游戏单位（舰船贴图 1 像素 = 1 单位）
 import * as THREE from "three";
 import { Arcs, GlowLayer, Particles, rand } from "./fx.js";
+import { PriwenFx } from "./priwen.js";
+import { SpriteFx } from "./sprites.js";
 import { compositeFrag, compositeVert, maskFrag, maskVert, MAX_HITS, starFrag, starVert } from "./shaders.js";
 import { LATTICE, LatticeSim, WEAPONS } from "./sim.js";
 
 const C = (r, g, b) => ({ r: r / 255, g: g / 255, b: b / 255 });
 const VISUAL_SHIELD = C(100, 200, 255); // TEM_LatticeShield.VISUAL_SHIELD_COLOR
 const CRITICAL_SHIELD = C(255, 100, 100); // CRITICAL_SHIELD_COLOR
-const PRIWEN_PARTICLE = C(50, 200, 255); // TEM_PriwenBurstStats.COLOR2
-const PRIWEN_ARC = C(100, 200, 255);
 const HULL_SPARK = C(255, 170, 90);
 const SHOT_COLOR = {
   KINETIC: C(255, 235, 190), HIGH_EXPLOSIVE: C(255, 140, 80), ENERGY: C(120, 200, 255), FRAGMENTATION: C(255, 220, 140),
 };
 const FIRE_RANGE = 1500; // 敌方开火距离
+
+/** 镜头光斑贴图（BoxUtil FlareEntity 的近似）：横向细长的光带，中间最亮，向两端衰减 */
+function makeFlareTexture() {
+  const w = 512, h = 64, c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = Math.abs(x / (w - 1) * 2 - 1), v = Math.abs(y / (h - 1) * 2 - 1);
+      const a = Math.exp(-v * v * 9) * Math.pow(1 - u, 2.2) + Math.exp(-v * v * 60) * Math.pow(1 - u, 0.8) * 0.6;
+      const i = (y * w + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+      img.data[i + 3] = Math.min(255, a * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
 
 export class LatticeScene {
   /**
@@ -44,13 +64,17 @@ export class LatticeScene {
     this.initBackground();
     this.initShip();
     this.initComposite();
-    this.glow = new GlowLayer();
+    this.glow = new GlowLayer(this.tex.hitGlow);
     this.world.add(this.glow.points);
+    this.sprites = new SpriteFx({ glow: this.tex.hitGlow, exp0: this.tex.exp0, exp1: this.tex.exp1, exp2: this.tex.exp2,
+      ring: this.tex.ring, sq: this.tex.sq, flare: makeFlareTexture() });
+    this.world.add(this.sprites.group);
     this.particles = new Particles();
     this.arcs = new Arcs();
+    this.world.add(this.arcs.mesh);
     this.shots = [];
     this.hits = []; // 晶格上的命中光斑
-    this.ringFx = null;
+    this.priwenFx = new PriwenFx(this);
     this.resize();
   }
   initTextures(images) {
@@ -62,9 +86,11 @@ export class LatticeScene {
       t.needsUpdate = true;
       return t;
     };
-    this.tex = { ship: tex(images.ship), lattice: tex(images.lattice), outline: tex(images.outline), bg: tex(images.bg) };
+    this.tex = {};
+    for (const [k, img] of Object.entries(images)) this.tex[k] = tex(img);
     const { width: w, height: h } = images.ship;
     this.shipSize = { w, h };
+    this.effectiveRadius = (w / 2 + h / 2) * 0.5 * 1.5; // TEM_Util.effectiveRadius()
     // CPU 侧的舰体不透明度，用于弹丸命中判定与随机选取命中点
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -121,17 +147,6 @@ export class LatticeScene {
     this.hullMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.tex.ship, transparent: true, depthWrite: false }));
     this.ship.add(this.hullMesh);
 
-    // 亚瑟之盾充能时的残影（ship.setJitter）
-    this.jitter = [];
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-        map: this.tex.ship, color: new THREE.Color(50 / 255, 200 / 255, 1), transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false,
-      }));
-      this.ship.add(m);
-      this.jitter.push(m);
-    }
-
     // 轮廓光（tem_crusader_shield_01，加法混合，透明度 = glow）
     this.outline = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
       map: this.tex.outline, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -165,7 +180,7 @@ export class LatticeScene {
         tex: { value: this.sceneRT.texture }, buf: { value: this.maskRT.texture },
         resolution: { value: new THREE.Vector2(1, 1) }, size: { value: 0 },
         hits: { value: Array.from({ length: MAX_HITS }, () => new THREE.Vector4()) },
-        ring: { value: new THREE.Vector4() }, ringWidth: { value: 60 },
+        dist: { value: [new THREE.Vector4(), new THREE.Vector4()] }, distHardness: { value: [0, 0] },
       },
       depthTest: false, depthWrite: false,
     });
@@ -223,6 +238,16 @@ export class LatticeScene {
     return this.hullAlpha[iy * w + ix] > 128;
   }
 
+  randomHullPoint() {
+    const [lx, ly] = this.hullPoints[Math.floor(Math.random() * this.hullPoints.length)];
+    return this.toWorld(lx, ly);
+  }
+
+  /** 能否被弹丸命中：亚瑟之盾充能期间 setCollisionClass(NONE)，弹丸穿过 */
+  solid() {
+    return this.ship.visible && this.sim.priwen.state !== "charging";
+  }
+
   /** 从 from 朝 target 发射一发 */
   spawnShot(weapon, fx, fy, tx, ty) {
     const d = Math.hypot(tx - fx, ty - fy) || 1;
@@ -264,7 +289,7 @@ export class LatticeScene {
         s.x += (s.vx * dt) / steps;
         s.y += (s.vy * dt) / steps;
         const [lx, ly] = this.toLocal(s.x, s.y);
-        if (this.ship.visible && this.onHull(lx, ly)) {
+        if (!s.friendly && this.solid() && this.onHull(lx, ly)) {
           this.sim.hit(s.weapon, { x: lx, y: ly });
           hit = true;
         }
@@ -279,7 +304,8 @@ export class LatticeScene {
     for (const e of this.sim.drainEvents()) {
       if (e.type === "hit") this.onHit(e);
       else if (e.type === "offline") this.onOffline();
-      else if (e.type === "priwen-blast") this.onBlast(e);
+      else if (e.type === "priwen-charge") this.priwenFx.onCharge(e);
+      else if (e.type === "priwen-blast") this.priwenFx.onBlast(e);
       else if (e.type === "destroyed") this.onDestroyed();
       this.opts.onEvent?.(e);
     }
@@ -330,65 +356,6 @@ export class LatticeScene {
         1 / this.sim.ship.pitch, VISUAL_SHIELD, 1);
     }
   }
-  /** 充能：粒子向内收拢、残影抖动、电弧（TEM_PriwenBurstStats，State.IN） */
-  advancePriwen(dt) {
-    const p = this.sim.priwen, R = this.sim.ship.collisionRadius;
-    const cx = this.ship.position.x, cy = this.ship.position.y;
-    let charge = 0;
-    if (p.state === "charging") {
-      charge = p.chargeTime > 0 ? Math.min(1, p.t / p.chargeTime) : 1;
-      const apparent = p.power * Math.sqrt(this.sim.ship.maxFlux + 5000);
-      if (apparent >= 50) {
-        const n = Math.round(p.power * R * 3 * dt * 10);
-        for (let i = 0; i < n; i++) {
-          const a = rand(0, Math.PI * 2), r = 2 * R * (1 + p.power) * rand(0.5, 1), sp = R * (1 + p.power) * 1.25;
-          this.particles.add(cx + Math.cos(a) * r, cy + Math.sin(a) * r, -Math.cos(a) * sp, -Math.sin(a) * sp,
-            10 * Math.sqrt(p.power), Math.max(0.2, p.chargeTime - p.t), PRIWEN_PARTICLE, 1);
-        }
-      }
-      if (apparent >= 150 && Math.random() < dt * 12) {
-        const [lx, ly] = this.hullPoints[Math.floor(Math.random() * this.hullPoints.length)];
-        const [ax, ay] = this.toWorld(lx, ly);
-        const a = rand(0, Math.PI * 2), r = charge * R * rand(0.6, 1.4);
-        this.arcs.add(ax, ay, cx + Math.cos(a) * r, cy + Math.sin(a) * r, p.power * (charge * 20 + 10), 0.15, PRIWEN_ARC);
-      }
-    }
-    const jitterLevel = p.state === "charging" ? charge : 0;
-    for (const m of this.jitter) {
-      const range = p.power * jitterLevel * 4 + (jitterLevel > 0 ? 2 : 0);
-      m.position.set(rand(-range, range), rand(-range, range), 0);
-      m.material.opacity = jitterLevel * 0.14 * p.power;
-      m.visible = m.material.opacity > 0.001;
-    }
-    this.chargeLight = p.state === "charging" ? { size: p.power * R * 4, a: charge * Math.min(1, p.power) } : null;
-
-    if (this.ringFx) {
-      const f = this.ringFx;
-      f.t += dt;
-      if (f.t > f.dur) this.ringFx = null;
-    }
-  }
-
-  /** 爆发：冲击环扩散到作用半径，范围内的弹丸被摧毁 */
-  onBlast(e) {
-    this.ringFx = { t: 0, dur: 0.9, area: e.area, power: e.power };
-    if (!this.opts.reducedMotion) this.shake = Math.min(1, 0.25 + e.power * 0.6);
-    const cx = this.ship.position.x, cy = this.ship.position.y;
-    this.shots = this.shots.filter((s) => {
-      if (Math.hypot(s.x - cx, s.y - cy) > e.area) return true;
-      for (let i = 0; i < 6; i++) {
-        const a = rand(0, Math.PI * 2), sp = rand(40, 160);
-        this.particles.add(s.x, s.y, Math.cos(a) * sp, Math.sin(a) * sp, 8, rand(0.3, 0.6), PRIWEN_PARTICLE, 1);
-      }
-      return false;
-    });
-    for (let i = 0; i < 260; i++) {
-      const a = rand(0, Math.PI * 2), sp = e.area * rand(0.5, 1.1);
-      this.particles.add(cx, cy, Math.cos(a) * sp, Math.sin(a) * sp, rand(8, 16), rand(0.5, 1.1), PRIWEN_PARTICLE, 0.9);
-    }
-    this.particles.add(cx, cy, 0, 0, e.area * 0.9, 0.5, C(150, 200, 255), 0.9); // COLOR1 闪光
-  }
-
   /** 结构归零：爆炸，2.5 秒后重新出现一艘满状态的十字军 */
   onDestroyed() {
     const cx = this.ship.position.x, cy = this.ship.position.y, R = this.sim.ship.collisionRadius;
@@ -443,7 +410,8 @@ export class LatticeScene {
     this.advanceShots(dt);
     sim.advance(dt);
     this.handleEvents();
-    this.advancePriwen(dt);
+    this.priwenFx.advance(dt);
+    this.sprites.advance(dt);
     this.particles.advance(dt);
     this.arcs.advance(dt);
     this.hits = this.hits.filter((h) => (h.life += dt) < h.lifetime);
@@ -467,7 +435,7 @@ export class LatticeScene {
     const col = this.shieldColor();
     const online = sim.reduction > 0;
     this.outline.material.color.setRGB(col.r, col.g, col.b);
-    this.outline.material.opacity = Math.min(sim.glow, 1);
+    this.outline.material.opacity = Math.min(sim.glow, 1) * (this.outline.userData.alphaMult ?? 1);
     this.outline.visible = sim.glow > 0.001;
     this.maskMat.uniforms.maskColor.value.set(col.r, col.g, col.b, 0);
     this.maskMesh.visible = online && this.ship.visible;
@@ -492,11 +460,8 @@ export class LatticeScene {
       g.add(s.x, s.y, sz * 0.5, 1, 1, 1, 1);
     }
     this.particles.draw(g);
-    this.arcs.draw(g);
-    if (this.chargeLight) {
-      const { size, a } = this.chargeLight;
-      g.add(this.ship.position.x, this.ship.position.y, size, 150 / 255, 200 / 255, 1, a * 0.8);
-    }
+    this.sprites.draw();
+    this.arcs.draw();
     g.end();
   }
 
@@ -523,14 +488,13 @@ export class LatticeScene {
     }
     u.size.value = n;
 
-    if (this.ringFx) {
-      const f = this.ringFx, k = f.t / f.dur;
-      const [px, py] = this.toPx(this.ship.position.x, this.ship.position.y);
-      const ease = 1 - Math.pow(1 - Math.min(1, k * 1.6), 3);
-      u.ring.value.set(px, py, f.area * ease * ppu, (1 - k) * Math.min(1.2, 0.5 + f.power));
-      u.ringWidth.value = 70 * ppu;
-    } else {
-      u.ring.value.w = 0;
+    // 画面扭曲（PriwenFx 给出尺寸与强度，单位为游戏单位）
+    const [cpx, cpy] = this.toPx(this.ship.position.x, this.ship.position.y);
+    const ds = this.priwenFx.distortions();
+    for (let i = 0; i < 2; i++) {
+      const d = ds[i];
+      u.dist.value[i].set(cpx, cpy, d ? d.size * ppu : 0, d ? d.power : 0);
+      u.distHardness.value[i] = d ? d.hardness : 0;
     }
     r.setRenderTarget(null);
     r.render(this.compScene, this.compCam);
