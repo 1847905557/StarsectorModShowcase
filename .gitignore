@@ -13,3 +13,7 @@ _shot.html
 _measure.html
 __pycache__/
 *.pyc
+
+# 演示站
+node_modules/
+web/dist/

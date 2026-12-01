@@ -1,0 +1,60 @@
+"""从圣殿骑士团 Mod 复制演示站需要的原始素材到 web/public/templars/。
+
+演示站在 GitHub Actions 上构建，拿不到本机的 Mod 目录，所以素材复制进仓库。
+贴图保持原始像素（着色器按原尺寸取样），音效保持 ogg。
+
+用法: python -I web/tools/prepare_templars.py ["D:/MyItems/Starsector/mods/Templars"]
+"""
+import shutil
+import sys
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parent.parent
+OUT = WEB / "public" / "templars"
+MOD = Path(sys.argv[1] if len(sys.argv) > 1 else "D:/MyItems/Starsector/mods/Templars")
+FONTS = WEB.parent / "TemplarsShowcase" / "fonts"
+
+FILES = {
+    "graphics/templars/ships/tem_crusader.png": "ships/tem_crusader.png",
+    "graphics/templars/lattice/tem_all_lattice.png": "lattice/tem_all_lattice.png",
+    "graphics/templars/lattice/tem_crusader_shield_01.png": "lattice/tem_crusader_shield_01.png",
+    "graphics/templars/backgrounds/tem_antioch_background.jpg": "bg/antioch.jpg",
+}
+SOUNDS = [
+    "sfx_shields/tem_lattice_hit_weak_1.ogg", "sfx_shields/tem_lattice_hit_weak_2.ogg",
+    "sfx_shields/tem_lattice_hit_solid_1.ogg", "sfx_shields/tem_lattice_hit_solid_2.ogg",
+    "sfx_shields/tem_lattice_hit_solid_3.ogg",
+    "sfx_shields/tem_lattice_hit_heavy_1.ogg", "sfx_shields/tem_lattice_hit_heavy_2.ogg",
+    "sfx_shields/tem_lattice_hit_heavy_3.ogg",
+    "sfx_systems/tem_latticeshield_up.ogg", "sfx_systems/tem_latticeshield_down.ogg",
+    "sfx_systems/tem_latticeshield_warning.ogg",
+    "sfx_systems/tem_priwenburstshield_activate_900ms.ogg",
+    "sfx_systems/tem_priwenburstshield_blast_mid.ogg", "sfx_systems/tem_priwenburstshield_blast_strong.ogg",
+    "sfx_systems/tem_priwenburstshield_underlay_med.ogg",
+]
+
+
+def copy(src: Path, dst: Path) -> None:
+    if not src.exists():
+        print("缺少:", src)
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+
+
+def main() -> None:
+    for s, d in FILES.items():
+        copy(MOD / s, OUT / d)
+    for s in SOUNDS:
+        copy(MOD / "sounds/templars" / s, OUT / "sounds" / Path(s).name)
+    for f in ("Cinzel.ttf", "Cinzel-OFL.txt", "UncialAntiqua-Regular.ttf", "UncialAntiqua-OFL.txt"):
+        copy(FONTS / f, WEB / "public" / "fonts" / f)
+    # 简化版（手机、无 WebGL2）用静态页已经做好的三张晶格示意图
+    for f in ("crusader.png", "crusader_burst.png", "crusader_after.png"):
+        copy(WEB.parent / "TemplarsShowcase" / "assets" / "lattice" / f, OUT / "static" / f)
+    n = sum(1 for f in OUT.rglob("*") if f.is_file())
+    print(f"已复制 {n} 个文件到 {OUT}")
+
+
+if __name__ == "__main__":
+    main()

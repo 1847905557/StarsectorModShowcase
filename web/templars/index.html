@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣殿骑士团 Continued · 演示</title>
+<link rel="stylesheet" href="../src/templars/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../"><span class="latin">Milites Templi</span><span>圣殿骑士团 Continued</span></a>
+  <button class="sound" id="sound" type="button" aria-pressed="false">声音 · 关</button>
+</header>
+
+<section class="prelude">
+  <div class="st">敌对势力 · 威胁通报</div>
+  <h1>晶格</h1>
+  <p>演示版试制：只做了「包围」这一节。向下滚动。</p>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</section>
+
+<!-- 一节 = 一个钉住的舞台；滚动推进镜头与叙事，舞台内可以开火 -->
+<section class="scene" id="lattice">
+  <div class="stage">
+    <canvas id="lattice-canvas" aria-label="十字军舰承受炮火的实时演示"></canvas>
+    <div class="float-layer" id="float-layer"></div>
+
+    <nav class="spine" aria-hidden="true"><i></i><b id="spine-fill"></b></nav>
+
+    <div class="beats">
+      <article class="beat center" data-beat="intro">
+        <div class="code">T+02:15 · 包围</div>
+        <h2>晶格护盾矩阵</h2>
+        <div class="old">Priwen</div>
+        <p class="lead">圣殿舰船没有护盾罩。晶格覆盖整个船体，取代常规护盾。</p>
+      </article>
+
+      <article class="beat" data-beat="standby">
+        <div class="code">战术评估</div>
+        <h3>晶格待机</h3><span class="la">Lattice · Standby</span>
+        <p>晶格常开，无法关闭。幅能水平低时吸收 <b>95%</b> 的伤害；幅能升高，吸收降到 <b>50%</b>；幅能达到 <b>75%</b>，护盾离线。</p>
+        <p>被吸收的伤害转成硬幅能。晶格在线时硬幅能也能耗散，速率为常规耗散的 <b>30%</b>。</p>
+        <p class="kicker">不够猛烈的攻击，无法逐步磨垮圣殿舰船。</p>
+        <p class="hint">点击舰体任意位置开火，下方可换武器。</p>
+      </article>
+
+      <article class="beat" data-beat="types">
+        <div class="code">战术评估</div>
+        <h3>反常的抗性</h3><span class="la">Contra Naturam</span>
+        <p>晶格与常规护盾相反：<b>高爆</b>几乎全数被吸收，<b>动能</b>有相当一部分直接透过晶格。幅能超过约 18% 后，动能弹透过的伤害会超过它本身的伤害。</p>
+        <dl class="readout" id="last-hit">
+          <dt>上一发</dt><dd data-k="name">—</dd>
+          <dt>被吸收</dt><dd data-k="absorbed">—</dd>
+          <dt>转为幅能</dt><dd data-k="flux">—</dd>
+          <dt>透过晶格</dt><dd data-k="passed">—</dd>
+        </dl>
+        <p class="hint">分别用动能和高爆各打几发，对比「透过晶格」一栏。</p>
+      </article>
+
+      <article class="beat" data-beat="priwen">
+        <div class="code">系统 · T+02:40</div>
+        <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
+        <p>把积聚的幅能向外分流，形成环形冲击。强度 = 幅能水平 + 硬幅能占比的一半：积得越多，冲击越强、范围越广。冲击会摧毁附近的弹丸。</p>
+        <dl class="readout">
+          <dt>当前强度</dt><dd id="priwen-power">—</dd>
+          <dt>作用半径</dt><dd id="priwen-area">—</dd>
+        </dl>
+        <button class="act" id="priwen-btn" type="button">激发亚瑟之盾</button>
+      </article>
+
+      <article class="beat" data-beat="fenestra">
+        <div class="code">战术评估</div>
+        <h3>受击窗口</h3><span class="la">Fenestra</span>
+        <p>爆发结束后，晶格强制关闭。巡洋舰的窗口为 5 ×（强度 + 0.5）÷ 1.5 秒，这是唯一可确认的受击窗口。</p>
+        <p>窗口内的命中直接落在装甲与结构上。</p>
+        <div class="window" id="window"><span>窗口</span><b id="window-t">—</b></div>
+      </article>
+    </div>
+
+    <aside class="hud" id="hud" aria-live="off">
+      <div class="hud-title">晶格护盾矩阵</div>
+      <div class="hud-status" id="hud-status">95% 伤害吸收</div>
+      <div class="bar flux"><span>幅能</span><div class="track"><i id="bar-flux"></i><em style="left:45%"></em><em style="left:60%"></em><em class="off" style="left:75%"></em></div><b id="val-flux">0</b></div>
+      <div class="bar armor"><span>装甲</span><div class="track"><i id="bar-armor"></i></div><b id="val-armor">100%</b></div>
+      <div class="bar hull"><span>结构</span><div class="track"><i id="bar-hull"></i></div><b id="val-hull">7500</b></div>
+      <div class="hud-ship">十字军 · 巡洋舰</div>
+    </aside>
+
+    <div class="weapons" id="weapons" role="radiogroup" aria-label="武器"></div>
+  </div>
+</section>
+
+<section class="coda">
+  <div class="st">下一节</div>
+  <h2>战略态势：圣战</h2>
+  <p>演示版试制中。</p>
+  <button class="act ghost" id="replay" type="button">回到本节开头</button>
+</section>
+
+<section class="fallback" id="fallback" hidden>
+  <h2>晶格护盾矩阵</h2>
+  <p>当前设备给出简化版。完整的互动演示请在桌面浏览器中打开。</p>
+  <figure><img src="static/crusader.png" alt=""><figcaption>晶格待机：幅能低时吸收 95% 的伤害，幅能达到 75% 时离线。</figcaption></figure>
+  <figure><img src="static/crusader_burst.png" alt=""><figcaption>亚瑟之盾：把积聚的幅能化为环形冲击。</figcaption></figure>
+  <figure><img src="static/crusader_after.png" alt=""><figcaption>受击窗口：爆发后晶格强制关闭。</figcaption></figure>
+</section>
+
+<script type="module" src="../src/templars/main.js"></script>
+</body>
+</html>

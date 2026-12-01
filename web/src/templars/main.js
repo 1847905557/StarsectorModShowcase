@@ -1,0 +1,241 @@
+import { SoundBank } from "../core/audio.js";
+import { setupScroll } from "../core/scroll.js";
+import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
+import { LatticeScene } from "./lattice/scene.js";
+import { LATTICE, TYPE_LABEL, WEAPONS } from "./lattice/sim.js";
+
+const $ = (s) => document.querySelector(s);
+
+// 素材与页面同目录（public/templars/ 在构建后与 templars/index.html 合并）
+const SOUNDS = {
+  light: ["sounds/tem_lattice_hit_weak_1.ogg", "sounds/tem_lattice_hit_weak_2.ogg"],
+  solid: ["sounds/tem_lattice_hit_solid_1.ogg", "sounds/tem_lattice_hit_solid_2.ogg", "sounds/tem_lattice_hit_solid_3.ogg"],
+  heavy: ["sounds/tem_lattice_hit_heavy_1.ogg", "sounds/tem_lattice_hit_heavy_2.ogg", "sounds/tem_lattice_hit_heavy_3.ogg"],
+  up: ["sounds/tem_latticeshield_up.ogg"],
+  down: ["sounds/tem_latticeshield_down.ogg"],
+  warning: ["sounds/tem_latticeshield_warning.ogg"],
+  charge: ["sounds/tem_priwenburstshield_activate_900ms.ogg"],
+  blastMid: ["sounds/tem_priwenburstshield_blast_mid.ogg"],
+  blastStrong: ["sounds/tem_priwenburstshield_blast_strong.ogg"],
+  underlay: ["sounds/tem_priwenburstshield_underlay_med.ogg"],
+};
+
+// 滚动进度 → 各段。镜头关键帧：[进度, 视野高度（游戏单位）, 视野中心 x]
+const BEATS = [
+  ["intro", 0.0, 0.13], ["standby", 0.13, 0.34], ["types", 0.34, 0.53],
+  ["priwen", 0.53, 0.71], ["fenestra", 0.71, 0.93],
+];
+const CAMERA = [[0, 3200, 0], [0.12, 600, -110], [0.34, 600, -110], [0.45, 500, -95], [0.53, 1150, -240],
+  [0.7, 1400, -280], [0.75, 640, -120], [0.93, 640, -120], [1, 2600, 0]];
+const PRESSURE = [[0, 0], [0.12, 0], [0.16, 0.18], [0.34, 0.4], [0.53, 0.45], [0.6, 0.6], [0.71, 0.5], [0.93, 0.5], [0.97, 0]];
+const PRIWEN_AUTO_AT = 0.6;
+
+const smooth = (t) => t * t * (3 - 2 * t);
+function sample(keys, p, col) {
+  if (p <= keys[0][0]) return keys[0][col];
+  for (let i = 1; i < keys.length; i++) {
+    const [p1] = keys[i], [p0] = keys[i - 1];
+    if (p <= p1) return keys[i - 1][col] + (keys[i][col] - keys[i - 1][col]) * smooth((p - p0) / (p1 - p0));
+  }
+  return keys[keys.length - 1][col];
+}
+
+async function main() {
+  if (!hasWebGL2() || isSmallTouch()) {
+    document.body.classList.add("simple");
+    $("#fallback").hidden = false;
+    return;
+  }
+
+  const [ship, lattice, outline, bg] = await Promise.all([
+    "ships/tem_crusader.png", "lattice/tem_all_lattice.png", "lattice/tem_crusader_shield_01.png", "bg/antioch.jpg",
+  ].map(loadImage));
+
+  const sound = new SoundBank(SOUNDS);
+  const scene = new LatticeScene($("#lattice-canvas"), { ship, lattice, outline, bg }, {
+    reducedMotion, floatLayer: $("#float-layer"), onEvent: (e) => onSimEvent(e, sound, scene),
+  });
+  window.addEventListener("resize", () => scene.resize());
+  setupWeapons(scene);
+  setupSound(sound);
+
+  // 点击舞台开火（按钮、面板上的点击不算）
+  $("#lattice-canvas").addEventListener("pointerdown", (e) => scene.fireOn && scene.fireAt(e.clientX, e.clientY));
+
+  const { ScrollTrigger, lenis } = setupScroll({ reducedMotion });
+  let autoFired = false;
+  const beats = [...document.querySelectorAll(".beat")];
+  const apply = (p, direction) => {
+    scene.setView(sample(CAMERA, p, 1), sample(CAMERA, p, 2));
+    scene.pressure = sample(PRESSURE, p, 1);
+    scene.fireOn = p > 0.1 && p < 0.96;
+    if (p < 0.04) { scene.sim.reset(); scene.shots = []; }
+    if (p < BEATS[3][1]) autoFired = false;
+    if (!autoFired && p >= PRIWEN_AUTO_AT && direction > 0) {
+      autoFired = true;
+      scene.sim.triggerPriwen();
+    }
+    for (const el of beats) {
+      const [, a, b] = BEATS.find(([n]) => n === el.dataset.beat);
+      const fade = 0.025;
+      const clamp01 = (v) => Math.min(1, Math.max(0, v));
+      const kIn = a <= 0 ? 1 : smooth(clamp01((p - a) / fade));
+      const k = Math.min(kIn, smooth(clamp01((b - p) / fade)));
+      el.style.opacity = k;
+      el.style.transform = `translateY(${(1 - k) * 24}px)`;
+      el.classList.toggle("on", k > 0.5);
+    }
+    $("#spine-fill").style.transform = `scaleY(${p})`;
+    const veil = Math.min(smooth(Math.min(1, Math.max(0, (p - 0.1) / 0.04))), smooth(Math.min(1, Math.max(0, (0.95 - p) / 0.03))));
+    $(".beats").style.setProperty("--veil", veil);
+    document.body.classList.toggle("armed", scene.fireOn);
+  };
+  const st = ScrollTrigger.create({
+    trigger: "#lattice", start: "top top", end: "bottom bottom",
+    onUpdate: (self) => apply(self.progress, self.direction),
+  });
+  ScrollTrigger.refresh();
+  apply(st.progress, 1);
+
+  // 调试与分享：?at=0.4 直接跳到本节 40% 处；加 &capture 时不滚动、把舞台固定在视口（供无头截图检查）
+  const params = new URLSearchParams(location.search);
+  const at = Number(params.get("at"));
+  if (params.has("capture")) {
+    document.body.classList.add("capture");
+    st.disable();
+    scene.sim.flux = Number(params.get("flux") || 0) * scene.sim.ship.maxFlux;  // &flux=0.6：预设幅能水平
+    apply(Math.min(1, at), 1);
+    scene.resize();
+    // &warm=3：先同步模拟 3 秒，截图时画面里已有弹丸与命中
+    for (let i = 0; i < Number(params.get("warm") || 0) * 60; i++) scene.frame(1 / 60);
+  } else if (at > 0) {
+    const y = st.start + (st.end - st.start) * Math.min(1, at);
+    lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y);
+  }
+
+  $("#priwen-btn").addEventListener("click", () => scene.sim.triggerPriwen());
+  $("#replay").addEventListener("click", () => {
+    const top = $("#lattice").offsetTop;
+    lenis ? lenis.scrollTo(top) : window.scrollTo({ top, behavior: "smooth" });
+  });
+
+  // 截图检查模式：模拟完预热时间后定格，截图时间点不受无头浏览器的虚拟时间影响
+  if (params.has("capture")) {
+    const still = () => { scene.frame(0); updateHud(scene); requestAnimationFrame(still); };
+    requestAnimationFrame(still);
+    return;
+  }
+
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = (now - last) / 1000;
+    last = now;
+    scene.frame(dt);
+    updateHud(scene);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function onSimEvent(e, sound, scene) {
+  const pitch = scene.sim.ship.pitch, vol = 1.22; // 巡洋舰 PITCH_MULT / VOLUME_MULT
+  if (e.type === "hit") {
+    if (e.sound === "light") sound.play("light", { volume: Math.max(Math.min((0.7 * e.weapon.damage) / 70, 1), 0.35) });
+    else if (e.sound === "solid" || e.sound === "heavy") sound.play(e.sound, { volume: 0.7 });
+    else sound.play("solid", { volume: 0.35, pitch: 0.7 });
+    showLastHit(e);
+  } else if (e.type === "offline") sound.play("down", { pitch, volume: vol });
+  else if (e.type === "online") sound.play("up", { pitch, volume: vol });
+  else if (e.type === "warning") sound.play("warning", { pitch, volume: vol });
+  else if (e.type === "priwen-charge") sound.play("charge", { pitch: e.time > 0 ? Math.min(2, 0.9 / e.time) : 2 });
+  else if (e.type === "priwen-blast") {
+    sound.play(e.power > 0.8 ? "blastStrong" : "blastMid", { pitch, volume: 1 });
+    sound.play("underlay", { pitch, volume: 0.8 });
+  }
+}
+
+const fmt = (v) => (v >= 10 ? Math.round(v) : v.toFixed(1));
+
+function showLastHit(e) {
+  const dl = $("#last-hit");
+  const set = (k, v) => { dl.querySelector(`[data-k="${k}"]`).textContent = v; };
+  const w = e.weapon;
+  set("name", `${TYPE_LABEL[w.type]} · ${w.name} · ${w.damage}`);
+  if (e.reduction <= 0) {
+    set("absorbed", "晶格离线");
+    set("flux", "—");
+    set("passed", `${fmt(e.passed)}（${Math.round((e.passed / w.damage) * 100)}%）`);
+    return;
+  }
+  set("absorbed", fmt(Math.max(0, e.absorbed)));
+  set("flux", fmt(e.flux));
+  set("passed", `${fmt(e.passed)}（${Math.round((e.passed / w.damage) * 100)}%）`);
+  dl.classList.toggle("over", e.passed > w.damage);
+}
+
+function setupWeapons(scene) {
+  const box = $("#weapons");
+  WEAPONS.forEach((w, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `wpn ${w.type.toLowerCase()}`;
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", i === 0 ? "true" : "false");
+    b.innerHTML = `<i>${TYPE_LABEL[w.type]}</i><span>${w.name}</span><b>${w.damage}</b>`;
+    b.addEventListener("click", () => {
+      scene.weapon = w;
+      for (const o of box.children) o.setAttribute("aria-checked", o === b ? "true" : "false");
+    });
+    box.appendChild(b);
+  });
+}
+
+function setupSound(sound) {
+  const btn = $("#sound");
+  btn.addEventListener("click", async () => {
+    const on = !sound.enabled;
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "声音 · 开" : "声音 · 关";
+    if (on) await sound.enable(); else sound.disable();
+  });
+}
+
+const STATUS_TEXT = (sim) => {
+  if (sim.reduction <= 0) return "护盾已离线";
+  const fl = sim.fluxLevel;
+  if (fl > LATTICE.WARNING_THRESHOLD) return `${Math.round((1 - fl / LATTICE.EMPTY_THRESHOLD) * 100)}% 护盾完整度`;
+  return `${Math.round(sim.reduction * 100)}% 伤害吸收`;
+};
+
+function updateHud(scene) {
+  const sim = scene.sim, s = sim.ship;
+  $("#hud").dataset.status = sim.status();
+  $("#hud-status").textContent = STATUS_TEXT(sim);
+  $("#bar-flux").style.transform = `scaleX(${sim.fluxLevel})`;
+  $("#bar-armor").style.transform = `scaleX(${sim.armorLevel})`;
+  $("#bar-hull").style.transform = `scaleX(${sim.hull / s.hp})`;
+  $("#val-flux").textContent = Math.round(sim.flux);
+  $("#val-armor").textContent = `${Math.round(sim.armorLevel * 100)}%`;
+  $("#val-hull").textContent = Math.round(sim.hull);
+
+  const fl = sim.fluxLevel, power = fl + (0.5 * sim.flux) / s.maxFlux;
+  const p = sim.priwen;
+  const shown = p.state === "charging" || p.sinceEnd >= 0 ? p.power : power;
+  $("#priwen-power").textContent = shown.toFixed(2);
+  $("#priwen-area").textContent = `${Math.round(sim.priwenArea(shown))}`;
+  $("#priwen-btn").disabled = p.state === "charging" || sim.priwenVulnerable();
+
+  const win = $("#window");
+  if (sim.priwenVulnerable()) {
+    win.classList.add("open");
+    $("#window-t").textContent = `${Math.max(0, sim.vulnerabilityTime(p.power) - p.sinceEnd).toFixed(1)} 秒`;
+  } else {
+    win.classList.remove("open");
+    $("#window-t").textContent = p.state === "charging" ? "充能中" : "未开启";
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  document.body.classList.add("simple");
+  $("#fallback").hidden = false;
+});

@@ -13,6 +13,8 @@
 
 页面里引用共用文件写成 `../../common/...`。具体流程见各项目的 README。
 
+- `web/`：部署到 GitHub Pages 的沉浸式演示站，见 `web/README.md`。
+
 ## git
 
 - 改动用 git 记录。
