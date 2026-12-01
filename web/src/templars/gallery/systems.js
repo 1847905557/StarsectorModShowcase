@@ -34,6 +34,13 @@ export class ShipSystem {
     this.onStart?.();
   }
 
+  /** 战例重来或被打断时：立即收起所有特效 */
+  reset() {
+    if (this.state !== "idle") { this.state = "idle"; this.t = 0; }
+    this.onEnd?.();
+    this.back = 0;
+  }
+
   advance(dt) {
     this.idle?.(dt);
     if (this.state === "idle") return;
@@ -99,13 +106,6 @@ class Riastrad extends ShipSystem {
   }
 
   onEnd() { this.jitter.set(0, 0); this.light.set(0); this.boost = 0; }
-
-  /** 提速 50%：在原地的漂移上加一段前后来回的冲刺，体现机动提升（舰位偏移由图鉴场景叠加） */
-  idle(dt) {
-    const s = this.ship, b = this.boost ?? 0;
-    this.phase = (this.phase ?? 0) + dt * (1 + b * 2);
-    s.offsetY = b > 0 ? Math.sin(this.phase * 2.4) * 68 * b : (s.offsetY ?? 0) * 0.9;
-  }
 }
 
 /** 耶稣士 · 决裂驱动（TEM_SchismDriveStats）
@@ -160,7 +160,7 @@ class SchismDrive extends ShipSystem {
 
   idle(dt) {
     const s = this.ship;
-    if (!this.back || this.busy) return;
+    if (this.noReturn || !this.back || this.busy) return;
     if ((this.hold -= dt) > 0) return;
     this.back = Math.max(0, this.back - dt / 1.4);
     const k = 1 - this.back, ease = k * k * (3 - 2 * k);
@@ -199,14 +199,16 @@ class AegisShield extends ShipSystem {
     if (e > 0) mc.set(AEGIS.r, AEGIS.g, AEGIS.b, e * rand(0.65, 0.75));
     else mc.set(VISUAL_SHIELD.r, VISUAL_SHIELD.g, VISUAL_SHIELD.b, 0);
     s.mask.visible = true;
-    if (sc.focus !== s.spec.id) return;
+    if (!this.firing) return;
+    // 战例里由两艘对手开火（this.sources），弹丸从它们的舰首射出
     this.fireAcc += dt;
     while (this.fireAcc >= 0.16) {
       this.fireAcc -= 0.16;
       const w = FIRE[Math.floor(Math.random() * FIRE.length)];
       const [tx, ty] = s.randomPoint();
-      const a = (Math.random() < 0.5 ? 0 : Math.PI) + rand(-0.8, 0.8);
-      sc.fireShot(w, tx + Math.cos(a) * 1400, ty + Math.sin(a) * 1400, tx, ty, s, (x, y) => this.onHit(w, x, y));
+      const src = this.sources?.[Math.floor(Math.random() * this.sources.length)];
+      const [fx, fy] = src ? src.toWorld(rand(-30, 30), src.h * 0.4) : [tx + 1400, ty];
+      sc.fireShot(w, fx, fy, tx, ty, s, (x, y) => this.onHit(w, x, y));
     }
   }
 
@@ -324,7 +326,33 @@ class DivineReach extends ShipSystem {
     const s = this.ship, sc = this.scene, conv = this.conv, b = this.fire;
     if (b <= 0.002) { this.main.hide(); for (const x of this.subs) x.hide(); return; }
     const [ox, oy] = s.toWorld(0, -10 + 40 + 14);
-    const ang = s.facing, range = 800 * (1 + e); // 神引之触：射程 +100% × effectLevel
+    const ang = s.facing, maxRange = 800 * (1 + e); // 神引之触：射程 +100% × effectLevel
+    // 光束停在第一个挡住它的东西上：战例里的对手护盾或船体（逐段步进检测）
+    let range = maxRange, hitAt = null;
+    const tgt = this.target;
+    if (tgt) {
+      for (let d = 60; d <= maxRange; d += 6) {
+        const x = ox + Math.cos(ang) * d, y = oy + Math.sin(ang) * d;
+        if (tgt.foe.shield.covers(x, y) || tgt.foeShip.onHull(x, y)) { range = d; hitAt = [x, y]; break; }
+      }
+    }
+    if (hitAt && b > 0.9) {
+      const dps = 37000 * (1 + conv) * b;
+      const where = tgt.beamHit(dps, dt, ...hitAt);
+      // 每 0.1 秒在落点炸一下：爆炸尺寸 80 × 汇聚，碎屑 15 × 汇聚
+      this.hitAcc = (this.hitAcc ?? 0) + dt;
+      if (this.hitAcc >= 0.1) {
+        this.hitAcc = 0;
+        const col = C(255, rand(50, 100), rand(50, 75), 100);
+        sc.spawnExplosion(hitAt[0], hitAt[1], col, Math.max(20, conv * 80), 0.2);
+        for (let i = 0; i < Math.round(15 * conv) + 2; i++) {
+          const a = ang + Math.PI + deg(rand(-105, 105)), sp = rand(250, 750) * Math.max(conv, 0.3);
+          sc.particles.add(hitAt[0], hitAt[1], Math.cos(a) * sp, Math.sin(a) * sp, rand(10, 15) * Math.max(conv, 0.4),
+            rand(0.4 * conv, 0.4 * conv + 0.4), C(255, rand(50, 100), rand(50, 75)), 1);
+        }
+        sc.hitInfo = { where, dps };
+      }
+    }
     this.scroll += 1000 * dt;
     let wMult = (1 + conv) * rand(0.8, 1);
     if (conv > 0.9) wMult += (conv - 0.9) * 3;
@@ -333,7 +361,7 @@ class DivineReach extends ShipSystem {
     this.spin += 120 * (1 + conv) * dt;
     this.subs.forEach((sub, i) => {
       const a = ang + deg(40 * (1 - conv) * Math.sin(deg(this.spin + i * 60)));
-      sub.set(ox, oy, a, range, 6 * wMult, fringe, LANCE_CORE, b * (1 - conv * 0.7), this.scroll);
+      sub.set(ox, oy, a, maxRange, 6 * wMult, fringe, LANCE_CORE, b * (1 - conv * 0.7), this.scroll);
     });
     // 炮口光团
     this.acc += dt;
@@ -419,13 +447,36 @@ class HolyCharge extends ShipSystem {
       const off = deg(rand(10, 40)) * (Math.sin(side) > 0 ? 1 : -1);
       const a = s.facing + off, len = rand(1, 2) * (this.v / 7.5);
       sc.arcs.add(px, py, px - Math.cos(a) * len, py - Math.sin(a) * len, rand(10, 20), 0.12, HOLY_ARC, HOLY);
+      // 推开：半径 500 内的舰船，力 = 1000 × 0.035 × (1 − 距离 ÷ 500) × 偏离舰首的夹角 ÷ 180°；速度变化 = 力 ÷ 质量（演示放大 60 倍才看得出）
+      for (const t of this.pushTargets ?? []) {
+        const dx = t.x - s.x, dy = t.y - s.y, dist = Math.hypot(dx, dy);
+        if (dist > 500) continue;
+        let off = Math.atan2(dy, dx) - s.facing;
+        off = Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
+        const f = 1000 * 0.035 * (1 - dist / 500) * (off / Math.PI) * 60 / (t.spec.mass ?? 500);
+        t.vx = (t.vx ?? 0) + (dx / dist) * f * 60;
+        t.vy = (t.vy ?? 0) + (dy / dist) * f * 60;
+        t.spin = (t.spin ?? 0) + rand(-0.4, 0.4) * f;
+      }
     }
   }
 
-  onEnd() { this.light.set(0); this.back = 1; }
+  onEnd() { this.light.set(0); this.back = this.noReturn ? 0 : 1; if (this.noReturn) this.drives = false; }
+
+  /** 被推开的舰船按速度漂移、逐渐减速 */
+  idle(dt) {
+    for (const t of this.pushTargets ?? []) {
+      if (!t.vx && !t.vy) continue;
+      t.group.position.x += t.vx * dt; t.group.position.y += t.vy * dt;
+      t.group.rotation.z += (t.spin ?? 0) * dt;
+      const k = Math.max(0, 1 - dt * 0.8);
+      t.vx *= k; t.vy *= k; t.spin = (t.spin ?? 0) * k;
+    }
+    this.idleReturn(dt);
+  }
 
   /** 冲锋结束后，1.2 秒退回原位 */
-  idle(dt) {
+  idleReturn(dt) {
     const s = this.ship;
     if (!this.back) return;
     this.back = Math.max(0, this.back - dt / 1.2);
@@ -476,13 +527,26 @@ class InterdictorDrones extends ShipSystem {
       d.x += d.vx * dt * (1 - k) + (tx - d.x) * Math.min(1, dt * 3) * k;
       d.y += d.vy * dt * (1 - k) + (ty - d.y) * Math.min(1, dt * 3) * k;
       d.mesh.position.set(d.x, d.y, 0);
-      d.mesh.rotation.z = d.ang; // 舰首沿轨道切线方向
       d.mesh.material.opacity = state === "out" ? e : 1;
+      // 拦截者光束：目标在 800 内且无人机已就位时开火，机首对准目标（faceEnemy）
+      const T = this.target;
+      const inRange = T && d.launched > 0.6 && Math.hypot(T.x - d.x, T.y - d.y) < 800 + T.spec.collisionRadius && state !== "out";
+      d.beamLevel = Math.max(0, Math.min(1, (d.beamLevel ?? 0) + (inRange ? dt / 0.1 : -dt / 0.1)));
+      d.mesh.rotation.z = inRange ? Math.atan2(T.y - d.y, T.x - d.x) - Math.PI / 2 : d.ang;
+      if (!d.beam) d.beam = new Beam(sc, sc.tex.lanceFringe, sc.tex.lanceCore, 12);
+      if (d.beamLevel > 0.01) {
+        const len = Math.hypot(T.x - d.x, T.y - d.y) - T.spec.collisionRadius * 0.45;
+        d.beam.set(d.x, d.y, Math.atan2(T.y - d.y, T.x - d.x), Math.max(10, len), 10,
+          C(100, 125, 150, 150), C(75, 150, 175), d.beamLevel, (this.t * 1250) % 1e6);
+      } else d.beam.hide();
     }
   }
 
+  /** 正在照射目标的光束数（战例里用来抵消对手速度） */
+  beamsOn() { return this.drones.reduce((n, d) => n + ((d.beamLevel ?? 0) >= 1 ? 1 : 0), 0); }
+
   onEnd() {
-    for (const d of this.drones) this.scene.removeDrone(d);
+    for (const d of this.drones) { d.beam?.hide(); this.scene.removeDrone(d); }
     this.drones = [];
   }
 }

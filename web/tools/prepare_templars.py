@@ -39,11 +39,19 @@ SOUNDS = [
     "sfx_shields/tem_lattice_hit_heavy_3.ogg",
     "sfx_systems/tem_latticeshield_up.ogg", "sfx_systems/tem_latticeshield_down.ogg",
     "sfx_systems/tem_latticeshield_warning.ogg",
+    "sfx_systems/tem_excaliburdrive_charge.ogg", "sfx_systems/tem_excaliburdrive_blast.ogg",
+    "sfx_systems/tem_riastrad_activate.ogg", "sfx_systems/tem_schismdrive_activate.ogg", "sfx_systems/tem_aegisshield_activate.ogg",
+    "sfx_systems/tem_reach_toggle.ogg", "sfx_systems/tem_holycharge_charge.ogg", "sfx_systems/tem_holycharge_activate.ogg",
+    "sfx_systems/tem_interdictordrone_launch.ogg", "sfx_impacts/tem_schismdrive_hit0.ogg", "sfx_wpn_energy/tem_lancelot_fire.ogg",
     *[f"sfx_systems/tem_priwenburstshield_activate_{ms}ms.ogg" for ms in (400, 600, 900, 1200)],
     *[f"sfx_systems/tem_priwenburstshield_blast_{k}.ogg" for k in ("weak", "mid", "strong", "ultra", "mega")],
     *[f"sfx_systems/tem_priwenburstshield_underlay_{k}.ogg" for k in ("short", "med", "long")],
 ]
 # 原版特效贴图：TEM_BoxBasedUtils 的平滑粒子用 hit_glow，spawnExplosion 用 EXPLOSION_PICKER 里的几张
+# 战例里的对手：原版低技术舰，护盾贴图
+CORE_SHIPS = {"graphics/ships/dominator/dominator_base.png": "ships/dominator.png",
+              "graphics/ships/enforcer/enforcer_base.png": "ships/enforcer.png",
+              "graphics/fx/shields256.png": "fx/shields256.png", "graphics/fx/shields256ring.png": "fx/shields256ring.png"}
 CORE_FX = ["hit_glow.png", "explosion0.png", "explosion1.png", "explosion2.png", "explosion_ring0.png",
            "particlealpha32sq.png"]
 
@@ -61,6 +69,8 @@ def main() -> None:
         copy(MOD / s, OUT / d)
     for s in SOUNDS:
         copy(MOD / "sounds/templars" / s, OUT / "sounds" / Path(s).name)
+    for s, d in CORE_SHIPS.items():
+        copy(CORE / s, OUT / d)
     for f in CORE_FX:
         copy(CORE / "graphics/fx" / f, OUT / "fx" / f)
     for f in ("Cinzel.ttf", "Cinzel-OFL.txt", "UncialAntiqua-Regular.ttf", "UncialAntiqua-OFL.txt"):

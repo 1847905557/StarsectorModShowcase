@@ -1,23 +1,29 @@
-// 「接触 · 舰级识别」一节：纸上是舰级条目；纸分开后是舰船图鉴，镜头逐艘对准，就地演示舰船系统
-import { sample } from "../../core/timeline.js";
+// 「接触 · 舰级识别」一节：纸上是舰级条目；纸分开后是六个战例，每艘圣殿舰对一个原版对手演示它的舰船系统
 import { GalleryScene, HULLS } from "../gallery/scene.js";
 import { Section } from "../section.js";
 
-export const SOUNDS = {};
+const S = (f) => [`sounds/${f}.ogg`];
+export const SOUNDS = {
+  riastrad: S("tem_riastrad_activate"), schism: S("tem_schismdrive_activate"),
+  schismHit: ["sounds/tem_schismdrive_hit0.ogg"], aegis: S("tem_aegisshield_activate"), reach: S("tem_reach_toggle"),
+  lance: S("tem_lancelot_fire"), holyCharge: S("tem_holycharge_charge"), holyGo: S("tem_holycharge_activate"),
+  drone: S("tem_interdictordrone_launch"), excalCharge: S("tem_excaliburdrive_charge"), excalBlast: S("tem_excaliburdrive_blast"),
+};
 export const IMAGES = {
   bg: "bg/antioch.jpg", hitGlow: "fx/hit_glow.png", lattice: "lattice/tem_all_lattice.png",
   exp0: "fx/explosion0.png", exp1: "fx/explosion1.png", exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png",
   sq: "fx/particlealpha32sq.png", lanceFringe: "fx/tem_lancelotfringe.png", lanceCore: "fx/tem_lancelotcore.png",
+  shield: "fx/shields256.png", shieldRing: "fx/shields256ring.png",
+  dominator: "ships/dominator.png", enforcer: "ships/enforcer.png", tem_drone_interdictor: "ships/tem_drone_interdictor.png",
 };
 for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.png`;
-IMAGES.tem_drone_interdictor = "ships/tem_drone_interdictor.png";
 
-// 纸：报头与舰级条目逐条显出（纸面较长，停留更久）→ 纸分开：镜头逐艘对准 → 合上，接下一节
-const FOCUS = ["tem_martyr", "tem_jesuit", "tem_crusader", "tem_chevalier", "tem_paladin", "tem_archbishop"];
-const B0 = 0.33, B1 = 0.94, STEP = (B1 - B0) / FOCUS.length;
+// 纸：报头与舰级条目逐条显出 → 纸分开：六个战例依次上演 → 合上，接下一节
+const FOCUS = HULLS.map((h) => h.id);
+const B0 = 0.3, B1 = 0.95, STEP = (B1 - B0) / FOCUS.length;
 const TIMELINE = {
-  paper: [[0, 0], [0.26, 0], [0.31, 1], [0.94, 1], [0.98, 0], [1, 0]],
-  sheets: [["a", -1, 0.265, 0, 0.22]],
+  paper: [[0, 0], [0.24, 0], [0.29, 1], [0.95, 1], [0.985, 0], [1, 0]],
+  sheets: [["a", -1, 0.245, 0, 0.21]],
   beats: FOCUS.map((id, i) => [id, B0 + i * STEP, B0 + (i + 1) * STEP]),
 };
 
@@ -31,58 +37,56 @@ export class ContactSection {
       reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onEvent(e),
     });
     window.addEventListener("resize", () => this.scene.resize());
-    // 镜头关键帧：开场看全队列，之后每段对准一艘（舰船放在画面右侧，左侧留给说明栏）
-    const L = this.scene.lineup;
-    const cam = [[0, L.height * 2.6, L.cx], [0.26, L.height * 2.6, L.cx], [0.31, L.height * 1.9, L.cx]];
-    FOCUS.forEach((id, i) => {
-      const s = this.scene.byId[id], hh = Math.max(s.h, s.w * 0.7) * 2.4;
-      const a = B0 + i * STEP;
-      cam.push([a + STEP * 0.18, hh, s.homeX - hh * 0.28], [a + STEP * 0.92, hh, s.homeX - hh * 0.28]);
-    });
-    cam.push([1, L.height * 2.6, L.cx]);
-    this.camera = cam;
-    this.focus = null;
+    this.buildBeats();
     this.setupPicker();
+    this.focus = null;
   }
 
   get open() { return this.section.open; }
 
+  /** 说明栏：每个战例一段——系统名、一句话、关键数字（文字取自 vignettes.js 的 caption） */
+  buildBeats() {
+    const box = this.$(".beats");
+    for (const id of FOCUS) {
+      const c = this.scene.vignettes[id].caption, h = HULLS.find((x) => x.id === id);
+      const el = document.createElement("article");
+      el.className = "beat";
+      el.dataset.beat = id;
+      el.innerHTML = `<div class="code">${h.size} · ${h.name}</div><h3>${c.name.split(" · ")[1]}</h3><span class="la">${h.name} · ${h.title}</span>
+        <p>${c.line}</p><p class="kicker nums">${c.nums}</p>`;
+      box.appendChild(el);
+    }
+    this.section.beats = [...box.querySelectorAll(".beat")];
+  }
+
   apply(p) {
     this.section.apply(p);
-    this.p = p;
-    this.scene.setView(sample(this.camera, p, 1), sample(this.camera, p, 2));
     const i = Math.floor((p - B0) / STEP);
-    const id = p >= B0 && i >= 0 && i < FOCUS.length ? FOCUS[i] : null;
-    if (id !== this.focus) {
+    const id = p >= B0 - 0.04 ? FOCUS[Math.max(0, Math.min(FOCUS.length - 1, i))] : null;
+    if (id && id !== this.focus) {
       this.focus = id;
       this.scene.setFocus(id);
       this.updateCard();
     }
   }
 
-  capture() { this.scene.resize(); }
-
-  /** 镜头跟随：对准的舰船离开原位（冲刺、冲锋）时，镜头随它移动，背景星点的视差体现速度 */
-  frame(dt) {
-    const sc = this.scene, s = sc.byId[this.focus];
-    const want = s ? [s.x - s.homeX, s.y - s.homeY] : [0, 0];
-    this.follow ??= [0, 0];
-    const k = Math.min(1, dt * 6);
-    this.follow[0] += (want[0] - this.follow[0]) * k;
-    this.follow[1] += (want[1] - this.follow[1]) * k;
-    const p = this.p ?? 0;
-    sc.setView(sample(this.camera, p, 1), sample(this.camera, p, 2) + this.follow[0], this.follow[1]);
-    sc.frame(dt);
+  /** 截图检查：跳过换舰黑场，直接从战例开头算起 */
+  capture() {
+    this.scene.resize();
+    this.scene.instant = true;
   }
+
+  frame(dt) { this.scene.frame(dt); }
 
   setupPicker() {
     const box = this.$(".ships");
-    for (const h of HULLS.filter((x) => FOCUS.includes(x.id))) {
+    for (const h of HULLS) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "wpn";
       b.dataset.id = h.id;
       b.innerHTML = `<i>${h.size}</i><span>${h.sys}</span><b>${h.name}</b>`;
+      b.title = "重演这个战例";
       b.addEventListener("click", () => this.scene.trigger(h.id));
       box.appendChild(b);
     }
@@ -102,6 +106,6 @@ export class ContactSection {
   }
 
   onEvent(e) {
-    if (e.sound) this.sound.play(e.sound, e.opts);
+    if (e.sound && SOUNDS[e.sound]) this.sound.play(e.sound, e.opts);
   }
 }
