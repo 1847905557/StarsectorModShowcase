@@ -1,2 +1,12 @@
-# 按原样保存，不做换行符转换（现有文件 CRLF 与 LF 混用）
-* -text
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gif binary
+*.ogg binary
+*.wav binary
+*.jar binary
+*.zip binary
+*.ttf binary
