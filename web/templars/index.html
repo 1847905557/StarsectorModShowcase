@@ -28,49 +28,40 @@
 
     <nav class="spine" aria-hidden="true"><i></i><b id="spine-fill"></b></nav>
 
-    <!-- 信纸：叙事段落写在纸上；进入演示时纸沿折缝上下分开，演示结束后再合上 -->
+    <!-- 信纸：每节一轮开合。纸上是通报，纸沿折缝分开后是演示，本节结束时合上 -->
     <div class="paper" id="paper">
       <div class="half top paper-bg"></div>
       <div class="half bot paper-bg"></div>
       <svg class="seam top" aria-hidden="true"><path/></svg>
       <svg class="seam bot" aria-hidden="true"><path/></svg>
 
+      <!-- 纸：本节的通报（报头与三个条目）。滚动时逐条显出，纸面缓缓上移；读完后纸分开，进入演示 -->
       <div class="sheet" data-sheet="a">
-        <header class="av-head">
+        <header class="av-head" data-r="0">
           <div class="av-code"><span>T+02:15 · 包围</span></div>
           <h2 class="av-title">晶格护盾矩阵</h2>
           <div class="av-old">Priwen</div>
         </header>
         <div class="av-list">
-          <article class="av-row band">
+          <article class="av-row band" data-r="0.15">
             <div class="id"><i class="crest"></i></div>
             <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader.png" style="width:150px" alt=""><figcaption>晶格待机</figcaption></figure><div class="ct">
               <h3>晶格护盾</h3><span class="la">Lattice · Standby</span>
-              <p><em>战术评估</em>这套强大的被动防御系统会吸收伤害，并缓慢将其转化为可供耗散的软幅能；因此，<b class="hi">不够猛烈的攻击无法逐步磨垮圣殿舰船。</b></p>
-              <p class="note">一套覆盖整个船体、能够被动抵消伤害的异星防护系统，用于取代常规护盾。</p></div></div></div>
+              <p><em>战术评估</em>这套强大的被动防御系统会吸收伤害，并缓慢将其转化为可供耗散的幅能；因此，<b class="hi">不够猛烈的攻击无法逐步磨垮圣殿舰船。</b></p>
+              <p class="note">一套覆盖整个船体、能够被动抵消伤害的异星防护系统，用于取代常规护盾。常开，无法手动关闭。</p></div></div></div>
           </article>
-        </div>
-      </div>
-
-      <div class="sheet mid" data-sheet="b">
-        <div class="av-list">
-          <article class="av-row heavy">
+          <article class="av-row heavy" data-r="0.45">
             <div class="id"><i class="crest"></i></div>
             <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_burst.png" style="width:170px" alt=""><figcaption>亚瑟之盾爆发</figcaption></figure><div class="ct">
               <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
               <p><em>战术评估</em>将积聚的幅能向外分流，形成强劲的环形冲击。强度取决于舰船幅能水平，启动后还会产生额外幅能，常用于争取时间，或<b class="hi">一举结束战斗。</b></p>
               <p class="note">舰船将积聚的幅能向外分流。对附近所有目标施加巨量硬幅能，并在此过程中摧毁附近物体。</p></div></div></div>
           </article>
-        </div>
-      </div>
-
-      <div class="sheet mid" data-sheet="c">
-        <div class="av-list">
-          <article class="av-row band">
+          <article class="av-row band" data-r="0.75">
             <div class="id"><i class="crest"></i></div>
             <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader_after.png" style="width:150px" alt=""><figcaption>冲击之后</figcaption></figure><div class="ct">
               <h3>受击窗口</h3><span class="la">Fenestra</span>
-              <p><em>战术评估</em>爆发结束后，护盾暂时强制关闭。此为唯一可确认的受击窗口。</p>
+              <p><em>战术评估</em>爆发结束后，护盾暂时强制关闭。<b class="hi">此为唯一可确认的受击窗口。</b></p>
               <p class="note">启动亚瑟之盾后，舰船会短暂暴露，护盾失效，同时产生额外幅能。</p></div></div></div>
           </article>
         </div>
