@@ -206,3 +206,11 @@ body.capture * { transition: none !important; }
 .weapons.ships .wpn b { grid-row: auto; font-family: var(--f-serif); font-size: 15px; letter-spacing: .12em; }
 .weapons.ships .wpn span { font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
 .weapons.ships .wpn[aria-pressed="true"] { border-color: var(--cyan-hi); color: var(--cyan-hi); box-shadow: inset 0 -2px 0 var(--cyan-hi); }
+
+/* 实录：录像占画面右侧，左缘渐隐到说明栏下的星空；换舰时先压黑再亮起。录像就绪后盖住模拟演示 */
+.stage video.reel { position: absolute; top: 0; bottom: 0; right: 0; left: 26vw; width: calc(100% - 26vw); height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .5s; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
+.stage video.reel.on { opacity: 1; }
+.reel-on canvas { opacity: 0 !important; transition: opacity .35s; }
+.reel-on .float-layer { display: none; }

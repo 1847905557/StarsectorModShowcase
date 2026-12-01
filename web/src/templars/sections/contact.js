@@ -1,6 +1,17 @@
 // 「接触 · 舰级识别」一节：纸上是舰级条目；纸分开后是六个战例，每艘圣殿舰对一个原版对手演示它的舰船系统
+import { Reel } from "../gallery/reel.js";
 import { GalleryScene, HULLS } from "../gallery/scene.js";
 import { Section } from "../section.js";
+
+// 实录的音效提示点（秒，从录像开头算），按逐帧画面校准到 0.1 秒
+const CUES = {
+  tem_martyr: [[1.1, "riastrad"], [5.2, "excalCharge"], [7.3, "excalBlast"]],
+  tem_jesuit: [[2.1, "schism"]],
+  tem_crusader: [[3.5, "aegis"]],
+  tem_chevalier: [[2.1, "reach"], [2.2, "lance"]],
+  tem_paladin: [[1.6, "holyCharge"], [3.9, "holyGo"]],
+  tem_archbishop: [[1.5, "drone"]],
+};
 
 const S = (f) => [`sounds/${f}.ogg`];
 export const SOUNDS = {
@@ -37,6 +48,8 @@ export class ContactSection {
       reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onEvent(e),
     });
     window.addEventListener("resize", () => this.scene.resize());
+    this.stage = this.$(".stage");
+    this.reel = new Reel(this.$(".stage video"), { dir: "video/", cues: CUES, onCue: (name) => this.sound.play(name) });
     this.buildBeats();
     this.setupPicker();
     this.focus = null;
@@ -65,9 +78,20 @@ export class ContactSection {
     const id = p >= B0 - 0.04 ? FOCUS[Math.max(0, Math.min(FOCUS.length - 1, i))] : null;
     if (id && id !== this.focus) {
       this.focus = id;
-      this.scene.setFocus(id);
+      this.show(id);
       this.updateCard();
     }
+    this.reel.setActive(this.open > 0.002 && p > 0 && p < 1);
+  }
+
+  /** 演示某艘舰：有实录就播录像，没有就退回模拟演示（模拟始终在后台摆好，录像缺失时直接接上） */
+  show(id) {
+    this.scene.setFocus(id);
+    this.stage.classList.remove("reel-on");
+    this.reel.show(id).then((good) => {
+      if (this.shown === id) this.stage.classList.toggle("reel-on", good);
+    });
+    this.shown = id;
   }
 
   /** 截图检查：跳过换舰黑场，直接从战例开头算起 */
@@ -76,7 +100,11 @@ export class ContactSection {
     this.scene.instant = true;
   }
 
-  frame(dt) { this.scene.frame(dt); }
+  /** 播放录像时不跑模拟，只检查音效提示点 */
+  frame(dt) {
+    if (this.stage.classList.contains("reel-on")) this.reel.tick();
+    else this.scene.frame(dt);
+  }
 
   setupPicker() {
     const box = this.$(".ships");
@@ -87,7 +115,10 @@ export class ContactSection {
       b.dataset.id = h.id;
       b.innerHTML = `<i>${h.size}</i><span>${h.sys}</span><b>${h.name}</b>`;
       b.title = "重演这个战例";
-      b.addEventListener("click", () => this.scene.trigger(h.id));
+      b.addEventListener("click", () => {
+        if (h.id === this.shown) { if (!this.reel.replay()) this.scene.trigger(h.id); }
+        else this.show(h.id);
+      });
       box.appendChild(b);
     }
   }
