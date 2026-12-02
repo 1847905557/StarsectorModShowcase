@@ -53,8 +53,6 @@ b { color: var(--text-hi); font-weight: 600; }
 @keyframes cue { 0%, 100% { transform: scaleY(.3); transform-origin: top; opacity: .3; } 50% { transform: scaleY(1); opacity: 1; } }
 
 /* ---------- 舞台 ---------- */
-/* 晶格一节的阶段按钮放在舞台上方，下方仍是武器按钮 */
-.weapons.phases { top: 10vh; bottom: auto; }
 /* 每节的高度由 section.js 按时间轴的屏数算出并写在行内样式上 */
 .scene { position: relative; }
 .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
@@ -90,36 +88,31 @@ b { color: var(--text-hi); font-weight: 600; }
 .beat p { margin-top: 14px; }
 .beat .kicker { color: var(--cyan-hi); }
 .beat .hint { font-family: var(--f-sans); font-size: 12px; letter-spacing: .12em; color: var(--muted); }
-.beat .hint::before { content: "▸ "; color: var(--cyan); }
 /* 文字压在星空上：左侧加一层暗幕 */
 .beats::before { content: ""; position: absolute; left: -6vw; top: 0; bottom: 0; width: calc(100% + 14vw);
   background: linear-gradient(90deg, rgba(1, 4, 5, .82) 40%, rgba(1, 4, 5, 0)); pointer-events: none; opacity: var(--veil, 0); }
 
-.readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; margin-top: 18px; padding: 12px 16px;
-  border-left: 2px solid var(--cyan); background: rgba(89, 171, 171, .06); font-family: var(--f-sans); font-size: 13px; }
-.readout dt { color: var(--muted); letter-spacing: .14em; }
-.readout dd { color: var(--text-hi); font-family: var(--f-mono); }
-.readout.over dd[data-k="passed"] { color: var(--critical); }
-
-.act { margin-top: 20px; padding: 10px 26px; font-family: var(--f-sans); font-size: 14px; letter-spacing: .3em;
-  color: var(--bg); background: var(--cyan-hi); box-shadow: 0 0 24px rgba(166, 239, 232, .35); transition: opacity .2s; }
-.act:disabled { opacity: .35; cursor: default; }
-.act.ghost { background: none; color: var(--cyan-hi); border: 1px solid var(--cyan); box-shadow: none; }
+/* 操作：细线框，无填色、无发光 */
+.act { margin-top: 22px; padding: 9px 24px; font-family: var(--f-sans); font-size: 13px; letter-spacing: .32em;
+  color: var(--cyan-hi); border: 1px solid var(--cyan); transition: background .2s, opacity .2s; }
+.act:hover:not(:disabled) { background: rgba(89, 171, 171, .12); }
+.act:disabled { opacity: .3; cursor: default; }
+.act.ghost { border-color: var(--hair); color: var(--text); }
 .acts { display: flex; gap: 12px; }
-.acts .act { margin-top: 20px; }
 
-.window { margin-top: 18px; display: inline-flex; gap: 14px; align-items: baseline; padding: 8px 16px;
-  border: 1px solid var(--hair); font-family: var(--f-sans); font-size: 13px; color: var(--muted); }
-.window b { font-family: var(--f-mono); font-size: 20px; color: var(--muted); }
-.window.open { border-color: var(--blood-hi); color: var(--blood-hi); }
-.window.open b { color: var(--critical); }
+/* 受击窗口：一句状态 + 一道随时间缩短的细线 */
+.window { margin-top: 24px; width: 260px; display: grid; grid-template-columns: 1fr auto; row-gap: 8px;
+  font-family: var(--f-sans); font-size: 12px; letter-spacing: .26em; color: var(--muted); }
+.window b { font-weight: 400; color: var(--muted); }
+.window i { grid-column: 1 / -1; height: 1px; background: var(--hair); }
+.window i em { display: block; height: 100%; background: var(--critical); transform-origin: left; transform: scaleX(0); }
+.window.open, .window.open b { color: var(--critical); }
 /* ---------- 状态面板：仿战斗界面右下角 ---------- */
 .hud { position: absolute; right: 3vw; bottom: 5vh; width: 300px; padding: 14px 16px 12px; font-family: var(--f-sans);
   font-size: 12px; letter-spacing: .08em; background: rgba(2, 8, 9, .72); border: 1px solid var(--hair);
   border-top: 2px solid var(--shield); opacity: 0; transition: opacity .4s, border-color .2s; }
 .armed .hud { opacity: 1; }
-.hud-title { color: var(--muted); letter-spacing: .2em; }
-.hud-status { font-size: 18px; color: var(--shield); margin: 2px 0 10px; letter-spacing: .06em; }
+.hud-status { font-family: var(--f-serif); font-size: 18px; color: var(--shield); margin: 2px 0 10px; letter-spacing: .2em; }
 .hud[data-status="warning"] { border-top-color: var(--critical); }
 .hud[data-status="warning"] .hud-status { color: var(--critical); animation: blink .5s steps(2) infinite; }
 .hud[data-status="critical"] { border-top-color: var(--critical); }
@@ -127,31 +120,45 @@ b { color: var(--text-hi); font-weight: 600; }
 .hud[data-status="offline"] { border-top-color: var(--blood-hi); }
 .hud[data-status="offline"] .hud-status { color: var(--blood-hi); }
 @keyframes blink { 50% { opacity: .45; } }
-.bar { display: grid; grid-template-columns: 34px 1fr 46px; align-items: center; gap: 10px; margin-top: 6px; }
+.bar { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; margin-top: 6px; }
 .bar span { color: var(--muted); }
-.bar b { font-family: var(--f-mono); font-weight: 400; text-align: right; color: var(--text); }
-.track { position: relative; height: 8px; background: rgba(255, 255, 255, .06); }
+.track { position: relative; height: 4px; background: rgba(255, 255, 255, .06); }
 .track i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); }
 .track em { position: absolute; top: -3px; bottom: -3px; width: 1px; background: rgba(255, 255, 255, .35); }
 .track em.off { background: var(--critical); }
 .bar.flux i { background: linear-gradient(90deg, #b8f0ff, var(--shield)); }
 .bar.armor i { background: #c9c2a8; transform: scaleX(1); }
 .bar.hull i { background: #7ccf8a; transform: scaleX(1); }
-.hud-ship { margin-top: 10px; color: var(--muted); font-size: 11px; letter-spacing: .2em; }
+.hud-ship { color: var(--muted); font-size: 11px; letter-spacing: .3em; }
 
-/* ---------- 武器 ---------- */
-.weapons { position: absolute; left: 50%; bottom: 5vh; translate: -50% 0; display: flex; gap: 6px; opacity: 0;
-  pointer-events: none; transition: opacity .4s; }
-.armed .weapons { opacity: 1; pointer-events: auto; }
-.wpn { display: grid; grid-template-columns: auto auto; column-gap: 8px; text-align: left; padding: 7px 12px;
-  font-family: var(--f-sans); font-size: 11px; background: rgba(2, 8, 9, .72); border: 1px solid var(--hair); color: var(--muted); }
-.wpn i { font-style: normal; color: var(--text); letter-spacing: .2em; }
-.wpn b { grid-row: span 2; align-self: center; font-family: var(--f-mono); font-size: 16px; font-weight: 400; color: var(--text); }
-.wpn span { font-size: 10px; letter-spacing: .04em; }
-.wpn[aria-checked="true"] { border-color: var(--cyan-hi); color: var(--cyan-hi); box-shadow: inset 0 -2px 0 var(--cyan-hi); }
-.wpn.kinetic i { color: #ffe9be; }
-.wpn.high_explosive i { color: #ff9a62; }
-.wpn.energy i { color: #8fd0ff; }
+/* 来袭火力：面板里的一组文字选项，按伤害类型着色 */
+.fire { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.fire .lbl { color: var(--muted); font-size: 11px; letter-spacing: .3em; }
+.fire .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin-top: 8px; }
+.opt { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; text-align: left; color: var(--muted); transition: color .2s; }
+.opt i { font-style: normal; font-size: 11px; letter-spacing: .16em; }
+.opt.kinetic i { color: #e8d6ad; }
+.opt.high_explosive i { color: #e48a5a; }
+.opt.energy i { color: #86bde6; }
+.opt span { border-bottom: 1px solid transparent; transition: border-color .2s; }
+.opt:hover { color: var(--text); }
+.opt[aria-checked="true"] { color: var(--text-hi); }
+.opt[aria-checked="true"] span { border-bottom-color: var(--cyan-hi); }
+
+/* ---------- 目录：选舰、选阶段。罗马数字 + 名字，压在一道细线上，当前项下划亮线 ---------- */
+.index { position: absolute; left: 6vw; top: 13vh; z-index: 2; display: flex; gap: 32px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--hair); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.armed .index { opacity: 1; pointer-events: auto; }
+.index button { position: relative; display: flex; align-items: baseline; gap: 9px; padding-bottom: 10px; margin-bottom: -11px;
+  color: var(--muted); transition: color .2s; }
+.index button i { font-style: normal; font-family: var(--f-latin); font-size: 10px; letter-spacing: .2em; color: var(--dim); transition: color .2s; }
+.index button b { font-weight: 400; font-size: 15px; letter-spacing: .26em; color: inherit; }
+.index button:hover { color: var(--text); }
+.index button[aria-pressed="true"] { color: var(--text-hi); }
+.index button[aria-pressed="true"] i { color: var(--blood-hi); }
+.index button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--cyan-hi);
+  transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.index button[aria-pressed="true"]::after { transform: scaleX(1); }
 
 /* ---------- 简化版 ---------- */
 body.simple .scene, body.simple .prelude .scroll-cue { display: none; }
@@ -171,7 +178,7 @@ body.capture * { transition: none !important; }
 @media (max-width: 1100px) {
   .beats { width: 46vw; }
   .hud { width: 250px; }
-  .wpn span { display: none; }
+  .index { gap: 20px; }
 }
 
 /* ============================================================
@@ -200,15 +207,6 @@ body.capture * { transition: none !important; }
 /* 静态页里由 .slice.av 限定的几条，在纸上照样生效 */
 .sheet .av-ships, .sheet .av-list { margin-top: 64px; }
 
-
-/* ---------- 舰船图鉴：舰船卡与舰船选择 ---------- */
-.hud.card .kv { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 12px; align-items: baseline; }
-.hud.card .kv span { color: var(--muted); }
-.hud.card .kv b { font-family: var(--f-mono); font-weight: 400; color: var(--text); }
-.weapons.ships .wpn { grid-template-columns: auto; min-width: 104px; row-gap: 2px; }
-.weapons.ships .wpn b { grid-row: auto; font-family: var(--f-serif); font-size: 15px; letter-spacing: .12em; }
-.weapons.ships .wpn span { font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
-.weapons.ships .wpn[aria-pressed="true"] { border-color: var(--cyan-hi); color: var(--cyan-hi); box-shadow: inset 0 -2px 0 var(--cyan-hi); }
 
 /* 实录：录像占画面右侧，左缘渐隐到说明栏下的星空；换舰时先压黑再亮起。录像就绪后盖住模拟演示 */
 .stage video.reel { position: absolute; top: 0; bottom: 0; right: 0; left: 26vw; width: calc(100% - 26vw); height: 100%;

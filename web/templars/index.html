@@ -93,7 +93,7 @@
 
     </div>
 
-    <div class="weapons ships" role="group" aria-label="舰船"></div>
+    <nav class="index ships" aria-label="舰船"></nav>
   </div>
 </section>
 
@@ -124,7 +124,7 @@
             <div class="id"><i class="crest"></i></div>
             <div class="tx"><div class="cell"><figure class="spr"><img src="static/crusader.png" style="width:170px" alt=""><figcaption>晶格待机</figcaption></figure><div class="ct">
               <h3>晶格护盾</h3><span class="la">Lattice · Standby</span>
-              <p><em>战术评估</em>这套强大的被动防御系统会吸收伤害，并缓慢将其转化为可供耗散的幅能；因此，<b class="hi">不够猛烈的攻击无法逐步磨垮圣殿舰船。</b></p>
+              <p><em>战术评估</em>这套强大的被动防御系统会吸收伤害，并缓慢将其转化为可供耗散的硬幅能；因此，<b class="hi">不够猛烈的攻击无法逐步磨垮圣殿舰船。</b></p>
               <p class="note">一套覆盖整个船体、能够被动抵消伤害的异星防护系统，用于取代常规护盾。常开，无法手动关闭。</p></div></div></div>
           </article>
           <article class="av-row heavy lattice" data-r="0.45">
@@ -149,60 +149,47 @@
       <article class="beat" data-beat="standby">
         <div class="code">战术评估</div>
         <h3>晶格待机</h3><span class="la">Lattice · Standby</span>
-        <p>晶格常开，无法关闭。幅能水平低时吸收 <b>95%</b> 的伤害；幅能升高，吸收降到 <b>50%</b>；幅能达到 <b>75%</b>，护盾离线。</p>
-        <p>被吸收的伤害转成硬幅能。晶格在线时硬幅能也能耗散，速率为常规耗散的 <b>30%</b>。</p>
-        <p class="kicker">不够猛烈的攻击，无法逐步磨垮圣殿舰船。</p>
-        <p class="hint">点击舰体任意位置开火，下方可换武器。</p>
+        <p>一套覆盖整个船体、能够被动抵消伤害的异星防护系统，用于取代常规护盾。默认启动，无法手动关闭。被抵消的伤害会缓慢转化为可供耗散的硬幅能；幅能水平越高，抵消效果越弱，过高时晶格离线。</p>
+        <p class="kicker">不够猛烈的攻击无法逐步磨垮圣殿舰船。</p>
+        <p class="hint">右下可切换来袭火力，点击舰体可直接开火。</p>
       </article>
 
       <article class="beat" data-beat="types">
         <div class="code">战术评估</div>
         <h3>反常的抗性</h3><span class="la">Contra Naturam</span>
-        <p>晶格与常规护盾相反：<b>高爆</b>几乎全数被吸收，<b>动能</b>有相当一部分直接透过晶格。幅能超过约 18% 后，动能弹透过的伤害会超过它本身的伤害。</p>
-        <dl class="readout" data-ui="last-hit">
-          <dt>上一发</dt><dd data-k="name">—</dd>
-          <dt>被吸收</dt><dd data-k="absorbed">—</dd>
-          <dt>转为幅能</dt><dd data-k="flux">—</dd>
-          <dt>透过晶格</dt><dd data-k="passed">—</dd>
-        </dl>
-        <p class="hint">分别用动能和高爆各打几发，对比「透过晶格」一栏。</p>
+        <p>晶格对高爆伤害的抵消效果最强，对动能伤害最弱，与常规护盾相反。幅能水平升高后，透过晶格的动能伤害随之增加，最终可能超过其原始伤害。</p>
+        <p class="hint">依次切换高爆与动能火力，对比幅能与结构的变化。</p>
       </article>
 
       <article class="beat" data-beat="priwen">
-        <div class="code">系统 · T+02:40</div>
-        <h3>亚瑟之盾激发器</h3><span class="la">Priwen Burst</span>
-        <p>把积聚的幅能向外分流，形成环形冲击。强度 = 幅能水平 + 硬幅能占比的一半：积得越多，冲击越强、范围越广。范围内的敌方弹丸会被弹开。</p>
-        <dl class="readout">
-          <dt>当前强度</dt><dd data-ui="priwen-power">—</dd>
-          <dt>作用半径</dt><dd data-ui="priwen-area">—</dd>
-        </dl>
+        <div class="code">舰船系统</div>
+        <h3>亚瑟之盾</h3><span class="la">Priwen Burst</span>
+        <p>舰船部分进入相位状态，将积聚的幅能向外分流，并在此过程中摧毁附近物体。威力与持续时间取决于舰船幅能水平；对相位中的目标效果较弱。</p>
         <div class="acts">
-          <button class="act" data-act="priwen" type="button">激发亚瑟之盾</button>
+          <button class="act" data-act="priwen" type="button">激发</button>
           <button class="act ghost" data-act="full" type="button">满载激发</button>
         </div>
-        <p class="hint">晶格只会把幅能推到 75%，舰船自己开火也会积幅能。「满载激发」把幅能直接拉满再激发：强度 1.5，充能与冲击都会带电弧。</p>
+        <p class="hint">晶格不会把幅能推至满载。满载激发会先将幅能拉满，再激发亚瑟之盾。</p>
       </article>
 
       <article class="beat" data-beat="fenestra">
         <div class="code">战术评估</div>
         <h3>受击窗口</h3><span class="la">Fenestra</span>
-        <p>爆发结束后，晶格强制关闭。巡洋舰的窗口为 5 ×（强度 + 0.5）÷ 1.5 秒，这是唯一可确认的受击窗口。</p>
-        <p>窗口内的命中直接落在装甲与结构上。</p>
-        <div class="window" data-ui="window"><span>窗口</span><b data-ui="window-t">—</b></div>
+        <p>分流结束后，护盾短暂失效，同时产生额外幅能。此为唯一可确认的受击窗口，老练的舰长可以利用这一弱点。</p>
+        <div class="window" data-ui="window"><span>受击窗口</span><b data-ui="window-t">关闭</b><i><em data-ui="window-bar"></em></i></div>
       </article>
     </div>
 
     <aside class="hud" aria-live="off">
-      <div class="hud-title">晶格护盾矩阵</div>
-      <div class="hud-status" data-ui="status">95% 伤害吸收</div>
-      <div class="bar flux"><span>幅能</span><div class="track"><i data-ui="bar-flux"></i><em style="left:45%"></em><em style="left:60%"></em><em class="off" style="left:75%"></em></div><b data-ui="val-flux">0</b></div>
-      <div class="bar armor"><span>装甲</span><div class="track"><i data-ui="bar-armor"></i></div><b data-ui="val-armor">100%</b></div>
-      <div class="bar hull"><span>结构</span><div class="track"><i data-ui="bar-hull"></i></div><b data-ui="val-hull">7500</b></div>
-      <div class="hud-ship">十字军 · 巡洋舰</div>
+      <div class="hud-ship">十字军 · Crusader</div>
+      <div class="hud-status" data-ui="status">晶格稳定</div>
+      <div class="bar flux"><span>幅能</span><div class="track"><i data-ui="bar-flux"></i><em style="left:45%"></em><em style="left:60%"></em><em class="off" style="left:75%"></em></div></div>
+      <div class="bar armor"><span>装甲</span><div class="track"><i data-ui="bar-armor"></i></div></div>
+      <div class="bar hull"><span>结构</span><div class="track"><i data-ui="bar-hull"></i></div></div>
+      <div class="fire"><span class="lbl">来袭火力</span><div class="opts" role="radiogroup" aria-label="来袭火力"></div></div>
     </aside>
 
-    <div class="weapons ships phases" role="group" aria-label="演示阶段"></div>
-    <div class="weapons" role="radiogroup" aria-label="武器"></div>
+    <nav class="index phases" aria-label="演示阶段"></nav>
   </div>
 </section>
 
@@ -214,11 +201,18 @@
 </section>
 
 <section class="fallback" id="fallback" hidden>
-  <h2>晶格护盾矩阵</h2>
   <p>当前设备给出简化版。完整的互动演示请在桌面浏览器中打开。</p>
-  <figure><img src="static/crusader.png" alt=""><figcaption>晶格待机：幅能低时吸收 95% 的伤害，幅能达到 75% 时离线。</figcaption></figure>
-  <figure><img src="static/crusader_burst.png" alt=""><figcaption>亚瑟之盾：把积聚的幅能化为环形冲击。</figcaption></figure>
-  <figure><img src="static/crusader_after.png" alt=""><figcaption>受击窗口：爆发后晶格强制关闭。</figcaption></figure>
+  <h2>舰级识别</h2>
+  <figure><img src="static/ships/tem_martyr.png" alt=""><figcaption>殉道者 · 至死方休：短时间内大幅提高武器伤害、射程和舰船航速。</figcaption></figure>
+  <figure><img src="static/ships/tem_jesuit.png" alt=""><figcaption>耶稣士 · 决裂驱动：以相位状态高速穿过物体，并对路径上的目标造成伤害。</figcaption></figure>
+  <figure><img src="static/ships/tem_crusader.png" alt=""><figcaption>十字军 · 庇护之盾：使晶格护盾矩阵超载，额外抵消大多数来袭伤害，并禁用武器系统。</figcaption></figure>
+  <figure><img src="static/ships/tem_chevalier.png" alt=""><figcaption>枪骑士 · 神引之触：有效射程提高至两倍，并从推进器抽走能量。</figcaption></figure>
+  <figure><img src="static/ships/tem_paladin.png" alt=""><figcaption>帕拉丁 · 神圣冲锋：将全部能量导入引擎与防御系统，发动冲锋机动。</figcaption></figure>
+  <figure><img src="static/ships/tem_archbishop.png" alt=""><figcaption>大主教 · 拦截者无人机：部署能够消除舰船速度的无人机，将目标锁定在原地。</figcaption></figure>
+  <h2>晶格护盾矩阵</h2>
+  <figure><img src="static/crusader.png" alt=""><figcaption>晶格待机：被动抵消伤害，并缓慢转化为可供耗散的硬幅能。</figcaption></figure>
+  <figure><img src="static/crusader_burst.png" alt=""><figcaption>亚瑟之盾：将积聚的幅能向外分流，并摧毁附近物体。</figcaption></figure>
+  <figure><img src="static/crusader_after.png" alt=""><figcaption>受击窗口：分流结束后护盾短暂失效，此为唯一可确认的受击窗口。</figcaption></figure>
 </section>
 
 <script type="module" src="../src/templars/main.js"></script>

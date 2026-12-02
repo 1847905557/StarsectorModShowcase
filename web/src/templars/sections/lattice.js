@@ -22,24 +22,27 @@ export const IMAGES = {
   exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png", sq: "fx/particlealpha32sq.png",
 };
 
-// 每节一轮开合：
-//   纸：报头与本节三个条目逐条显出 → 纸分开：晶格待机、反常的抗性、亚瑟之盾、受击窗口连续演示 → 纸合上，接下一节
-// 单位是"屏"。纸面读完后纸分开，四个阶段共用一屏演示，用上方的阶段按钮切换；滚动只管纸的开合，往下滚随时能离开
+// 每节一轮开合：纸上是通报 → 纸分开后四个阶段共用一屏演示，用左上的目录切换 → 纸合上，接下一节。
+// 单位是"屏"；滚动只管纸的开合，往下滚随时能离开
 const B0 = 2.9, B1 = B0 + 1.2;
 const TIMELINE = {
   paper: [[0, 0], [2.4, 0], [B0, 1], [B1, 1], [B1 + 0.35, 0], [B1 + 0.5, 0]],
   sheets: [["a", -1, 2.45, 0, 2]],
   beats: [], // 说明栏跟着当前阶段走，见 paintBeats()
 };
-// 纸合着时的远景；各阶段的镜头 [视野高度, 中心 x] 与火力压力。亚瑟之盾进入后 PRIWEN_DELAY 秒自动激发，受击窗口进入时若窗口未开就立即激发
+// 纸合着时的远景；各阶段的镜头 [视野高度, 中心 x] 与火力压力。进入亚瑟之盾 PRIWEN_DELAY 秒后自动激发；进入受击窗口时若窗口未开就立即激发
 const FAR = [1900, 0];
+const NUM = ["I", "II", "III", "IV"];
 const PHASES = [
-  { id: "standby", name: "晶格待机", la: "Standby", cam: [600, -110], pressure: 0.25 },
-  { id: "types", name: "反常的抗性", la: "Contra Naturam", cam: [500, -95], pressure: 0.4 },
-  { id: "priwen", name: "亚瑟之盾", la: "Priwen", cam: [1300, -260], pressure: 0.6 },
-  { id: "fenestra", name: "受击窗口", la: "Fenestra", cam: [640, -120], pressure: 0.5 },
+  { id: "standby", name: "晶格待机", cam: [600, -110], pressure: 0.25 },
+  { id: "types", name: "反常的抗性", cam: [500, -95], pressure: 0.4 },
+  { id: "priwen", name: "亚瑟之盾", cam: [1300, -260], pressure: 0.6 },
+  { id: "fenestra", name: "受击窗口", cam: [640, -120], pressure: 0.5 },
 ];
 const PRIWEN_DELAY = 0.8;
+// 来袭火力：中文名，按伤害类型排列（高爆、动能、能量）
+const WEAPON_NAME = { hveldriver: "超高速驱动器", gauss: "高斯炮", heavymauler: "重型撕裂者", hellbore: "地狱火炮", heavyblaster: "重型爆能炮" };
+const TYPE_ORDER = ["HIGH_EXPLOSIVE", "KINETIC", "ENERGY"];
 
 export class LatticeSection {
   constructor(root, images, { sound, reducedMotion }) {
@@ -61,9 +64,10 @@ export class LatticeSection {
     window.addEventListener("resize", () => scene.resize());
     this.setupWeapons();
     this.setupPhases();
-    // 点击舞台开火（按钮、面板上的点击不算）
+    // 点击舰体亲手开火（按钮、面板上的点击不算）
     this.$(".stage canvas").addEventListener("pointerdown", (e) => scene.fireOn && scene.fireAt(e.clientX, e.clientY));
-    this.$("[data-act=priwen]").addEventListener("click", () => scene.sim.triggerPriwen());
+    // 激发只有说明栏里这一处入口
+    this.$("[data-act=priwen]").addEventListener("click", () => this.triggerIfIdle());
     this.$("[data-act=full]").addEventListener("click", () => this.fullBurst());
   }
 
@@ -87,20 +91,16 @@ export class LatticeSection {
     this.scene.setView(FAR[0] + (this.cam[0] - FAR[0]) * o, FAR[1] + (this.cam[1] - FAR[1]) * o);
   }
 
+  /** 左上的阶段目录：罗马数字 + 阶段名，当前阶段下划一道细线 */
   setupPhases() {
     const box = this.$(".phases");
     PHASES.forEach((ph, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "wpn";
       b.dataset.id = ph.id;
       b.setAttribute("aria-pressed", String(i === 0));
-      b.innerHTML = `<i>0${i + 1}</i><span>${ph.la}</span><b>${ph.name}</b>`;
-      b.addEventListener("click", () => {
-        // 再点一次亚瑟之盾或受击窗口：重新激发
-        if (ph !== this.phase) this.select(ph);
-        else if (ph.id === "priwen" || ph.id === "fenestra") this.triggerIfIdle();
-      });
+      b.innerHTML = `<i>${NUM[i]}</i><b>${ph.name}</b>`;
+      b.addEventListener("click", () => this.select(ph));
       box.appendChild(b);
     });
   }
@@ -155,13 +155,14 @@ export class LatticeSection {
     this.updateHud();
   }
 
-  /** 满载激发：幅能拉满（全为硬幅能），强度 = 1 + 0.5 = 1.5，apparentPower ≈ 184，越过电弧（150）与长衬底音（175）的门槛 */
+  /** 满载激发：幅能拉满（全为硬幅能）再激发，越过电弧与长衬底音的门槛 */
   fullBurst() {
     const sim = this.scene.sim;
     if (sim.priwen.state === "charging" || sim.priwenVulnerable() || sim.destroyed) return;
     sim.setFlux(1);
     sim.triggerPriwen();
   }
+
   onSimEvent(e) {
     const sound = this.sound, sim = this.scene.sim;
     const pitch = sim.ship.pitch, vol = 1.22; // 巡洋舰 PITCH_MULT / VOLUME_MULT
@@ -169,7 +170,6 @@ export class LatticeSection {
       if (e.sound === "light") sound.play("light", { volume: Math.max(Math.min((0.7 * e.weapon.damage) / 70, 1), 0.35) });
       else if (e.sound === "solid" || e.sound === "heavy") sound.play(e.sound, { volume: 0.7 });
       else sound.play("solid", { volume: 0.35, pitch: 0.7 });
-      this.showLastHit(e);
     } else if (e.type === "offline") sound.play("down", { pitch, volume: vol });
     else if (e.type === "online") sound.play("up", { pitch, volume: vol });
     else if (e.type === "warning") sound.play("warning", { pitch, volume: vol });
@@ -187,71 +187,43 @@ export class LatticeSection {
     }
   }
 
-  showLastHit(e) {
-    const fmt = (v) => (v >= 10 ? Math.round(v) : v.toFixed(1));
-    const dl = this.$("[data-ui=last-hit]");
-    const set = (k, v) => { dl.querySelector(`[data-k="${k}"]`).textContent = v; };
-    const w = e.weapon;
-    set("name", `${TYPE_LABEL[w.type]} · ${w.name} · ${w.damage}`);
-    set("passed", `${fmt(e.passed)}（${Math.round((e.passed / w.damage) * 100)}%）`);
-    if (e.reduction <= 0) {
-      set("absorbed", "晶格离线");
-      set("flux", "—");
-      return;
-    }
-    set("absorbed", fmt(Math.max(0, e.absorbed)));
-    set("flux", fmt(e.flux));
-    dl.classList.toggle("over", e.passed > w.damage);
-  }
-
+  /** 右下面板里的「来袭火力」：选中的武器就是整片来袭火力，点击舰体开火也用它 */
   setupWeapons() {
-    const box = this.$(".weapons");
-    WEAPONS.forEach((w, i) => {
+    const box = this.$(".fire .opts");
+    const list = [...WEAPONS].sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type));
+    for (const w of list) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = `wpn ${w.type.toLowerCase()}`;
+      b.className = `opt ${w.type.toLowerCase()}`;
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", i === 0 ? "true" : "false");
-      b.innerHTML = `<i>${TYPE_LABEL[w.type]}</i><span>${w.name}</span><b>${w.damage}</b>`;
+      b.setAttribute("aria-checked", String(w === this.scene.weapon));
+      b.innerHTML = `<i>${TYPE_LABEL[w.type]}</i><span>${WEAPON_NAME[w.id] ?? w.name}</span>`;
       b.addEventListener("click", () => {
         this.scene.weapon = w;
-        for (const o of box.children) o.setAttribute("aria-checked", o === b ? "true" : "false");
+        for (const o of box.children) o.setAttribute("aria-checked", String(o === b));
       });
       box.appendChild(b);
-    });
+    }
   }
 
+  /** 面板只给状态，不给数字：一句状态、三道条、受击窗口的余量 */
   updateHud() {
-    const $ = this.$, sim = this.scene.sim, s = sim.ship;
-    const status = () => {
-      if (sim.reduction <= 0) return "护盾已离线";
-      const fl = sim.fluxLevel;
-      if (fl > LATTICE.WARNING_THRESHOLD) return `${Math.round((1 - fl / LATTICE.EMPTY_THRESHOLD) * 100)}% 护盾完整度`;
-      return `${Math.round(sim.reduction * 100)}% 伤害吸收`;
-    };
+    const $ = this.$, sim = this.scene.sim, s = sim.ship, p = sim.priwen;
+    const open = sim.priwenVulnerable();
+    const status = open ? "受击窗口"
+      : sim.reduction <= 0 ? "晶格离线"
+      : sim.fluxLevel > LATTICE.WARNING_THRESHOLD ? "晶格告急"
+      : sim.reduction >= 0.9 ? "晶格稳定" : "吸收减弱";
     $(".hud").dataset.status = sim.status();
-    $("[data-ui=status]").textContent = status();
+    $("[data-ui=status]").textContent = status;
     $("[data-ui=bar-flux]").style.transform = `scaleX(${sim.fluxLevel})`;
     $("[data-ui=bar-armor]").style.transform = `scaleX(${sim.armorLevel})`;
     $("[data-ui=bar-hull]").style.transform = `scaleX(${sim.hull / s.hp})`;
-    $("[data-ui=val-flux]").textContent = Math.round(sim.flux);
-    $("[data-ui=val-armor]").textContent = `${Math.round(sim.armorLevel * 100)}%`;
-    $("[data-ui=val-hull]").textContent = Math.round(sim.hull);
+    $("[data-act=priwen]").disabled = $("[data-act=full]").disabled = p.state === "charging" || open;
 
-    const power = sim.fluxLevel + (0.5 * sim.flux) / s.maxFlux;
-    const p = sim.priwen;
-    const shown = p.state === "charging" || p.sinceEnd >= 0 ? p.power : power;
-    $("[data-ui=priwen-power]").textContent = shown.toFixed(2);
-    $("[data-ui=priwen-area]").textContent = `${Math.round(sim.priwenArea(shown))}`;
-    $("[data-act=priwen]").disabled = $("[data-act=full]").disabled = p.state === "charging" || sim.priwenVulnerable();
-
-    const win = $("[data-ui=window]");
-    if (sim.priwenVulnerable()) {
-      win.classList.add("open");
-      $("[data-ui=window-t]").textContent = `${Math.max(0, sim.vulnerabilityTime(p.power) - p.sinceEnd).toFixed(1)} 秒`;
-    } else {
-      win.classList.remove("open");
-      $("[data-ui=window-t]").textContent = p.state === "charging" ? "充能中" : "未开启";
-    }
+    $("[data-ui=window]").classList.toggle("open", open);
+    $("[data-ui=window-t]").textContent = open ? "开启" : p.state === "charging" ? "充能中" : "关闭";
+    const left = open ? Math.max(0, 1 - p.sinceEnd / sim.vulnerabilityTime(p.power)) : 0;
+    $("[data-ui=window-bar]").style.transform = `scaleX(${left})`;
   }
 }

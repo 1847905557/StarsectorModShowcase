@@ -14,6 +14,23 @@ const CUES = {
   tem_archbishop: [[1.5, "drone"]],
 };
 
+// 说明栏文字：系统名、拉丁名、系统说明。以 mod 的游戏内描述（data/strings/descriptions.csv）为准，只压缩，不加修辞、不列数字
+const CAPTIONS = {
+  tem_martyr: { sys: "至死方休", la: "Riastrad",
+    line: "舰船使自身系统超载，在短时间内大幅提高武器伤害、射程和舰船航速。产生幅能。" },
+  tem_jesuit: { sys: "决裂驱动", la: "Schism Drive",
+    line: "舰船撕裂空间结构，以相位状态高速穿过物体，并对路径上的目标造成可怕的伤害。产生幅能。" },
+  tem_crusader: { sys: "庇护之盾", la: "Aegis Shield",
+    line: "使晶格护盾矩阵超载，无视幅能水平大幅提高晶格护盾的效率，并额外抵消大多数来袭伤害。产生幅能并禁用武器系统。" },
+  tem_chevalier: { sys: "神引之触", la: "Divine Reach",
+    line: "舰船提高武器系统的反应堆供能，使约束场严重超载，有效射程提高至两倍。产生幅能，并从推进器抽走能量。" },
+  tem_paladin: { sys: "神圣冲锋", la: "Holy Charge",
+    line: "舰船将全部能量导入引擎与防御系统，发动冲锋机动，撕开敌方舰队。冲锋期间抵消大部分来袭的动能伤害和部分能量伤害。产生幅能。" },
+  tem_archbishop: { sys: "拦截者无人机", la: "Interdictor Drones",
+    line: "部署大量能够消除舰船速度的无人机，将目标锁定在原地。无人机可紧随母舰，或在周围自由游弋。" },
+};
+const NUM = ["I", "II", "III", "IV", "V", "VI"];
+
 const S = (f) => [`sounds/${f}.ogg`];
 export const SOUNDS = {
   riastrad: S("tem_riastrad_activate"), schism: S("tem_schismdrive_activate"),
@@ -62,16 +79,16 @@ export class ContactSection {
 
   get open() { return this.section.open; }
 
-  /** 说明栏：每个战例一段——系统名、一句话、关键数字（文字取自 vignettes.js 的 caption） */
+  /** 说明栏：每个战例一段——舰名、系统名、一两句讲清这个系统意味着什么。不列数字 */
   buildBeats() {
     const box = this.$(".beats");
     for (const id of FOCUS) {
-      const c = this.scene.vignettes[id].caption, h = HULLS.find((x) => x.id === id);
+      const c = CAPTIONS[id], h = HULLS.find((x) => x.id === id);
       const el = document.createElement("article");
       el.className = "beat";
       el.dataset.beat = id;
-      el.innerHTML = `<div class="code">${h.size} · ${h.name}</div><h3>${c.name.split(" · ")[1]}</h3><span class="la">${h.name} · ${h.title}</span>
-        <p>${c.line}</p><p class="kicker nums">${c.nums}</p>`;
+      el.innerHTML = `<div class="code">${h.name}</div><h3>${c.sys}</h3><span class="la">${c.la}</span>
+        <p>${c.line}</p><p class="hint">再次点击当前舰名可重播。</p>`;
       box.appendChild(el);
     }
     // 说明栏由这一节自己按选中的舰显示，不交给 Section 按滚动区间处理
@@ -133,23 +150,21 @@ export class ContactSection {
 
   setupPicker() {
     const box = this.$(".ships");
-    for (const h of HULLS) {
+    HULLS.forEach((h, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "wpn";
       b.dataset.id = h.id;
-      b.innerHTML = `<i>${h.size}</i><span>${h.sys}</span><b>${h.name}</b>`;
-      b.title = "重演这个战例";
+      b.innerHTML = `<i>${NUM[i]}</i><b>${h.name}</b>`;
       b.addEventListener("click", () => {
         if (h.id === this.shown) { if (!this.reel.replay()) this.scene.trigger(h.id); }
         else this.select(h.id);
       });
       box.appendChild(b);
-    }
+    });
   }
 
   updateCard() {
-    // 右下角的舰船数据框已去掉（说明栏里已有关键数字），这里只同步按钮的高亮
+    // 只同步目录里当前舰的标记
     for (const b of this.$(".ships").children) b.setAttribute("aria-pressed", String(b.dataset.id === this.focus));
   }
 
