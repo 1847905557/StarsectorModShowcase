@@ -113,14 +113,58 @@ def crest_pattern(cross: Image.Image) -> Image.Image:
     return ImageChops.multiply(m, fade)
 
 
+GLOWS = [(140, (40, 110, 110), 0.9), (48, (70, 170, 170), 0.9), (14, (120, 220, 215), 0.9)]
+
+
+def save_layers(arch: Image.Image, cross: Image.Image, pat: Image.Image, fade: Image.Image) -> None:
+    """演示站的开场分层（web/tools/prepare_templars.py 复制）。页面里按 base → arches → glow → cross → pattern 叠回去：
+    · base：星云 + 光束 + 颗粒（不透明底）；arches / glow / pattern：黑底，用 screen 叠加
+    · cross：十字本体，带透明度的 PNG，正常覆盖（与成品里 Image.composite 的覆盖方式相同）
+    与 hero.jpg 的差别只剩颗粒：成品的颗粒加在最后、铺满全图，这里只在 base 上，且噪声不是同一次生成"""
+    out = ROOT / "assets/cover/layers"
+    out.mkdir(parents=True, exist_ok=True)
+    black = Image.new("RGB", (W, H), (0, 0, 0))
+    dark = lambda im: im   # 底部压暗不烘进各层：成品里压暗是最后一步，页面在最上面盖一层 shade（见 cross.json），顺序相同
+    base = imgfx.screen_layer(nebula(), (120, 190, 190), rays(), 0.55)
+    base = imgfx.grain(base, 9)
+    glow = black
+    for radius, color, k in GLOWS:
+        glow = imgfx.screen_layer(glow, color, cross.filter(ImageFilter.GaussianBlur(radius)), k)
+    layers = {
+        "base": base,
+        "arches": dark(imgfx.screen_layer(black, (110, 200, 200), arch, 1.0)),
+        "glow": dark(glow),
+        "pattern": dark(imgfx.screen_layer(imgfx.screen_layer(black, (40, 100, 100), pat.filter(ImageFilter.GaussianBlur(10)), 0.28),
+                                           (70, 150, 150), pat, 0.2)),
+    }
+    for name, im in layers.items():
+        im.save(out / f"{name}.jpg", quality=88, optimize=True)
+    # 十字：颜色为核心色，透明度 = 覆盖量（与成品的 Image.composite 相同）；压暗由顶层 shade 统一完成
+    alpha = cross.point(lambda v: int(v * 0.92))
+    # shade：颜色 (6,2,3)，透明度沿纵向线性，从 y0 处的 0 升到底边的 a1（成品 fade 的取值）
+    col = [fade.getpixel((0, y)) for y in range(H)]
+    y0 = next(y for y, v in enumerate(col) if v > 0) - 1
+    shade = {"color": [6, 2, 3], "y0": round(y0 / H, 5), "a1": round(col[-1] / 255, 4)}
+    rgba = Image.new("RGB", (W, H), (205, 250, 245)).convert("RGBA")
+    rgba.putalpha(alpha)
+    box = alpha.getbbox()
+    rgba.crop(box).save(out / "cross.png", optimize=True)
+    import json
+    (out / "cross.json").write_text(json.dumps({"w": W, "h": H, "box": list(box), "shade": shade}) + "\n", encoding="utf-8")
+    old = out / "cross.jpg"
+    if old.exists():
+        old.unlink()
+    print(out, "已输出", len(layers) + 1, "层，十字裁切到", box)
+
+
 def main() -> None:
     img = nebula()
     img = imgfx.screen_layer(img, (120, 190, 190), rays(), 0.55)
-    img = imgfx.screen_layer(img, (110, 200, 200), arches(), 1.0)
+    arch = arches()
+    img = imgfx.screen_layer(img, (110, 200, 200), arch, 1.0)
 
     cross = crest_cross(U)
-    for radius, color, k in [(140, (40, 110, 110), 0.9), (48, (70, 170, 170), 0.9),
-                             (14, (120, 220, 215), 0.9)]:
+    for radius, color, k in GLOWS:
         img = imgfx.screen_layer(img, color, cross.filter(ImageFilter.GaussianBlur(radius)), k)
     core = Image.new("RGB", (W, H), (205, 250, 245))
     img = Image.composite(core, img, cross.point(lambda v: int(v * 0.92)))
@@ -134,6 +178,8 @@ def main() -> None:
     fade = Image.linear_gradient("L").resize((W, H)).point(lambda v: max(0, v - 150) * 2)
     img = Image.composite(Image.new("RGB", (W, H), (6, 2, 3)), img, fade)
     img = imgfx.grain(img, 9)
+    if "--layers" in sys.argv:
+        save_layers(arch, cross, pat, fade)
     out = ROOT / "assets/cover/hero.jpg"
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out, quality=88, optimize=True)

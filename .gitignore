@@ -7,6 +7,8 @@ dist/
 # 小样与自检截图（脚本照样提交）
 **/comps/*.png
 **/comps/*.jpg
+**/comps/**/*.png
+**/comps/**/*.jpg
 
 # 临时文件与缓存
 _shot.html

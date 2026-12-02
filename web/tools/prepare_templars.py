@@ -28,6 +28,8 @@ FILES = {
     "graphics/templars/lattice/tem_all_lattice.png": "lattice/tem_all_lattice.png",
     "graphics/templars/lattice/tem_crusader_shield_01.png": "lattice/tem_crusader_shield_01.png",
     "graphics/templars/backgrounds/tem_antioch_background.jpg": "bg/antioch.jpg",
+    "graphics/templars/backgrounds/tem_smite_background.jpg": "bg/smite.jpg",       # 「圣战」一节的背景
+    "graphics/templars/hullmods/tem_excaliburdrive.png": "icons/tem_excaliburdrive.png",
     "graphics/templars/fx/tem_lancelotfringe.png": "fx/tem_lancelotfringe.png",   # 兰斯洛特之矛的光束贴图
     "graphics/templars/fx/tem_lancelotcore.png": "fx/tem_lancelotcore.png",
 }
@@ -78,11 +80,27 @@ def main() -> None:
     # 简化版（手机、无 WebGL2）用静态页已经做好的三张晶格示意图
     for f in ("crusader.png", "crusader_burst.png", "crusader_after.png"):
         copy(WEB.parent / "TemplarsShowcase" / "assets" / "lattice" / f, OUT / "static" / f)
+    # 「圣战」里的两艘改装舰只以剪影出现，用静态页做好的剪影
+    for f in ("tem_boss_paladin.png", "tem_boss_archbishop.png"):
+        copy(WEB.parent / "TemplarsShowcase" / "assets" / "silhouettes" / f, OUT / "silhouettes" / f)
     # 纸上的舰图：静态页 prepare_assets.py 放大并烘焙过辉光的版本，与静态页一致
     for f in (WEB.parent / "TemplarsShowcase" / "assets" / "ships").glob("*.png"):
         copy(f, OUT / "static" / "ships" / f.name)
     # 信纸纹理：静态页 tools/make_paper.py 的输出
     copy(WEB.parent / "TemplarsShowcase" / "assets" / "paper" / "grain.png", OUT / "paper" / "grain.png")
+    # 主 KV：静态页封面，以及 make_cover.py --layers 输出的分层（开场逐层出场）
+    copy(WEB.parent / "TemplarsShowcase" / "assets" / "cover" / "hero.jpg", OUT / "cover" / "hero.jpg")
+    # 十字本体是带透明度的 cross.png，cross.json 记它在整张封面里的裁切框
+    layers_out = OUT / "cover" / "layers"
+    old = layers_out / "cross.jpg"
+    if old.exists():
+        old.unlink()
+    for f in (WEB.parent / "TemplarsShowcase" / "assets" / "cover" / "layers").glob("*"):
+        if f.suffix in (".jpg", ".png", ".json"):
+            copy(f, layers_out / f.name)
+    # 「交火」的武器贴图：静态页 prepare_assets.py 放大过的版本，与静态页的贴图带一致
+    for f in (WEB.parent / "TemplarsShowcase" / "assets" / "weapons").glob("*.png"):
+        copy(f, OUT / "static" / "weapons" / f.name)
     n = sum(1 for f in OUT.rglob("*") if f.is_file())
     print(f"已复制 {n} 个文件到 {OUT}")
 
