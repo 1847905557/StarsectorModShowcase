@@ -241,6 +241,24 @@ async function main() {
     });
   }
 
+  // 纸面档案条目直达下方视口扩张实录 / 实时模拟舞台（落点位于扩张后的稳定驻留区）
+  const jumpToStage = (sectionName, onSelect) => {
+    const sec = sections.find((x) => x.root.dataset.section === sectionName);
+    if (!sec?.st) return;
+    onSelect(sec.s);
+    const y = sec.st.start + (sec.st.end - sec.st.start) * 0.32;
+    lenis ? lenis.scrollTo(y, { duration: 1.05 }) : window.scrollTo({ top: y, behavior: "smooth" });
+  };
+  for (const btn of document.querySelectorAll("[data-jump-ship]")) {
+    btn.addEventListener("click", () => jumpToStage("contact", (s) => s.select(btn.dataset.jumpShip)));
+  }
+  for (const btn of document.querySelectorAll("[data-jump-arm]")) {
+    btn.addEventListener("click", () => jumpToStage("engage", (s) => s.select(btn.dataset.jumpArm)));
+  }
+  for (const btn of document.querySelectorAll("[data-jump-phase]")) {
+    btn.addEventListener("click", () => jumpToStage("lattice", (s) => s.selectById(btn.dataset.jumpPhase)));
+  }
+
   let last = performance.now();
   const loop = (now) => {
     const dt = (now - last) / 1000;

@@ -5,21 +5,41 @@ import gsap from "gsap";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { Reel } from "../gallery/reel.js";
 
-// 说明栏文字：武器名、拉丁名、说明。以 mod 游戏内描述为准，只压缩，不加修辞、不列数字
+// 说明栏文字：紧贴实录画面的现代情报批注（与上方纸面评估完全错开）
 const ARMS = [
   { id: "tem_juger", name: "审判重炮", la: "Juger",
-    line: "以效率换取纯粹威力，发射极其强大的能量球，并向附近敌对物体释放电弧。放电的总功率存在上限，附近目标越多，打击单一目标的效果就越弱。" },
+    line: "缓慢推进的巨型能量球在飞行途中持续向周遭目标释放电弧；随着目标逼近，放电愈发密集致命。" },
   { id: "tem_joyeuse", name: "欢乐颂分形激光", la: "Joyeuse",
-    line: "分形能量弹会在飞行中随机分裂，产生更多伤害相同的分形弹体。开火时存在误伤友军的危险，但输出火力足以令其他武器黯然失色。" },
+    line: "高能弹体在飞行中会随机分裂为更多同威力弹束，一轮齐射便足以覆盖整片空域，且存在误伤友军的风险。" },
   { id: "tem_roland", name: "罗兰系统", la: "Roland",
-    line: "投送光辉王剑 SRM 弹包，以压倒性的远程威力令人闻风丧胆。人们几乎不了解它的工作原理，但它在战场上的毁灭效果已有充分记录。" },
+    line: "远程母弹越过常规拦截范围，在末段散裂为多枚追踪弹头，从多个方向同步逼近目标。" },
   { id: "tem_arondight", name: "无毁湖光轨道加速器", la: "Arondight",
-    line: "动能武器之王。巨型轨道弹贯穿舰体，并沿途摧毁反应堆与系统。它无疑是圣殿骑士团最具毁灭性的武器。" },
+    line: "漫长充能后发射的单发超高速轨道弹——直接从舰艏贯穿至舰尾，将路径上的舰体与核心设施一并摧毁。" },
 ];
 const NUM = ["I", "II", "III", "IV"];
 
-const CUES = {};
-export const SOUNDS = {};
+// 实录音效提示点（秒，按逐帧接触表校准到 0.1 秒）
+const CUES = {
+  tem_juger: [[1.6, "jugerCharge"], [2.2, "jugerFire"], [2.5, "jugerZap"], [3.1, "jugerZap"], [4.2, "jugerZap"], [4.8, "jugerZap"], [5.45, "jugerImpact"]],
+  tem_joyeuse: [[1.45, "joyeuseCharge"], [2.5, "joyeuseFire"], [2.95, "joyeuseSplit"], [3.25, "joyeuseSplit"], [3.5, "joyeuseSplit"]],
+  tem_roland: [[2.0, "rolandFire"], [4.7, "clarentFire"], [5.45, "clarentImpact"], [5.8, "clarentImpact"], [6.15, "clarentImpact"]],
+  tem_arondight: [[1.65, "arondightCharge"], [3.05, "arondightFire"], [3.45, "arondightImpact"]],
+};
+export const SOUNDS = {
+  jugerCharge: ["sounds/tem_juger_charge.ogg"],
+  jugerFire: ["sounds/tem_juger_fire1.ogg"],
+  jugerImpact: ["sounds/tem_juger_impact.ogg"],
+  jugerZap: ["sounds/tem_juger_zap1.ogg", "sounds/tem_juger_zap2.ogg", "sounds/tem_juger_zap3.ogg"],
+  joyeuseCharge: ["sounds/tem_joyeuse_charge.ogg"],
+  joyeuseFire: ["sounds/tem_joyeuse_fire.ogg"],
+  joyeuseSplit: ["sounds/tem_joyeuse_split1.ogg", "sounds/tem_joyeuse_split2.ogg", "sounds/tem_joyeuse_split3.ogg"],
+  rolandFire: ["sounds/tem_roland_fire.ogg"],
+  clarentFire: ["sounds/tem_clarent_fire.ogg"],
+  clarentImpact: ["sounds/tem_clarent_impact1.ogg", "sounds/tem_clarent_impact2.ogg"],
+  arondightCharge: ["sounds/tem_arondight_charge.ogg"],
+  arondightFire: ["sounds/tem_arondight_fire.ogg"],
+  arondightImpact: ["sounds/tem_arondight_impact1.ogg", "sounds/tem_arondight_impact2.ogg", "sounds/tem_arondight_impact3.ogg"],
+};
 export const IMAGES = {};
 
 const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;

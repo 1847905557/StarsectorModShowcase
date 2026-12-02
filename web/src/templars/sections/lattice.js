@@ -171,6 +171,11 @@ export class LatticeSection {
     }
   }
 
+  selectById(id, opts) {
+    const ph = PHASES.find((x) => x.id === id);
+    if (ph) this.select(ph, opts);
+  }
+
   select(ph, { immediate = false } = {}) {
     if (ph === this.phase && !immediate) return;
     this.phase = ph;
@@ -237,6 +242,8 @@ export class LatticeSection {
       sound.play(`blast_${k}`, { pitch: kp });
       const u = ap >= 175 ? "long" : ap >= 125 ? "med" : ap >= 75 ? "short" : null;
       if (u) sound.play(`underlay_${u}`, { pitch, volume: e.power });
+    } else if (e.type === "destroyed") {
+      sound.play("excalBlast", { volume: 0.92, pitch: 0.92 });
     }
   }
 
@@ -260,20 +267,22 @@ export class LatticeSection {
 
   updateHud() {
     const $ = this.$, sim = this.scene.sim, s = sim.ship, p = sim.priwen;
-    const open = sim.priwenVulnerable();
-    const status = open ? "受击窗口"
+    const dead = sim.destroyed;
+    const open = !dead && sim.priwenVulnerable();
+    const status = dead ? "舰体损毁 · 重建中"
+      : open ? "受击窗口"
       : sim.reduction <= 0 ? "晶格离线"
       : sim.fluxLevel > LATTICE.WARNING_THRESHOLD ? "晶格告急"
       : sim.reduction >= 0.9 ? "晶格稳定" : "吸收减弱";
-    $(".hud").dataset.status = sim.status();
+    $(".hud").dataset.status = dead ? "destroyed" : sim.status();
     $("[data-ui=status]").textContent = status;
-    $("[data-ui=bar-flux]").style.transform = `scaleX(${sim.fluxLevel})`;
-    $("[data-ui=bar-armor]").style.transform = `scaleX(${sim.armorLevel})`;
-    $("[data-ui=bar-hull]").style.transform = `scaleX(${sim.hull / s.hp})`;
-    $("[data-act=priwen]").disabled = $("[data-act=full]").disabled = p.state === "charging" || open;
+    $("[data-ui=bar-flux]").style.transform = `scaleX(${dead ? 0 : sim.fluxLevel})`;
+    $("[data-ui=bar-armor]").style.transform = `scaleX(${dead ? 0 : sim.armorLevel})`;
+    $("[data-ui=bar-hull]").style.transform = `scaleX(${dead ? 0 : sim.hull / s.hp})`;
+    $("[data-act=priwen]").disabled = $("[data-act=full]").disabled = dead || p.state === "charging" || open;
 
     $("[data-ui=window]").classList.toggle("open", open);
-    $("[data-ui=window-t]").textContent = open ? "开启" : p.state === "charging" ? "充能中" : "关闭";
+    $("[data-ui=window-t]").textContent = dead ? "离线" : open ? "开启" : p.state === "charging" ? "充能中" : "关闭";
     const left = open ? Math.max(0, 1 - p.sinceEnd / sim.vulnerabilityTime(p.power)) : 0;
     $("[data-ui=window-bar]").style.transform = `scaleX(${left})`;
   }

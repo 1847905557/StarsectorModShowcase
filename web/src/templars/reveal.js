@@ -117,7 +117,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
         if (sprs.length) {
           tl.to(sprs, {
             opacity: 1, scale: 1, filter: "brightness(1) contrast(1)",
-            duration: 0.85, stagger: 0.1, ease: "power2.out",
+            duration: 0.85, stagger: 0.1, ease: "power2.out", clearProps: "transform,filter",
           }, 0.06);
         }
         if (figs.length) tl.to(figs, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: EASE }, 0.24);
@@ -162,10 +162,10 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
         }, 0);
         tl.to(imgs, {
           opacity: 1, scale: 1, filter: "brightness(1) contrast(1)",
-          duration: 0.68, stagger: 0.038, ease: "power2.out",
+          duration: 0.68, stagger: 0.038, ease: "power2.out", clearProps: "transform,filter",
         }, 0.1);
         tl.to(caps, {
-          opacity: 0.8, y: 0, duration: 0.5, stagger: 0.038, ease: EASE,
+          opacity: 0.8, y: 0, duration: 0.5, stagger: 0.038, ease: EASE, clearProps: "opacity,transform",
         }, 0.22);
       },
     });
@@ -184,7 +184,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     const la = apex.querySelector(".la");
     const threat = apex.querySelector(".threat i");
     const verdict = apex.querySelector(".verdict");
-    const rest = [...apex.querySelectorAll(".bounty, .sys, .note")];
+    const rest = [...apex.querySelectorAll(".bounty, .sys, .note, .jump-row")];
     const retinue = apex.querySelector(".retinue");
     const spr = apex.querySelector(".apex-spr img");
     const listWrap = apex.closest(".av-ships, .av-list");

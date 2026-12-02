@@ -5,12 +5,12 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// 说明栏：取自 Mod 的 descriptions.csv（tem_boss_paladin、tem_boss_archbishop），只删节
+// 说明栏：精简冷峻的现代情报批注（避开与上方纸面通报的重复句）
 const SHIPS = [
   { id: "tem_boss_paladin", name: "牧师", la: "Cleric", base: "帕拉丁-级改装",
-    line: "尽管太空港酒吧和企业会议室里流传着无数理论，却没有人真正知道 “牧师” 的来历。可以确认的是，牧师由圣殿骑士团的帕拉丁-级巡洋舰改装而来。" },
+    line: "来源至今不明，仅能确认它由帕拉丁-级巡洋舰深度改装而来。它并未编入圣战舰队，却被 IBB 单独列为高危悬赏目标。" },
   { id: "tem_boss_archbishop", name: "教皇", la: "Pope", base: "大主教-级改装",
-    line: "亲眼见过这艘改装舰的人寥寥无几，活下来讲述所见者更少。在星域的阴暗角落，人们称这艘改装大主教-级为 “教皇”，并相信它是世间最强大的单艘舰船。" },
+    line: "凌驾于大主教-级之上的罕见改装体。星域的隐秘情报将其称为「教皇」，并普遍视其为世间最强大的单艘舰船。" },
 ];
 const NUM = ["I", "II"];
 
@@ -64,6 +64,11 @@ export class CrusadeSection {
     });
     this.beatEls = [...box.querySelectorAll(".beat")];
     this.sightEls = [...sights.querySelectorAll(".sight-item")];
+    // 点击剪影区域即可在牧师 / 教皇间切换
+    this.$(".crusade-visual")?.addEventListener("click", () => {
+      const next = SHIPS.find((s) => s.id !== this.focus) || SHIPS[0];
+      this.select(next.id);
+    });
   }
 
   setupParallax() {

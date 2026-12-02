@@ -65,9 +65,14 @@ body.past-kv .topbar-loc { opacity: 1; transform: none; }
 .topbar-loc .loc-name { font-family: var(--f-serif); font-size: 13px; letter-spacing: .24em; color: var(--text-hi); }
 
 .sound { justify-self: end; font-family: var(--f-sans); font-size: 12px; letter-spacing: .2em; padding: 6px 14px; border: 1px solid var(--hair);
-  color: var(--muted); transition: color .25s, border-color .25s, background .25s; }
+  color: var(--muted); transition: color .25s, border-color .25s, background .25s, box-shadow .25s; }
+body:not(.past-kv) .sound[aria-pressed="false"] { animation: tem-sound-nudge 3.2s ease-in-out 1.6s 2; }
+@keyframes tem-sound-nudge {
+  0%, 100% { border-color: var(--hair); box-shadow: none; color: var(--muted); }
+  50% { border-color: rgba(166, 239, 232, .52); box-shadow: 0 0 14px rgba(89, 171, 171, .24); color: var(--cyan-hi); }
+}
 .sound:hover { color: var(--text-hi); border-color: rgba(150, 220, 215, .36); }
-.sound[aria-pressed="true"] { color: var(--cyan-hi); border-color: var(--cyan); background: rgba(89, 171, 171, .08); }
+.sound[aria-pressed="true"] { color: var(--cyan-hi); border-color: var(--cyan); background: rgba(89, 171, 171, .08); animation: none; }
 
 /* ---------- 右侧全站章节标尺 ---------- */
 .chapter-rail { position: fixed; right: 2vw; top: 50%; translate: 0 -50%; z-index: 45;
@@ -150,6 +155,20 @@ body.capture-kv .kv-cue i { animation: none; transform: translateY(-20%); }
 .dossier .av-row.apex { will-change: clip-path, filter; transition: box-shadow .6s ease; }
 .dossier .av-row.apex::before { opacity: var(--frame-op, 1); }
 .dossier .av-row.apex.apex-active { box-shadow: 0 0 90px rgba(96, 8, 8, .55), 0 0 0 1px rgba(192, 50, 42, .22); }
+
+/* 纸面档案 → 下方实录 / 实时模拟直达入口（沿用圣殿硬朗军用细线与青铜青/血红体系） */
+.dossier .av-row .sys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.dossier .av-row .sys .dossier-jump { margin-left: auto; }
+.dossier .jump-row { margin-top: 12px; }
+.dossier-jump { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0 3px;
+  font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .22em; color: rgba(166, 239, 232, .68);
+  border-bottom: 1px solid rgba(150, 220, 215, .24);
+  transition: color .22s ease, border-color .22s ease; }
+.dossier-jump i { font-style: normal; display: inline-block; transition: transform .28s cubic-bezier(.16, 1, .3, 1); }
+.dossier-jump:hover, .dossier-jump:focus-visible { outline: none; color: var(--cyan-hi); border-bottom-color: var(--cyan-hi); }
+.dossier-jump:hover i, .dossier-jump:focus-visible i { transform: translateY(3px); }
+.dossier-jump.apex-jump { color: rgba(243, 237, 233, .74); border-bottom-color: rgba(243, 237, 233, .32); }
+.dossier-jump.apex-jump:hover, .dossier-jump.apex-jump:focus-visible { color: #ffffff; border-bottom-color: #ffffff; }
 
 /* 十三件武器陈列带（自然滚读 + 中线展开 + 悬停微亮聚焦） */
 .dossier .rail { position: relative; margin: 56px -20px 0; padding: 0 20px; }
@@ -289,6 +308,8 @@ body.capture .fire-cue { display: none; }
 .hud[data-status="critical"] .hud-status { color: var(--critical); }
 .hud[data-status="offline"] { border-top-color: var(--blood-hi); }
 .hud[data-status="offline"] .hud-status { color: var(--blood-hi); }
+.hud[data-status="destroyed"] { border-top-color: var(--blood-hi); border-color: rgba(192, 50, 42, .42); }
+.hud[data-status="destroyed"] .hud-status { color: var(--blood-hi); animation: blink .7s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .45; } }
 .bar { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; margin-top: 6px; }
 .bar span { color: var(--muted); }
@@ -350,13 +371,18 @@ body.capture .fire-cue { display: none; }
 .crusade-copy .beats { position: relative; left: auto; top: auto; bottom: auto; width: 100%; min-height: 220px; pointer-events: auto; }
 .crusade-copy .beat { top: 0; translate: none; }
 
-.crusade-visual { position: relative; min-height: 62vh; display: grid; place-items: center; }
-/* 极淡的建筑感同心观测弧，托起剪影尺度而不抢戏 */
+.crusade-visual { position: relative; min-height: 62vh; display: grid; place-items: center; cursor: pointer; }
+/* 极淡的建筑感同心观测弧，托起剪影尺度而不抢戏（外环极慢转动、血红核光缓慢呼吸） */
 .radar-rings { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .radar-rings i { grid-area: 1 / 1; border-radius: 50%; border: 1px solid rgba(150, 220, 215, .09); }
 .radar-rings i:nth-child(1) { width: min(36vw, 440px); height: min(36vw, 440px);
-  background: radial-gradient(closest-side, rgba(127, 0, 0, .24), rgba(127, 0, 0, 0) 76%); }
-.radar-rings i:nth-child(2) { width: min(46vw, 560px); height: min(46vw, 560px); border-style: dashed; border-color: rgba(192, 50, 42, .12); }
+  background: radial-gradient(closest-side, rgba(127, 0, 0, .24), rgba(127, 0, 0, 0) 76%);
+  animation: tem-core-breathe 6.4s ease-in-out infinite; }
+.radar-rings i:nth-child(2) { width: min(46vw, 560px); height: min(46vw, 560px); border-style: dashed; border-color: rgba(192, 50, 42, .14);
+  animation: tem-radar-spin 96s linear infinite; }
+.crusade-visual:hover .radar-rings i:nth-child(2) { border-color: rgba(192, 50, 42, .26); }
+@keyframes tem-radar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes tem-core-breathe { 0%, 100% { transform: scale(.98); opacity: .78; } 50% { transform: scale(1.03); opacity: 1; } }
 
 .crusade-visual .sights { position: relative; z-index: 2; display: grid; place-items: center; width: 100%; height: 100%; will-change: transform; }
 .crusade-visual .sight-item { grid-area: 1 / 1; margin: 0; opacity: 0; pointer-events: none; will-change: opacity, transform, filter; }
@@ -385,11 +411,31 @@ body.capture * { transition: none !important; }
 body.capture-doc .kv + .leaf { margin-top: 0; box-shadow: none; }
 body.capture-doc * { transition: none !important; }
 
+@media (prefers-reduced-motion: reduce) {
+  body:not(.past-kv) .sound[aria-pressed="false"],
+  .radar-rings i:nth-child(1),
+  .radar-rings i:nth-child(2) { animation: none; }
+}
+
 @media (max-width: 1100px) {
-  .beats, .aperture-stage .beats { width: 46vw; }
-  .hud { width: 260px; right: 3vw; }
-  .index { gap: 20px; }
+  .dossier .av-ships .tx.duo,
+  .dossier .av-list .tx.duo { grid-template-columns: 1fr; gap: 36px; }
+  .dossier .av-row.apex { grid-template-columns: 1fr; }
+  .dossier .rail { margin: 44px 0 0; padding: 0; }
+  .dossier .rail .row { flex-wrap: wrap; gap: 38px 24px; padding-bottom: 42px; }
+  .dossier .rail .row.r2 { gap: 38px 26px; }
+  .beats, .aperture-stage .beats { width: min(380px, 42vw); }
+  .hud { width: 248px; right: 3vw; bottom: 7vh; padding: 12px 14px; }
+  .index { gap: 20px; flex-wrap: wrap; max-width: 84vw; }
   .chapter-rail { right: 1.2vw; }
   .crusade-inner { grid-template-columns: 1fr; gap: 36px; }
   .crusade-visual { min-height: 44vh; }
+}
+
+@media (max-width: 760px) {
+  .topbar-loc { display: none; }
+  .chapter-rail { display: none; }
+  .aperture-stage .beats { width: 84vw; }
+  .hud { width: min(300px, 86vw); right: auto; left: 6vw; bottom: 7.5vh; }
+  .crusade-visual .sight-item img { max-width: 72vw; }
 }
