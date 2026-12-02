@@ -5,12 +5,13 @@ import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
 import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
 import * as contact from "./sections/contact.js";
+import * as engage from "./sections/engage.js";
 import * as lattice from "./sections/lattice.js";
 import { paintPageLines } from "./paper.js";
 
 const $ = (s) => document.querySelector(s);
 // 素材与页面同目录（public/templars/ 在构建后与 templars/index.html 合并）
-const MODULES = { contact: [contact, contact.ContactSection], lattice: [lattice, lattice.LatticeSection] };
+const MODULES = { contact: [contact, contact.ContactSection], lattice: [lattice, lattice.LatticeSection], engage: [engage, engage.EngageSection] };
 
 async function loadImages(map) {
   const keys = Object.keys(map);
