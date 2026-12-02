@@ -1,22 +1,114 @@
-// 圣殿骑士团演示页：按 .scene[data-section] 装配各节，每节一个 ScrollTrigger，共用一个循环与一套音效
-// 纸上的条目样式直接用静态页的样式表（单一来源）；页面自己的 style.css 在其后加载
+// 圣殿骑士团演示页：统一编排主 KV、自然滚读档案（编辑部入场）、视口扩张实录、实时 WebGL 舞台与圣战视差展幅
 import "../../../TemplarsShowcase/src/av.css";
 import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
 import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
 import * as contact from "./sections/contact.js";
+import * as crusade from "./sections/crusade.js";
 import * as engage from "./sections/engage.js";
 import * as lattice from "./sections/lattice.js";
 import { paintPageLines } from "./paper.js";
+import { setupKV } from "./kv.js";
+import { setupEditorialReveals } from "./reveal.js";
 
 const $ = (s) => document.querySelector(s);
-// 素材与页面同目录（public/templars/ 在构建后与 templars/index.html 合并）
-const MODULES = { contact: [contact, contact.ContactSection], lattice: [lattice, lattice.LatticeSection], engage: [engage, engage.EngageSection] };
+const MODULES = {
+  contact: [contact, contact.ContactSection],
+  engage: [engage, engage.EngageSection],
+  lattice: [lattice, lattice.LatticeSection],
+  crusade: [crusade, crusade.CrusadeSection],
+};
+
+// 全站章节目录：顶栏当前位置读数与右侧章节标尺共用
+const CHAPTERS = [
+  { id: "overview", num: "00", code: "情报 · 总览", name: "势力概述" },
+  { id: "contact", num: "I", code: "T+00:00 · 接触", name: "舰级识别" },
+  { id: "engage", num: "II", code: "T+00:41 · 交火", name: "核心特质与军备" },
+  { id: "lattice", num: "III", code: "T+02:15 · 包围", name: "晶格护盾矩阵" },
+  { id: "crusade", num: "IV", code: "数年之后 · 圣战", name: "战略态势" },
+  { id: "end", num: "V", code: "档案终卷", name: "通报完毕" },
+];
 
 async function loadImages(map) {
   const keys = Object.keys(map);
   const imgs = await Promise.all(keys.map((k) => loadImage(map[k])));
   return Object.fromEntries(keys.map((k, i) => [k, imgs[i]]));
+}
+
+/** 顶栏状态读数 + 右侧极简章节标尺 */
+function setupChrome({ gsap, ScrollTrigger, lenis, immediate = false }) {
+  const rail = $("#chapter-rail");
+  const loc = $("#topbar-loc");
+  const codeEl = loc?.querySelector(".loc-code");
+  const nameEl = loc?.querySelector(".loc-name");
+
+  const items = CHAPTERS.map((ch) => {
+    const target = document.getElementById(ch.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.id = ch.id;
+    btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick"></i>`;
+    btn.addEventListener("click", () => {
+      if (!target) return;
+      lenis ? lenis.scrollTo(target, { offset: 0 }) : target.scrollIntoView({ behavior: "smooth" });
+    });
+    rail?.appendChild(btn);
+    return { ...ch, target, btn };
+  });
+
+  let activeId = null;
+  const setActive = (id, { silent = false } = {}) => {
+    if (!id || id === activeId) return;
+    activeId = id;
+    const ch = items.find((x) => x.id === id);
+    if (!ch) return;
+    for (const it of items) it.btn.setAttribute("aria-current", it.id === id ? "true" : "false");
+    if (!loc || !codeEl || !nameEl) return;
+    if (silent || immediate || reducedMotion) {
+      codeEl.textContent = ch.code;
+      nameEl.textContent = ch.name;
+      return;
+    }
+    gsap.killTweensOf([codeEl, nameEl]);
+    gsap.to([codeEl, nameEl], {
+      opacity: 0, y: -6, duration: 0.14, ease: "power2.in",
+      onComplete: () => {
+        codeEl.textContent = ch.code;
+        nameEl.textContent = ch.name;
+        gsap.fromTo([codeEl, nameEl], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.34, stagger: 0.03, ease: "power3.out" });
+      },
+    });
+  };
+
+  const kvEl = $("#kv");
+  if (kvEl && !immediate) {
+    ScrollTrigger.create({
+      trigger: kvEl,
+      start: "bottom 72%",
+      onEnter: () => document.body.classList.add("past-kv"),
+      onLeaveBack: () => document.body.classList.remove("past-kv"),
+    });
+  }
+
+  for (const it of items) {
+    if (!it.target || immediate) continue;
+    ScrollTrigger.create({
+      trigger: it.target,
+      start: "top 45%",
+      end: "bottom 45%",
+      onEnter: () => setActive(it.id),
+      onEnterBack: () => setActive(it.id),
+    });
+  }
+
+  setActive("overview", { silent: true });
+  return { setActive };
+}
+
+function revealAllDossiers(opts) {
+  for (const el of document.querySelectorAll("#overview, .dossier, #end")) {
+    setupEditorialReveals(el, opts);
+  }
 }
 
 async function main() {
@@ -28,7 +120,7 @@ async function main() {
 
   paintPageLines();
   window.addEventListener("resize", paintPageLines);
-  const roots = [...document.querySelectorAll(".scene[data-section]")];
+  const roots = [...document.querySelectorAll("[data-section]")];
   const sound = new SoundBank(Object.assign({}, ...roots.map((r) => MODULES[r.dataset.section][0].SOUNDS)));
   setupSound(sound);
 
@@ -39,54 +131,120 @@ async function main() {
     sections.push({ root, s: new Ctor(root, images, { sound, reducedMotion }), visible: false });
   }
 
-  const { ScrollTrigger, lenis } = setupScroll({ reducedMotion });
+  const { gsap, ScrollTrigger, lenis } = setupScroll({ reducedMotion });
+  const params = new URLSearchParams(location.search);
+  const sParam = params.get("s");
+  const isCapture = params.has("capture");
+
+  // 1. 静态档案与展幅截图模式：?s=overview|end|contact-dossier|engage-dossier|lattice-dossier|crusade-dossier|crusade&y=...&capture
+  const docModes = {
+    overview: ["overview", "overview", null],
+    end: ["end", "end", null],
+    "contact-dossier": ["contact", "contact", ".dossier"],
+    "engage-dossier": ["engage", "engage", ".dossier"],
+    "lattice-dossier": ["lattice", "lattice", ".dossier"],
+    "crusade-dossier": ["crusade", "crusade", ".dossier"],
+    crusade: ["crusade", "crusade", ".crusade-expanse"],
+  };
+  if (isCapture && sParam && docModes[sParam]) {
+    const [keepId, chapId, subSel] = docModes[sParam];
+    document.body.classList.add("capture-doc", "past-kv");
+    const chrome = setupChrome({ gsap, ScrollTrigger, lenis, immediate: true });
+    chrome.setActive(chapId, { silent: true });
+    revealAllDossiers({ immediate: true });
+    for (const el of document.querySelectorAll("body > section")) el.hidden = el.id !== keepId;
+    if (subSel) {
+      const parent = document.getElementById(keepId);
+      for (const child of parent.children) child.hidden = !child.matches(subSel);
+      const y = Number(params.get("y") || 0);
+      if (y) parent.querySelector(subSel).style.transform = `translateY(${-y}px)`;
+    }
+    const sec = sections.find((x) => x.root.id === keepId);
+    sec?.s.capture?.(params);
+    return;
+  }
+
+  // 2. 开场 KV：?s=kv&t=2.1 / &p=0.52
+  const kv = await setupKV($("#kv"), { gsap, ScrollTrigger, topbar: $(".topbar") });
+  if (sParam === "kv") {
+    document.body.classList.add("capture-kv");
+    revealAllDossiers({ immediate: true });
+    kv.tl.progress(0).pause();
+    kv.tl.seek(Number(params.get("t") ?? kv.tl.duration()), false);
+    if (params.has("p")) {
+      const p = Number(params.get("p")), y = ($("#kv").offsetHeight - innerHeight) * p;
+      $("#overview").style.transform = `translateY(${-y}px)`;
+      kv.paint(p);
+    }
+    return;
+  }
+  if (reducedMotion) kv.tl.progress(1); else kv.tl.play();
+
+  // 3. 全站编辑部自然滚读入场
+  revealAllDossiers({ immediate: isCapture, reducedMotion, sound });
+
+  // 4. 顶栏状态读数 + 右侧章节标尺
+  const chrome = setupChrome({ gsap, ScrollTrigger, lenis, immediate: isCapture });
+
+  // 5. 各视口扩张舞台 ScrollTrigger
   for (const sec of sections) {
+    const trigger = sec.s.scrollTarget;
+    if (!trigger) continue;
+    sec.trigger = trigger;
     sec.st = ScrollTrigger.create({
-      trigger: sec.root, start: "top top", end: "bottom bottom",
+      trigger, start: "top top", end: "bottom bottom",
       onUpdate: (self) => sec.s.apply(self.progress, self.direction),
     });
-    // 只在视口附近时渲染
-    ScrollTrigger.create({ trigger: sec.root, start: "top bottom", end: "bottom top", onToggle: (self) => { sec.visible = self.isActive; } });
+    ScrollTrigger.create({
+      trigger, start: "top bottom", end: "bottom top",
+      onToggle: (self) => { sec.visible = self.isActive; },
+    });
   }
   ScrollTrigger.refresh();
   for (const sec of sections) {
+    if (!sec.st) continue;
     sec.s.apply(sec.st.progress, 1);
-    sec.visible = sec.st.progress > 0 && sec.st.progress < 1 || ScrollTrigger.isInViewport(sec.root);
+    sec.visible = sec.st.progress > 0 && sec.st.progress < 1 || ScrollTrigger.isInViewport(sec.trigger);
   }
 
-  // 调试与分享：?s=lattice&at=0.4 跳到某节 40% 处；加 &capture 时不滚动、只显示这一节并把舞台固定在视口（供无头截图检查）
-  const params = new URLSearchParams(location.search);
+  // 6. 视口扩张舞台截图模式：?s=contact|engage|lattice&at=0.5&capture
   const at = Math.min(1, Number(params.get("at")) || 0);
-  const target = sections.find((x) => x.root.dataset.section === params.get("s")) ?? sections[sections.length - 1];
-  if (params.has("capture")) {
-    document.body.classList.add("capture");
+  const target = sections.find((x) => x.root.dataset.section === sParam && x.st) ?? sections.find((x) => x.st);
+  if (isCapture && target) {
+    document.body.classList.add("capture", "past-kv");
+    chrome.setActive(target.root.dataset.section, { silent: true });
     for (const sec of sections) {
-      sec.st.disable();
+      sec.st?.disable();
       sec.root.hidden = sec !== target;
     }
+    const dossier = target.root.querySelector(".dossier");
+    if (dossier) dossier.hidden = true;
     target.s.capture?.(params);
     target.s.apply(at, 1);
-    // &warm=3：先同步模拟 3 秒；之后定格，截图时间点不受无头浏览器的虚拟时间影响
     for (let i = 0; i < Number(params.get("warm") || 0) * 60; i++) target.s.frame(1 / 60);
     const still = () => { target.s.frame(0); requestAnimationFrame(still); };
     requestAnimationFrame(still);
     return;
   }
-  if (at > 0) {
+
+  if (at > 0 && sParam && target?.st) {
     const y = target.st.start + (target.st.end - target.st.start) * at;
     lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y);
   }
 
-  $("#replay")?.addEventListener("click", () => {
-    const top = sections[0].root.offsetTop;
-    lenis ? lenis.scrollTo(top) : window.scrollTo({ top, behavior: "smooth" });
-  });
+  // 舞台右下时间码支持点击直达下一章节
+  for (const btn of document.querySelectorAll(".stage-next[data-next]")) {
+    btn.addEventListener("click", () => {
+      const next = document.getElementById(btn.dataset.next);
+      if (!next) return;
+      lenis ? lenis.scrollTo(next, { offset: 0 }) : next.scrollIntoView({ behavior: "smooth" });
+    });
+  }
 
   let last = performance.now();
   const loop = (now) => {
     const dt = (now - last) / 1000;
     last = now;
-    // 纸完全合上或不在视口时这一节暂停
     for (const sec of sections) if (sec.visible && sec.s.open > 0.002) sec.s.frame(dt);
     requestAnimationFrame(loop);
   };

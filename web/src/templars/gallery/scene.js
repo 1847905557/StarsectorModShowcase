@@ -16,7 +16,7 @@ export const HULLS = [
 ];
 // 原版对手（starsector-core/data/hulls）
 const FOE_SPEC = {
-  dominator: { id: "dominator", name: "支配者", collisionRadius: 180, mass: 2250 },
+  dominator: { id: "dominator", name: "统治者", collisionRadius: 180, mass: 2250 },
   enforcer: { id: "enforcer", name: "执法者", collisionRadius: 105, mass: 500 },
 };
 

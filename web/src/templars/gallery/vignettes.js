@@ -66,7 +66,7 @@ class Vignette {
     return { x0, x1, y0, y1, pad: b.pad ?? 260 };
   }
 }
-/** 殉道者 vs 支配者：至死方休冲近开火 → 被击毁 → 圣剑核心过载（带 tem_deadly_explosion：电弧转红、残骸带着冲势撞向敌舰）→ 爆炸
+/** 殉道者 vs 统治者：至死方休冲近开火 → 被击毁 → 圣剑核心过载（带 tem_deadly_explosion：电弧转红、残骸带着冲势撞向敌舰）→ 爆炸
  *  爆炸（TEM_ExcaliburDriveExplosion，powerLevel 2，护卫舰）：蓄力 √(2/2) × 2.2 = 2.2 秒；
  *    作用半径 √2 × √84.5 × 90 ≈ 1170；对敌 动能 2 × 3 × √3750 ≈ 367、EMP ≈ 980、硬幅能 2 × 12 × √3750 ≈ 1470；碎成 5 块。 */
 class MartyrVignette extends Vignette {
@@ -113,7 +113,7 @@ class MartyrVignette extends Vignette {
     else hullSparks(this.scene, x, y, dmg);
   }
 
-  /** 支配者一轮齐射，殉道者被击毁：舰体压暗成残骸，保留冲势 */
+  /** 统治者一轮齐射，殉道者被击毁：舰体压暗成残骸，保留冲势 */
   kill() {
     const sc = this.scene, H = this.hero;
     for (let i = 0; i < 5; i++) {
@@ -168,7 +168,7 @@ class MartyrVignette extends Vignette {
     sc.emit({ sound: "excalBlast", opts: { pitch } });
     H.group.visible = false;
     this.debris.burst(H, 5, 260);
-    // 对支配者：动能 367 落在面向的护盾上；硬幅能 1470；推力 2 × 5 × √3750 ≈ 612
+    // 对统治者：动能 367 落在面向的护盾上；硬幅能 1470；推力 2 × 5 × √3750 ≈ 612
     const F = this.foeShip;
     if (this.foe.shield.covers(x + (F.x - x) * 0.5, y + (F.y - y) * 0.5)) this.foe.shieldHit(367);
     this.foe.flux = Math.min(this.foe.max.flux, this.foe.flux + 1470);
@@ -217,7 +217,7 @@ class JesuitVignette extends Vignette {
   }
 }
 
-/** 十字军：被一艘支配者、一艘执法者集火。先硬吃，再开庇护之盾，对比透过晶格的伤害 */
+/** 十字军：被一艘统治者、一艘执法者集火。先硬吃，再开庇护之盾，对比透过晶格的伤害 */
 class CrusaderVignette extends Vignette {
   constructor(scene, hero, foeShips) {
     super(scene, hero, null);
@@ -240,8 +240,8 @@ class CrusaderVignette extends Vignette {
     this.sys.sources = this.foes;
   }
 }
-/** 枪骑士 vs 支配者：支配者停在 1400 外（兰斯洛特之矛本来射程 800 够不着）。开神引之触，射程翻倍到 1600，熔穿护盾。
- *  37000 伤害/秒 × (1 + 汇聚)：支配者 10000 幅能的护盾在 0.3 秒内过载，之后打在船体上。 */
+/** 枪骑士 vs 统治者：统治者停在 1400 外（兰斯洛特之矛本来射程 800 够不着）。开神引之触，射程翻倍到 1600，熔穿护盾。
+ *  37000 伤害/秒 × (1 + 汇聚)：统治者 10000 幅能的护盾在 0.3 秒内过载，之后打在船体上。 */
 class ChevalierVignette extends Vignette {
   constructor(scene, hero, foeShip) {
     super(scene, hero, foeShip, FOES.dominator);
@@ -265,7 +265,7 @@ class ChevalierVignette extends Vignette {
   /** 射程圈：从炮口画一道弧，标出射程 */
   showRange(r) { this.scene.rangeRing = r ? { ship: this.hero, r } : null; }
 
-  /** 光束打到支配者：先打护盾，过载后打船体 */
+  /** 光束打到统治者：先打护盾，过载后打船体 */
   beamHit(dps, dt, x, y) {
     if (this.foe.shield.covers(x, y)) { this.foe.shieldHit(dps * dt); return "shield"; }
     this.foe.hp = Math.max(0, this.foe.hp - dps * dt * 0.15); // 装甲与结构的折算从简
@@ -300,9 +300,9 @@ class PaladinVignette extends Vignette {
   }
 }
 
-/** 大主教 vs 支配者：放出 9 架拦截者无人机，用拦截者光束把正在逼近的支配者钉住
+/** 大主教 vs 统治者：放出 9 架拦截者无人机，用拦截者光束把正在逼近的统治者钉住
  *  拦截者光束（TEM_InterdictorBeamEffect）：每秒按 40000 ÷ 质量 抵消目标速度、3000000 ÷ (质量 × 半径) 抵消角速度；
- *    支配者质量 2250：每架每秒约 −17.8 速度。颜色 外缘 (100,125,150,150)、芯 (75,150,175)，宽 10，射程 800。 */
+ *    统治者质量 2250：每架每秒约 −17.8 速度。颜色 外缘 (100,125,150,150)、芯 (75,150,175)，宽 10，射程 800。 */
 class ArchbishopVignette extends Vignette {
   constructor(scene, hero, foeShip) {
     super(scene, hero, foeShip, FOES.dominator);
@@ -322,7 +322,7 @@ class ArchbishopVignette extends Vignette {
     this.foe.reset();
   }
 
-  /** 支配者朝大主教逼近（航速 30 原版太慢，演示里加到 60）；被光束命中时速度按公式抵消 */
+  /** 统治者朝大主教逼近（航速 30 原版太慢，演示里加到 60）；被光束命中时速度按公式抵消 */
   advanceFoe(dt) {
     const F = this.foeShip, beams = this.sys.beamsOn?.() ?? 0;
     this.foeV = Math.max(0, this.foeV + (beams ? -beams * (40000 / 2250) * dt : 20 * dt));

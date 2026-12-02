@@ -1,8 +1,10 @@
-// 「接触 · 舰级识别」一节：纸上是舰级条目；纸分开后是六个战例，每艘圣殿舰对一个原版对手演示它的舰船系统
-import { window01 } from "../../core/timeline.js";
+// 「接触 · 舰级识别」一节：
+//   · 上半部分（.dossier）：自然滚动的纸面档案，条目触发即完成入场（见 reveal.js）
+//   · 下半部分（.aperture-wrap）：从精致画框无缝撑开至全屏的战术实录舞台，稳定驻留，目录切换带错拍编排与播放进度发丝线
+import gsap from "gsap";
+import { clamp01, window01 } from "../../core/timeline.js";
 import { Reel } from "../gallery/reel.js";
 import { GalleryScene, HULLS } from "../gallery/scene.js";
-import { Section } from "../section.js";
 
 // 实录的音效提示点（秒，从录像开头算），按逐帧画面校准到 0.1 秒
 const CUES = {
@@ -14,7 +16,7 @@ const CUES = {
   tem_archbishop: [[1.5, "drone"]],
 };
 
-// 说明栏文字：系统名、拉丁名、系统说明。以 mod 的游戏内描述（data/strings/descriptions.csv）为准，只压缩，不加修辞、不列数字
+// 说明栏文字：系统名、拉丁名、系统说明。以 mod 的游戏内描述为准，只压缩，不加修辞、不列数字
 const CAPTIONS = {
   tem_martyr: { sys: "至死方休", la: "Riastrad",
     line: "舰船使自身系统超载，在短时间内大幅提高武器伤害、射程和舰船航速。产生幅能。" },
@@ -47,39 +49,42 @@ export const IMAGES = {
 };
 for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.png`;
 
-// 纸：报头与舰级条目逐条显出 → 纸分开：六个战例依次上演 → 合上，接下一节
-// 单位是"屏"。纸面按条数算（每条 ROW 屏）；纸分开后六个战例共用一屏（DEMO），用下方的舰船按钮切换，
-// 滚动只负责纸的开合：滚过这一屏纸就合上，接下一节，不必看完每段录像
 const FOCUS = HULLS.map((h) => h.id);
-const ROWS = 5, ROW = 0.4, DEMO = 1.2;
-const R = ROWS * ROW;                 // 纸面读完
-const B0 = R + 0.6, B1 = B0 + DEMO;   // 演示屏起止
-const TIMELINE = {
-  paper: [[0, 0], [R, 0], [R + 0.5, 1], [B1, 1], [B1 + 0.35, 0], [B1 + 0.5, 0]],
-  sheets: [["a", -1, R + 0.05, 0, R - 0.3]],
-  beats: [], // 说明栏跟着当前选中的舰走，不跟滚动走，见 paintBeats()
-};
+
+const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;
 
 export class ContactSection {
   constructor(root, images, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
-    this.section = new Section(root, TIMELINE);
+    this.scrollTarget = this.$(".aperture-wrap");
+    this.stage = this.$(".aperture-stage");
+    this.frameEl = this.$(".aperture-frame");
+    this.reelBar = this.$("[data-ui=reel-bar]");
     this.sound = sound;
-    this.scene = new GalleryScene(this.$(".stage canvas"), images, {
+    this.reducedMotion = reducedMotion;
+
+    this.scene = new GalleryScene(this.$(".aperture-frame canvas"), images, {
       reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onEvent(e),
     });
     window.addEventListener("resize", () => this.scene.resize());
-    this.stage = this.$(".stage");
-    this.reel = new Reel(this.$(".stage video"), { dir: "video/", cues: CUES, onCue: (name) => this.sound.play(name) });
+    this.reel = new Reel(this.$(".aperture-frame video"), { dir: "video/", cues: CUES, onCue: (name) => this.sound.play(name) });
+
+    this.focus = null;
+    this.shown = null;
+    this.exp = 0;
+    this.ui = 0;
+    this.inView = false;
+    this.instant = false;
+
     this.buildBeats();
     this.setupPicker();
-    this.focus = null;
+    this.select(FOCUS[0], { immediate: true });
   }
 
-  get open() { return this.section.open; }
+  /** 视口出现即保持运行，使画框在扩张前就有鲜活的实录画面 */
+  get open() { return 1; }
 
-  /** 说明栏：每个战例一段——舰名、系统名、一两句讲清这个系统意味着什么。不列数字 */
   buildBeats() {
     const box = this.$(".beats");
     for (const id of FOCUS) {
@@ -87,65 +92,124 @@ export class ContactSection {
       const el = document.createElement("article");
       el.className = "beat";
       el.dataset.beat = id;
-      el.innerHTML = `<div class="code">${h.name}</div><h3>${c.sys}</h3><span class="la">${c.la}</span>
-        <p>${c.line}</p><p class="hint">再次点击当前舰名可重播。</p>`;
+      el.innerHTML = `<div class="code b-line">${h.name} · ${h.title}</div>
+        <div class="b-line b-head"><h3>${c.sys}</h3><span class="la">${c.la}</span></div>
+        <p class="b-line">${c.line}</p>`;
       box.appendChild(el);
     }
-    // 说明栏由这一节自己按选中的舰显示，不交给 Section 按滚动区间处理
     this.beatEls = [...box.querySelectorAll(".beat")];
-    this.section.beats = [];
   }
 
-  /** 只显示当前选中那艘的说明，整体随演示屏的出现程度 k 淡入淡出 */
-  paintBeats() {
-    for (const el of this.beatEls) {
-      const v = el.dataset.beat === this.focus ? this.k : 0;
-      el.style.opacity = v;
-      el.style.transform = `translateY(${(1 - v) * 24}px)`;
-      el.classList.toggle("on", v > 0.5);
-    }
-  }
-
-  /** 切到某艘舰：按钮点击和第一次进入演示屏都走这里 */
-  select(id) {
+  /** 切换舰船：左侧说明栏执行错拍交叉过渡（旧段轻收 → 新段错拍落位），不再瞬闪 */
+  select(id, { immediate = false } = {}) {
     if (id === this.focus) return;
+    const prevEl = this.beatEls.find((el) => el.dataset.beat === this.focus);
+    const nextEl = this.beatEls.find((el) => el.dataset.beat === id);
     this.focus = id;
     this.show(id);
     this.updateCard();
-    this.paintBeats();
+
+    const instant = immediate || this.instant || this.reducedMotion;
+    for (const el of this.beatEls) {
+      gsap.killTweensOf(el);
+      gsap.killTweensOf(el.querySelectorAll(".b-line"));
+      if (el !== prevEl && el !== nextEl) {
+        el.classList.remove("on");
+        gsap.set(el, { opacity: 0, y: 0 });
+      }
+    }
+
+    if (instant) {
+      if (prevEl) { prevEl.classList.remove("on"); gsap.set(prevEl, { opacity: 0, y: 0 }); }
+      if (nextEl) {
+        nextEl.classList.add("on");
+        gsap.set(nextEl, { opacity: 1, y: 0 });
+        gsap.set(nextEl.querySelectorAll(".b-line"), { opacity: 1, y: 0 });
+      }
+      return;
+    }
+
+    if (prevEl) {
+      prevEl.classList.remove("on");
+      gsap.to(prevEl, { opacity: 0, y: -8, duration: 0.16, ease: "power2.in" });
+    }
+    if (nextEl) {
+      const lines = nextEl.querySelectorAll(".b-line");
+      nextEl.classList.add("on");
+      gsap.set(nextEl, { opacity: 1, y: 0 });
+      gsap.fromTo(lines,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.42, stagger: 0.045, delay: prevEl ? 0.1 : 0, ease: "power3.out" },
+      );
+    }
   }
 
+  /** p：.aperture-wrap 的 0–1 滚动进度（0–0.22 画框扩张，0.22–0.84 稳定全屏驻留，0.84–1.00 温和收束） */
   apply(p) {
-    this.section.apply(p);
-    const s = this.section.s;
-    // 第一次滚到演示屏时默认选第一艘；之后换舰只靠点击
-    if (!this.focus && s >= B0 - 0.4) this.select(FOCUS[0]);
-    this.k = window01(s, B0, B1, 0.2);
-    this.paintBeats();
-    this.reel.setActive(this.open > 0.002 && p > 0 && p < 1);
+    const pIn = clamp01(p / 0.22);
+    const eIn = 1 - Math.pow(1 - pIn, 3);
+    const pOut = clamp01((p - 0.84) / 0.16);
+    const eOut = pOut * pOut * (3 - 2 * pOut);
+
+    const exp = eIn * (1 - eOut * 0.55);
+    const ui = window01(p, 0.13, 0.88, 0.09);
+    this.exp = exp;
+    this.ui = ui;
+
+    // 画框裁剪与光学推近（收缩态上沿留出顶栏呼吸空间，避免四角框角贴到顶栏发丝线）
+    const insetTop = (1 - exp) * 11.0;
+    const insetBot = (1 - exp) * 7.5;
+    const insetX = (1 - exp) * 6.5;
+    this.stage.style.setProperty("--exp", exp.toFixed(4));
+    this.stage.style.setProperty("--ui", ui.toFixed(4));
+    this.stage.style.setProperty("--inset-top", `${insetTop.toFixed(3)}vh`);
+    this.stage.style.setProperty("--inset-bot", `${insetBot.toFixed(3)}vh`);
+    this.stage.style.setProperty("--inset-x", `${insetX.toFixed(3)}vw`);
+    this.stage.style.setProperty("--exit", eOut.toFixed(4));
+    this.stage.classList.toggle("armed", ui > 0.55);
+
+    this.inView = p >= 0 && p <= 1;
+    this.reel.setActive(this.inView);
   }
 
-  /** 演示某艘舰：有实录就播录像，没有就退回模拟演示（模拟始终在后台摆好，录像缺失时直接接上） */
   show(id) {
     this.scene.setFocus(id);
     this.shown = id;
-    // 换片期间保持 reel-on（录像压黑再亮起），不让底下的模拟画布在两段录像之间露出来闪一下；确认没有这段录像时才退回模拟
     if (this.reel.ok[id] === false) this.stage.classList.remove("reel-on");
     this.reel.show(id).then((good) => {
       if (this.shown === id) this.stage.classList.toggle("reel-on", good);
     });
   }
 
-  /** 截图检查：跳过换舰黑场，直接从战例开头算起 */
-  capture() {
+  capture(params) {
+    this.instant = true;
     this.scene.resize();
     this.scene.instant = true;
+    const ship = params?.get("ship");
+    if (ship && FOCUS.includes(ship)) this.select(ship, { immediate: true });
+    else {
+      // 确保默认项立刻处于完全可见态
+      const cur = this.beatEls.find((el) => el.dataset.beat === this.focus);
+      if (cur) {
+        cur.classList.add("on");
+        gsap.set(cur, { opacity: 1, y: 0 });
+        gsap.set(cur.querySelectorAll(".b-line"), { opacity: 1, y: 0 });
+      }
+    }
   }
 
-  /** 播放录像时不跑模拟，只检查音效提示点 */
   frame(dt) {
-    if (this.stage.classList.contains("reel-on")) this.reel.tick();
-    else this.scene.frame(dt);
+    if (this.stage.classList.contains("reel-on")) {
+      this.reel.tick();
+      if (this.reelBar) {
+        const d = this.reel.el.duration || 0;
+        const prog = d > 0 ? clamp01(this.reel.el.currentTime / d) : 0;
+        this.reelBar.style.transform = `scaleX(${prog.toFixed(4)})`;
+      }
+    } else {
+      this.scene.frame(dt);
+      if (this.reelBar) this.reelBar.style.transform = "scaleX(0)";
+    }
   }
 
   setupPicker() {
@@ -154,7 +218,7 @@ export class ContactSection {
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.id = h.id;
-      b.innerHTML = `<i>${NUM[i]}</i><b>${h.name}</b>`;
+      b.innerHTML = `<i class="idx-badge"><span class="num">${NUM[i]}</span>${REPLAY_SVG}</i><b>${h.name}</b>`;
       b.addEventListener("click", () => {
         if (h.id === this.shown) { if (!this.reel.replay()) this.scene.trigger(h.id); }
         else this.select(h.id);
@@ -164,8 +228,11 @@ export class ContactSection {
   }
 
   updateCard() {
-    // 只同步目录里当前舰的标记
-    for (const b of this.$(".ships").children) b.setAttribute("aria-pressed", String(b.dataset.id === this.focus));
+    for (const b of this.$(".ships").children) {
+      const on = b.dataset.id === this.focus;
+      b.setAttribute("aria-pressed", String(on));
+      b.title = on ? "重播实录" : "";
+    }
   }
 
   onEvent(e) {

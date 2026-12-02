@@ -1,8 +1,11 @@
-// 「包围 · 晶格护盾矩阵」一节：十字军承受炮火，亚瑟之盾激发与受击窗口
-import { window01 } from "../../core/timeline.js";
+// 「包围 · 晶格护盾矩阵」一节：全站唯一实时 WebGL 互动核心高潮
+//   · 上半部分（.dossier）：自然滚动的晶格三态档案（见 reveal.js）
+//   · 下半部分（.aperture-wrap.hero-lattice）：仪式级空间切入——深空与十字军在视窗扩张的同时由远景推近，
+//     进入近两屏稳定互动驻留；阶段切换采用错拍编排，面板采用暗青毛玻璃质感
+import gsap from "gsap";
+import { clamp01, window01 } from "../../core/timeline.js";
 import { LatticeScene } from "../lattice/scene.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
-import { Section } from "../section.js";
 
 export const SOUNDS = {
   light: ["sounds/tem_lattice_hit_weak_1.ogg", "sounds/tem_lattice_hit_weak_2.ogg"],
@@ -22,16 +25,8 @@ export const IMAGES = {
   exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png", sq: "fx/particlealpha32sq.png",
 };
 
-// 每节一轮开合：纸上是通报 → 纸分开后四个阶段共用一屏演示，用左上的目录切换 → 纸合上，接下一节。
-// 单位是"屏"；滚动只管纸的开合，往下滚随时能离开
-const B0 = 2.9, B1 = B0 + 1.2;
-const TIMELINE = {
-  paper: [[0, 0], [2.4, 0], [B0, 1], [B1, 1], [B1 + 0.35, 0], [B1 + 0.5, 0]],
-  sheets: [["a", -1, 2.45, 0, 2]],
-  beats: [], // 说明栏跟着当前阶段走，见 paintBeats()
-};
-// 纸合着时的远景；各阶段的镜头 [视野高度, 中心 x] 与火力压力。进入亚瑟之盾 PRIWEN_DELAY 秒后自动激发；进入受击窗口时若窗口未开就立即激发
-const FAR = [1900, 0];
+// 视窗未展开时的深空远景；各阶段镜头 [视野高度, 中心 x] 与火力压力
+const FAR = [1550, 0];
 const NUM = ["I", "II", "III", "IV"];
 const PHASES = [
   { id: "standby", name: "晶格待机", cam: [600, -110], pressure: 0.25 },
@@ -40,58 +35,91 @@ const PHASES = [
   { id: "fenestra", name: "受击窗口", cam: [640, -120], pressure: 0.5 },
 ];
 const PRIWEN_DELAY = 0.8;
-// 来袭火力：中文名，按伤害类型排列（高爆、动能、能量）
-const WEAPON_NAME = { hveldriver: "超高速驱动器", gauss: "高斯炮", heavymauler: "重型撕裂者", hellbore: "地狱火炮", heavyblaster: "重型爆能炮" };
+const WEAPON_NAME = { hveldriver: "高速打击者", gauss: "高斯炮", heavymauler: "重型撕裂者", hellbore: "炼狱炮", heavyblaster: "重型冲击波" };
 const TYPE_ORDER = ["HIGH_EXPLOSIVE", "KINETIC", "ENERGY"];
 
 export class LatticeSection {
   constructor(root, images, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
-    this.section = new Section(root, TIMELINE);
-    // 说明栏由这一节按当前阶段显示，不交给 Section 按滚动区间处理
+    this.scrollTarget = this.$(".aperture-wrap");
+    this.stage = this.$(".aperture-stage");
     this.beatEls = [...root.querySelectorAll(".beat")];
-    this.section.beats = [];
     this.phase = PHASES[0];
     this.cam = [...PHASES[0].cam];
-    this.k = 0;
+    this.exp = 0;
+    this.dolly = 0;
+    this.ui = 0;
     this.autoIn = -1;
+    this.lastP = 0;
+    this.instant = false;
+    this.reducedMotion = reducedMotion;
     this.sound = sound;
-    const scene = new LatticeScene(this.$(".stage canvas"), images, {
+
+    const scene = new LatticeScene(this.$(".aperture-frame canvas"), images, {
       reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onSimEvent(e),
     });
     this.scene = scene;
     window.addEventListener("resize", () => scene.resize());
+
     this.setupWeapons();
     this.setupPhases();
-    // 点击舰体亲手开火（按钮、面板上的点击不算）
-    this.$(".stage canvas").addEventListener("pointerdown", (e) => scene.fireOn && scene.fireAt(e.clientX, e.clientY));
-    // 激发只有说明栏里这一处入口
+    this.showBeat(this.phase.id, { immediate: true });
+
+    // 点击舰体亲手开火；首次开火后撤除极淡的准星提示圈
+    this.fireCue = this.$(".fire-cue");
+    this.$(".aperture-frame canvas").addEventListener("pointerdown", (e) => {
+      if (!scene.fireOn) return;
+      this.fireCue?.classList.add("fired");
+      scene.fireAt(e.clientX, e.clientY);
+    });
     this.$("[data-act=priwen]").addEventListener("click", () => this.triggerIfIdle());
     this.$("[data-act=full]").addEventListener("click", () => this.fullBurst());
   }
 
-  get open() { return this.section.open; }
+  get open() { return 1; }
 
   apply(p) {
-    const scene = this.scene;
-    const open = this.section.apply(p);
-    const s = this.section.s;
-    this.k = window01(s, B0, B1, 0.2);
-    this.paintBeats();
+    const pIn = clamp01(p / 0.24);
+    const eIn = 1 - Math.pow(1 - pIn, 3);
+    const pOut = clamp01((p - 0.85) / 0.15);
+    const eOut = pOut * pOut * (3 - 2 * pOut);
+
+    const exp = eIn * (1 - eOut * 0.5);
+    const dolly = eIn * (1 - eOut * 0.25);
+    const ui = window01(p, 0.15, 0.88, 0.08);
+    this.exp = exp;
+    this.dolly = dolly;
+    this.ui = ui;
+
+    const insetTop = (1 - exp) * 11.0;
+    const insetBot = (1 - exp) * 7.5;
+    const insetX = (1 - exp) * 6.5;
+    this.stage.style.setProperty("--exp", exp.toFixed(4));
+    this.stage.style.setProperty("--ui", ui.toFixed(4));
+    this.stage.style.setProperty("--inset-top", `${insetTop.toFixed(3)}vh`);
+    this.stage.style.setProperty("--inset-bot", `${insetBot.toFixed(3)}vh`);
+    this.stage.style.setProperty("--inset-x", `${insetX.toFixed(3)}vw`);
+    this.stage.style.setProperty("--exit", eOut.toFixed(4));
+    this.stage.classList.toggle("armed", ui > 0.55);
+
     this.updateView();
-    scene.pressure = this.phase.pressure * open;
-    scene.fireOn = open > 0.9;
-    if (s < 0.4) { scene.sim.reset(); scene.shots = []; }
+    this.scene.pressure = this.phase.pressure * ui;
+    this.scene.fireOn = ui > 0.55;
+
+    // 完整离开回到顶部时重置护盾状态，不干扰初始画框预览和截图模式
+    if (!this.instant && p <= 0.005 && this.lastP > 0.15) {
+      this.scene.sim.reset();
+      this.scene.shots = [];
+    }
+    this.lastP = p;
   }
 
-  /** 镜头：纸合着时在远景，随纸分开推近到当前阶段的镜头 */
   updateView() {
-    const o = this.section.open;
+    const o = this.dolly;
     this.scene.setView(FAR[0] + (this.cam[0] - FAR[0]) * o, FAR[1] + (this.cam[1] - FAR[1]) * o);
   }
 
-  /** 左上的阶段目录：罗马数字 + 阶段名，当前阶段下划一道细线 */
   setupPhases() {
     const box = this.$(".phases");
     PHASES.forEach((ph, i) => {
@@ -105,15 +133,52 @@ export class LatticeSection {
     });
   }
 
-  /** 切到某个阶段：换镜头目标与火力压力，说明栏跟着换 */
-  select(ph) {
-    if (ph === this.phase) return;
+  showBeat(id, { immediate = false } = {}) {
+    const prevEl = this.beatEls.find((el) => el.classList.contains("on") && el.dataset.beat !== id);
+    const nextEl = this.beatEls.find((el) => el.dataset.beat === id);
+    const instant = immediate || this.instant || this.reducedMotion;
+
+    for (const el of this.beatEls) {
+      gsap.killTweensOf(el);
+      gsap.killTweensOf(el.children);
+      if (el !== prevEl && el !== nextEl) {
+        el.classList.remove("on");
+        gsap.set(el, { opacity: 0, y: 0 });
+      }
+    }
+
+    if (instant) {
+      if (prevEl) { prevEl.classList.remove("on"); gsap.set(prevEl, { opacity: 0, y: 0 }); }
+      if (nextEl) {
+        nextEl.classList.add("on");
+        gsap.set(nextEl, { opacity: 1, y: 0 });
+        gsap.set(nextEl.children, { opacity: 1, y: 0 });
+      }
+      return;
+    }
+
+    if (prevEl) {
+      prevEl.classList.remove("on");
+      gsap.to(prevEl, { opacity: 0, y: -8, duration: 0.16, ease: "power2.in" });
+    }
+    if (nextEl) {
+      nextEl.classList.add("on");
+      gsap.set(nextEl, { opacity: 1, y: 0 });
+      gsap.fromTo(nextEl.children,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.42, stagger: 0.045, delay: prevEl ? 0.1 : 0, ease: "power3.out" },
+      );
+    }
+  }
+
+  select(ph, { immediate = false } = {}) {
+    if (ph === this.phase && !immediate) return;
     this.phase = ph;
     for (const b of this.$(".phases").children) b.setAttribute("aria-pressed", String(b.dataset.id === ph.id));
-    this.scene.pressure = ph.pressure * this.section.open;
+    this.scene.pressure = ph.pressure * this.ui;
     this.autoIn = ph.id === "priwen" ? PRIWEN_DELAY : -1;
-    if (ph.id === "fenestra") this.triggerIfIdle();
-    this.paintBeats();
+    if (ph.id === "fenestra" && !immediate) this.triggerIfIdle();
+    this.showBeat(ph.id, { immediate });
   }
 
   triggerIfIdle() {
@@ -122,32 +187,22 @@ export class LatticeSection {
     sim.triggerPriwen();
   }
 
-  /** 只显示当前阶段的说明，整体随演示屏的出现程度 k 淡入淡出 */
-  paintBeats() {
-    for (const el of this.beatEls) {
-      const v = el.dataset.beat === this.phase.id ? this.k : 0;
-      el.style.opacity = v;
-      el.style.transform = `translateY(${(1 - v) * 24}px)`;
-      el.classList.toggle("on", v > 0.5);
-    }
-  }
-
-  /** 截图检查：&phase=priwen 指定阶段，&flux=0.6 预设幅能，&full 满载激发 */
   capture(params) {
+    this.instant = true;
     const ph = PHASES.find((x) => x.id === params.get("phase"));
-    if (ph) { this.select(ph); this.cam = [...ph.cam]; }
+    if (ph) { this.select(ph, { immediate: true }); this.cam = [...ph.cam]; }
+    else this.showBeat(this.phase.id, { immediate: true });
     this.scene.sim.flux = Number(params.get("flux") || 0) * this.scene.sim.ship.maxFlux;
     if (params.has("full")) this.fullBurst();
     this.scene.resize();
   }
 
   frame(dt) {
-    // 换阶段时镜头平滑移到新位置（约 0.5 秒）
     const e = 1 - Math.exp(-dt * 5);
     this.cam[0] += (this.phase.cam[0] - this.cam[0]) * e;
     this.cam[1] += (this.phase.cam[1] - this.cam[1]) * e;
     this.updateView();
-    if (this.autoIn >= 0 && this.section.open > 0.9) {
+    if (this.autoIn >= 0 && this.ui > 0.7) {
       this.autoIn -= dt;
       if (this.autoIn < 0) this.triggerIfIdle();
     }
@@ -155,7 +210,6 @@ export class LatticeSection {
     this.updateHud();
   }
 
-  /** 满载激发：幅能拉满（全为硬幅能）再激发，越过电弧与长衬底音的门槛 */
   fullBurst() {
     const sim = this.scene.sim;
     if (sim.priwen.state === "charging" || sim.priwenVulnerable() || sim.destroyed) return;
@@ -165,7 +219,7 @@ export class LatticeSection {
 
   onSimEvent(e) {
     const sound = this.sound, sim = this.scene.sim;
-    const pitch = sim.ship.pitch, vol = 1.22; // 巡洋舰 PITCH_MULT / VOLUME_MULT
+    const pitch = sim.ship.pitch, vol = 1.22;
     if (e.type === "hit") {
       if (e.sound === "light") sound.play("light", { volume: Math.max(Math.min((0.7 * e.weapon.damage) / 70, 1), 0.35) });
       else if (e.sound === "solid" || e.sound === "heavy") sound.play(e.sound, { volume: 0.7 });
@@ -174,11 +228,10 @@ export class LatticeSection {
     else if (e.type === "online") sound.play("up", { pitch, volume: vol });
     else if (e.type === "warning") sound.play("warning", { pitch, volume: vol });
     else if (e.type === "priwen-charge") {
-      // 按充能时间选 400 / 600 / 900 / 1200 毫秒的版本，再用音高拉到正好的长度
       const ms = e.time <= 0.4 ? 400 : e.time <= 0.6 ? 600 : e.time <= 0.9 ? 900 : 1200;
       sound.play(`activate${ms}`, { pitch: Math.min(4, ms / 1000 / Math.max(e.time, 0.01)) });
     } else if (e.type === "priwen-blast") {
-      const ap = e.power * Math.sqrt(sim.ship.maxFlux + 5000); // apparentPower
+      const ap = e.power * Math.sqrt(sim.ship.maxFlux + 5000);
       const [k, kp] = ap < 50 ? ["weak", pitch] : ap < 100 ? ["mid", (pitch + 0.5) / 1.5] : ap < 150 ? ["strong", (pitch + 1) / 2]
         : ap < 200 ? ["ultra", (pitch + 1.5) / 2.5] : ["mega", (pitch + 2) / 3];
       sound.play(`blast_${k}`, { pitch: kp });
@@ -187,7 +240,6 @@ export class LatticeSection {
     }
   }
 
-  /** 右下面板里的「来袭火力」：选中的武器就是整片来袭火力，点击舰体开火也用它 */
   setupWeapons() {
     const box = this.$(".fire .opts");
     const list = [...WEAPONS].sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type));
@@ -206,7 +258,6 @@ export class LatticeSection {
     }
   }
 
-  /** 面板只给状态，不给数字：一句状态、三道条、受击窗口的余量 */
   updateHud() {
     const $ = this.$, sim = this.scene.sim, s = sim.ship, p = sim.priwen;
     const open = sim.priwenVulnerable();

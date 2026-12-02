@@ -7,8 +7,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function setupScroll({ reducedMotion = false } = {}) {
   if (reducedMotion) return { lenis: null, gsap, ScrollTrigger };
-  // lerp 越小画面越"追"滚轮；0.09 时手停了画面还要滑很久，和逐条显出叠在一起就是迟滞感
-  const lenis = new Lenis({ lerp: 0.2, wheelMultiplier: 1 });
+  // 元素入场与滚轮解耦后，采用略带阻尼的平滑滚动以建立沉稳质感
+  const lenis = new Lenis({ lerp: 0.13, wheelMultiplier: 0.95 });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
