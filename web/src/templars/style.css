@@ -53,7 +53,10 @@ b { color: var(--text-hi); font-weight: 600; }
 @keyframes cue { 0%, 100% { transform: scaleY(.3); transform-origin: top; opacity: .3; } 50% { transform: scaleY(1); opacity: 1; } }
 
 /* ---------- 舞台 ---------- */
-.scene { height: 1100vh; position: relative; }
+/* 晶格一节的阶段按钮放在舞台上方，下方仍是武器按钮 */
+.weapons.phases { top: 10vh; bottom: auto; }
+/* 每节的高度由 section.js 按时间轴的屏数算出并写在行内样式上 */
+.scene { position: relative; }
 .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .armed .stage canvas { cursor: crosshair; }
@@ -161,7 +164,7 @@ body.simple .scene, body.simple .prelude .scroll-cue { display: none; }
 
 /* 截图检查模式（?capture）：舞台固定在视口 */
 body.capture .prelude, body.capture .coda { display: none; }
-body.capture .scene { height: 100vh; }
+body.capture .scene { height: 100vh !important; }
 body.capture .stage { position: fixed; inset: 0; }
 body.capture * { transition: none !important; }
 

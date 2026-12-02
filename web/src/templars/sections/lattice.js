@@ -1,5 +1,5 @@
 // 「包围 · 晶格护盾矩阵」一节：十字军承受炮火，亚瑟之盾激发与受击窗口
-import { sample } from "../../core/timeline.js";
+import { window01 } from "../../core/timeline.js";
 import { LatticeScene } from "../lattice/scene.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
 import { Section } from "../section.js";
@@ -24,22 +24,35 @@ export const IMAGES = {
 
 // 每节一轮开合：
 //   纸：报头与本节三个条目逐条显出 → 纸分开：晶格待机、反常的抗性、亚瑟之盾、受击窗口连续演示 → 纸合上，接下一节
+// 单位是"屏"。纸面读完后纸分开，四个阶段共用一屏演示，用上方的阶段按钮切换；滚动只管纸的开合，往下滚随时能离开
+const B0 = 2.9, B1 = B0 + 1.2;
 const TIMELINE = {
-  paper: [[0, 0], [0.24, 0], [0.29, 1], [0.94, 1], [0.98, 0], [1, 0]],
-  sheets: [["a", -1, 0.245, 0, 0.2]],
-  beats: [["standby", 0.295, 0.43], ["types", 0.43, 0.58], ["priwen", 0.58, 0.76], ["fenestra", 0.76, 0.94]],
+  paper: [[0, 0], [2.4, 0], [B0, 1], [B1, 1], [B1 + 0.35, 0], [B1 + 0.5, 0]],
+  sheets: [["a", -1, 2.45, 0, 2]],
+  beats: [], // 说明栏跟着当前阶段走，见 paintBeats()
 };
-// 镜头：[进度, 视野高度（游戏单位）, 视野中心 x]。纸分开的同时镜头从远处推近
-const CAMERA = [[0, 1900, 0], [0.24, 1900, 0], [0.31, 600, -110], [0.43, 600, -110], [0.52, 500, -95], [0.58, 560, -110],
-  [0.64, 1150, -240], [0.74, 1400, -280], [0.79, 640, -120], [0.94, 640, -120], [1, 900, -170]];
-const PRESSURE = [[0, 0], [0.285, 0], [0.33, 0.18], [0.43, 0.4], [0.58, 0.45], [0.62, 0.6], [0.76, 0.5], [0.94, 0.5], [0.97, 0]];
-const PRIWEN_AUTO_AT = 0.66;
+// 纸合着时的远景；各阶段的镜头 [视野高度, 中心 x] 与火力压力。亚瑟之盾进入后 PRIWEN_DELAY 秒自动激发，受击窗口进入时若窗口未开就立即激发
+const FAR = [1900, 0];
+const PHASES = [
+  { id: "standby", name: "晶格待机", la: "Standby", cam: [600, -110], pressure: 0.25 },
+  { id: "types", name: "反常的抗性", la: "Contra Naturam", cam: [500, -95], pressure: 0.4 },
+  { id: "priwen", name: "亚瑟之盾", la: "Priwen", cam: [1300, -260], pressure: 0.6 },
+  { id: "fenestra", name: "受击窗口", la: "Fenestra", cam: [640, -120], pressure: 0.5 },
+];
+const PRIWEN_DELAY = 0.8;
 
 export class LatticeSection {
   constructor(root, images, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
     this.section = new Section(root, TIMELINE);
+    // 说明栏由这一节按当前阶段显示，不交给 Section 按滚动区间处理
+    this.beatEls = [...root.querySelectorAll(".beat")];
+    this.section.beats = [];
+    this.phase = PHASES[0];
+    this.cam = [...PHASES[0].cam];
+    this.k = 0;
+    this.autoIn = -1;
     this.sound = sound;
     const scene = new LatticeScene(this.$(".stage canvas"), images, {
       reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onSimEvent(e),
@@ -47,37 +60,97 @@ export class LatticeSection {
     this.scene = scene;
     window.addEventListener("resize", () => scene.resize());
     this.setupWeapons();
+    this.setupPhases();
     // 点击舞台开火（按钮、面板上的点击不算）
     this.$(".stage canvas").addEventListener("pointerdown", (e) => scene.fireOn && scene.fireAt(e.clientX, e.clientY));
     this.$("[data-act=priwen]").addEventListener("click", () => scene.sim.triggerPriwen());
     this.$("[data-act=full]").addEventListener("click", () => this.fullBurst());
-    this.autoFired = false;
   }
 
   get open() { return this.section.open; }
 
-  apply(p, direction) {
+  apply(p) {
     const scene = this.scene;
     const open = this.section.apply(p);
-    scene.setView(sample(CAMERA, p, 1), sample(CAMERA, p, 2));
-    scene.pressure = sample(PRESSURE, p);
+    const s = this.section.s;
+    this.k = window01(s, B0, B1, 0.2);
+    this.paintBeats();
+    this.updateView();
+    scene.pressure = this.phase.pressure * open;
     scene.fireOn = open > 0.9;
-    if (p < 0.04) { scene.sim.reset(); scene.shots = []; }
-    if (p < 0.58) this.autoFired = false;
-    if (!this.autoFired && p >= PRIWEN_AUTO_AT && direction > 0) {
-      this.autoFired = true;
-      scene.sim.triggerPriwen();
+    if (s < 0.4) { scene.sim.reset(); scene.shots = []; }
+  }
+
+  /** 镜头：纸合着时在远景，随纸分开推近到当前阶段的镜头 */
+  updateView() {
+    const o = this.section.open;
+    this.scene.setView(FAR[0] + (this.cam[0] - FAR[0]) * o, FAR[1] + (this.cam[1] - FAR[1]) * o);
+  }
+
+  setupPhases() {
+    const box = this.$(".phases");
+    PHASES.forEach((ph, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "wpn";
+      b.dataset.id = ph.id;
+      b.setAttribute("aria-pressed", String(i === 0));
+      b.innerHTML = `<i>0${i + 1}</i><span>${ph.la}</span><b>${ph.name}</b>`;
+      b.addEventListener("click", () => {
+        // 再点一次亚瑟之盾或受击窗口：重新激发
+        if (ph !== this.phase) this.select(ph);
+        else if (ph.id === "priwen" || ph.id === "fenestra") this.triggerIfIdle();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /** 切到某个阶段：换镜头目标与火力压力，说明栏跟着换 */
+  select(ph) {
+    if (ph === this.phase) return;
+    this.phase = ph;
+    for (const b of this.$(".phases").children) b.setAttribute("aria-pressed", String(b.dataset.id === ph.id));
+    this.scene.pressure = ph.pressure * this.section.open;
+    this.autoIn = ph.id === "priwen" ? PRIWEN_DELAY : -1;
+    if (ph.id === "fenestra") this.triggerIfIdle();
+    this.paintBeats();
+  }
+
+  triggerIfIdle() {
+    const sim = this.scene.sim;
+    if (sim.priwen.state === "charging" || sim.priwenVulnerable() || sim.destroyed) return;
+    sim.triggerPriwen();
+  }
+
+  /** 只显示当前阶段的说明，整体随演示屏的出现程度 k 淡入淡出 */
+  paintBeats() {
+    for (const el of this.beatEls) {
+      const v = el.dataset.beat === this.phase.id ? this.k : 0;
+      el.style.opacity = v;
+      el.style.transform = `translateY(${(1 - v) * 24}px)`;
+      el.classList.toggle("on", v > 0.5);
     }
   }
 
-  /** 截图检查：&flux=0.6 预设幅能，&full 满载激发 */
+  /** 截图检查：&phase=priwen 指定阶段，&flux=0.6 预设幅能，&full 满载激发 */
   capture(params) {
+    const ph = PHASES.find((x) => x.id === params.get("phase"));
+    if (ph) { this.select(ph); this.cam = [...ph.cam]; }
     this.scene.sim.flux = Number(params.get("flux") || 0) * this.scene.sim.ship.maxFlux;
     if (params.has("full")) this.fullBurst();
     this.scene.resize();
   }
 
   frame(dt) {
+    // 换阶段时镜头平滑移到新位置（约 0.5 秒）
+    const e = 1 - Math.exp(-dt * 5);
+    this.cam[0] += (this.phase.cam[0] - this.cam[0]) * e;
+    this.cam[1] += (this.phase.cam[1] - this.cam[1]) * e;
+    this.updateView();
+    if (this.autoIn >= 0 && this.section.open > 0.9) {
+      this.autoIn -= dt;
+      if (this.autoIn < 0) this.triggerIfIdle();
+    }
     this.scene.frame(dt);
     this.updateHud();
   }

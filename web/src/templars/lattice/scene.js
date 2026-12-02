@@ -266,13 +266,13 @@ export class LatticeScene {
     this.spawnShot(weapon, cx + dx * FIRE_RANGE, cy + dy * FIRE_RANGE, tx, ty);
   }
 
-  /** 敌方自动开火：从左右两侧的扇区射来，瞄准随机的舰体点 */
+  /** 敌方自动开火：从左右两侧的扇区射来，瞄准随机的舰体点。用下方选中的武器，换武器后整片火力一起换，差别才看得出来 */
   autoFire(dt) {
     if (!this.fireOn || this.pressure <= 0) return;
     this.fireAcc += dt * this.pressure * 7;
     while (this.fireAcc >= 1) {
       this.fireAcc -= 1;
-      const w = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
+      const w = this.weapon;
       const side = Math.random() < 0.5 ? 0 : Math.PI;
       const ang = side + rand(-0.9, 0.9);
       const [lx, ly] = this.hullPoints[Math.floor(Math.random() * this.hullPoints.length)];

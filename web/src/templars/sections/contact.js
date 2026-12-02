@@ -1,4 +1,5 @@
 // 「接触 · 舰级识别」一节：纸上是舰级条目；纸分开后是六个战例，每艘圣殿舰对一个原版对手演示它的舰船系统
+import { window01 } from "../../core/timeline.js";
 import { Reel } from "../gallery/reel.js";
 import { GalleryScene, HULLS } from "../gallery/scene.js";
 import { Section } from "../section.js";
@@ -30,12 +31,16 @@ export const IMAGES = {
 for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.png`;
 
 // 纸：报头与舰级条目逐条显出 → 纸分开：六个战例依次上演 → 合上，接下一节
+// 单位是"屏"。纸面按条数算（每条 ROW 屏）；纸分开后六个战例共用一屏（DEMO），用下方的舰船按钮切换，
+// 滚动只负责纸的开合：滚过这一屏纸就合上，接下一节，不必看完每段录像
 const FOCUS = HULLS.map((h) => h.id);
-const B0 = 0.3, B1 = 0.95, STEP = (B1 - B0) / FOCUS.length;
+const ROWS = 5, ROW = 0.4, DEMO = 1.2;
+const R = ROWS * ROW;                 // 纸面读完
+const B0 = R + 0.6, B1 = B0 + DEMO;   // 演示屏起止
 const TIMELINE = {
-  paper: [[0, 0], [0.24, 0], [0.29, 1], [0.95, 1], [0.985, 0], [1, 0]],
-  sheets: [["a", -1, 0.245, 0, 0.21]],
-  beats: FOCUS.map((id, i) => [id, B0 + i * STEP, B0 + (i + 1) * STEP]),
+  paper: [[0, 0], [R, 0], [R + 0.5, 1], [B1, 1], [B1 + 0.35, 0], [B1 + 0.5, 0]],
+  sheets: [["a", -1, R + 0.05, 0, R - 0.3]],
+  beats: [], // 说明栏跟着当前选中的舰走，不跟滚动走，见 paintBeats()
 };
 
 export class ContactSection {
@@ -69,18 +74,37 @@ export class ContactSection {
         <p>${c.line}</p><p class="kicker nums">${c.nums}</p>`;
       box.appendChild(el);
     }
-    this.section.beats = [...box.querySelectorAll(".beat")];
+    // 说明栏由这一节自己按选中的舰显示，不交给 Section 按滚动区间处理
+    this.beatEls = [...box.querySelectorAll(".beat")];
+    this.section.beats = [];
+  }
+
+  /** 只显示当前选中那艘的说明，整体随演示屏的出现程度 k 淡入淡出 */
+  paintBeats() {
+    for (const el of this.beatEls) {
+      const v = el.dataset.beat === this.focus ? this.k : 0;
+      el.style.opacity = v;
+      el.style.transform = `translateY(${(1 - v) * 24}px)`;
+      el.classList.toggle("on", v > 0.5);
+    }
+  }
+
+  /** 切到某艘舰：按钮点击和第一次进入演示屏都走这里 */
+  select(id) {
+    if (id === this.focus) return;
+    this.focus = id;
+    this.show(id);
+    this.updateCard();
+    this.paintBeats();
   }
 
   apply(p) {
     this.section.apply(p);
-    const i = Math.floor((p - B0) / STEP);
-    const id = p >= B0 - 0.04 ? FOCUS[Math.max(0, Math.min(FOCUS.length - 1, i))] : null;
-    if (id && id !== this.focus) {
-      this.focus = id;
-      this.show(id);
-      this.updateCard();
-    }
+    const s = this.section.s;
+    // 第一次滚到演示屏时默认选第一艘；之后换舰只靠点击
+    if (!this.focus && s >= B0 - 0.4) this.select(FOCUS[0]);
+    this.k = window01(s, B0, B1, 0.2);
+    this.paintBeats();
     this.reel.setActive(this.open > 0.002 && p > 0 && p < 1);
   }
 
@@ -118,23 +142,15 @@ export class ContactSection {
       b.title = "重演这个战例";
       b.addEventListener("click", () => {
         if (h.id === this.shown) { if (!this.reel.replay()) this.scene.trigger(h.id); }
-        else this.show(h.id);
+        else this.select(h.id);
       });
       box.appendChild(b);
     }
   }
 
   updateCard() {
-    const $ = this.$, h = HULLS.find((x) => x.id === this.focus);
+    // 右下角的舰船数据框已去掉（说明栏里已有关键数字），这里只同步按钮的高亮
     for (const b of this.$(".ships").children) b.setAttribute("aria-pressed", String(b.dataset.id === this.focus));
-    if (!h) return;
-    $("[data-ui=class]").textContent = `${h.size} · ${h.title}`;
-    $("[data-ui=name]").textContent = h.name;
-    $("[data-ui=hp]").textContent = h.hp;
-    $("[data-ui=armor]").textContent = h.armor;
-    $("[data-ui=flux]").textContent = h.flux;
-    $("[data-ui=speed]").textContent = h.speed;
-    $("[data-ui=sys]").textContent = `系统 · ${h.sys}`;
   }
 
   onEvent(e) {
