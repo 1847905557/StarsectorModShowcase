@@ -1,0 +1,218 @@
+[
+  {
+    "cn": "冲击枪",
+    "en": "Phonon",
+    "slot": "ENERGY",
+    "slotCn": "能量",
+    "line": "它的能量以颤振形式储存在目标内部，需要和其它扳机式武器进行配合。",
+    "weapons": [
+      {
+        "id": "PLSP_phonon_s",
+        "name": "谐振冲击枪",
+        "w": 32,
+        "h": 32
+      },
+      {
+        "id": "PLSP_phonon_m",
+        "name": "多频冲击枪",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "id": "PLSP_phonon_l",
+        "name": "崩解冲击枪",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  },
+  {
+    "cn": "磁星",
+    "en": "Magnetar",
+    "slot": "MISSILE",
+    "slotCn": "导弹",
+    "line": "在接近目标时触发定向聚变，释放高能射线、强磁场与带电粒子射流。",
+    "weapons": [
+      {
+        "id": "PLSP_magnetic_s",
+        "name": "偏振星 MIRV 发射器",
+        "w": 24,
+        "h": 24
+      },
+      {
+        "id": "PLSP_magnetic_m",
+        "name": "磁陀星 MIRV 发射器",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "PLSP_magnetic_l",
+        "name": "磁陀星 MIRV 发射塔",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  },
+  {
+    "cn": "激发管",
+    "en": "Expander",
+    "slot": "ENERGY",
+    "slotCn": "能量",
+    "line": "将中子展开为宏观尺度的物质云，使其沿曲线轨迹飞行。",
+    "weapons": [
+      {
+        "id": "PLSP_expander_s",
+        "name": "弥散态激发管",
+        "w": 32,
+        "h": 32
+      },
+      {
+        "id": "PLSP_expander_m",
+        "name": "相干态激发管",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "id": "PLSP_expander_l",
+        "name": "拓扑态激发管",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  },
+  {
+    "cn": "射流",
+    "en": "Stream",
+    "slot": "ENERGY",
+    "slotCn": "能量",
+    "line": "射程远超大多数主流光束武器。",
+    "weapons": [
+      {
+        "id": "PLSP_stream_s",
+        "name": "微波射流",
+        "w": 26,
+        "h": 26
+      },
+      {
+        "id": "PLSP_stream_m",
+        "name": "极化射流",
+        "w": 42,
+        "h": 42
+      },
+      {
+        "id": "PLSP_stream_l",
+        "name": "逆变射流",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  },
+  {
+    "cn": "脉冲炮",
+    "en": "Pulser",
+    "slot": "BALLISTIC",
+    "slotCn": "实弹",
+    "line": "能在顷刻之间倾泻大量重粒子团。更适合破坏装甲和结构。",
+    "weapons": [
+      {
+        "id": "PLSP_pulser_s",
+        "name": "重粒子脉冲炮",
+        "w": 32,
+        "h": 32
+      },
+      {
+        "id": "PLSP_pulser_m",
+        "name": "叠加式脉冲炮",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "PLSP_pulser_l",
+        "name": "超临界脉冲炮",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  },
+  {
+    "cn": "冲量",
+    "en": "Impulse",
+    "slot": "MISSILE",
+    "slotCn": "导弹",
+    "line": "以极高初速介入战斗的重型动能导弹。特别擅长击溃护盾。",
+    "weapons": [
+      {
+        "id": "PLSP_impulse_s",
+        "name": "冲量 级 鱼雷发射管",
+        "w": 24,
+        "h": 24
+      },
+      {
+        "id": "PLSP_impulse_m",
+        "name": "冲量 级 鱼雷发射台",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "PLSP_impulse_l",
+        "name": "冲量 级 鱼雷发射舱",
+        "w": 64,
+        "h": 64
+      }
+    ]
+  },
+  {
+    "cn": "追迹",
+    "en": "Tracker",
+    "slot": "ENERGY",
+    "slotCn": "能量",
+    "line": "众所周知，北极星的所有点防御角色都由反舰武器兼任。",
+    "weapons": [
+      {
+        "id": "PLSP_tracker_s",
+        "name": "轻型追迹 PD",
+        "w": 32,
+        "h": 32
+      },
+      {
+        "id": "PLSP_tracker_m",
+        "name": "重型追迹 PD",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "PLSP_tracker_l",
+        "name": "阵列追迹 PD",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  },
+  {
+    "cn": "碎晶",
+    "en": "Crystal",
+    "slot": "BALLISTIC",
+    "slotCn": "实弹",
+    "line": "发射菱晶弹体。命中后产生动能爆炸，并分裂出高速溅射碎片。",
+    "weapons": [
+      {
+        "id": "PLSP_crystal_s",
+        "name": "碎晶机炮",
+        "w": 32,
+        "h": 32
+      },
+      {
+        "id": "PLSP_crystal_m",
+        "name": "碎晶高炮",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "PLSP_crystal_l",
+        "name": "碎晶重炮",
+        "w": 72,
+        "h": 72
+      }
+    ]
+  }
+]

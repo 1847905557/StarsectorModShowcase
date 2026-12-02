@@ -1,0 +1,853 @@
+{
+  "grid": [
+    [
+      "PLSP_precluding_defense",
+      "empty",
+      "PLSP_excessive_crystal",
+      "PLSP_signature_expertise",
+      "empty",
+      "PLSP_hardened_comm",
+      "PLSP_galaxy_guardian"
+    ],
+    [
+      "PLSP_excessive_crystal",
+      "PLSP_excessive_crystal",
+      "PLSP_excessive_crystal",
+      "empty",
+      "PLSP_beacon_assistance",
+      "PLSP_sundial_modulation",
+      "PLSP_hardened_comm"
+    ],
+    [
+      "PLSP_ecloud_field",
+      "PLSP_excessive_crystal",
+      "PLSP_starlight_kernel",
+      "empty",
+      "PLSP_beacon_assistance",
+      "PLSP_beacon_assistance",
+      "empty"
+    ],
+    [
+      "empty",
+      "PLSP_network_mastery",
+      "PLSP_starlight_kernel",
+      "PLSP_starlight_kernel",
+      "empty",
+      "empty",
+      "PLSP_signature_expertise"
+    ],
+    [
+      "empty",
+      "PLSP_network_mastery",
+      "empty",
+      "PLSP_starlight_kernel",
+      "PLSP_starlight_kernel",
+      "PLSP_overload_prism",
+      "PLSP_overload_prism"
+    ],
+    [
+      "PLSP_hardened_comm",
+      "PLSP_sundial_modulation",
+      "PLSP_network_mastery",
+      "PLSP_network_mastery",
+      "PLSP_overload_prism",
+      "PLSP_overload_prism",
+      "empty"
+    ],
+    [
+      "PLSP_perk_specialization",
+      "PLSP_hardened_comm",
+      "empty",
+      "empty",
+      "PLSP_ecloud_field",
+      "PLSP_overload_prism",
+      "PLSP_stellar_connected"
+    ]
+  ],
+  "trees": [
+    {
+      "id": "polaris",
+      "cn": "北极星特质树",
+      "short": "北极星",
+      "en": "POLARIS",
+      "motto": "\"永远铭记我们为何来到此地。\"",
+      "summary": "围绕幅能链路、天青碎晶与集团冷却协同构筑的北极星专属体系。",
+      "defaultPerk": "PLSP_perk_specialization",
+      "grid": [
+        [
+          "PLSP_precluding_defense",
+          "empty",
+          "PLSP_excessive_crystal",
+          "PLSP_signature_expertise",
+          "empty",
+          "PLSP_hardened_comm",
+          "PLSP_galaxy_guardian"
+        ],
+        [
+          "PLSP_excessive_crystal",
+          "PLSP_excessive_crystal",
+          "PLSP_excessive_crystal",
+          "empty",
+          "PLSP_beacon_assistance",
+          "PLSP_sundial_modulation",
+          "PLSP_hardened_comm"
+        ],
+        [
+          "PLSP_ecloud_field",
+          "PLSP_excessive_crystal",
+          "PLSP_starlight_kernel",
+          "empty",
+          "PLSP_beacon_assistance",
+          "PLSP_beacon_assistance",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_network_mastery",
+          "PLSP_starlight_kernel",
+          "PLSP_starlight_kernel",
+          "empty",
+          "empty",
+          "PLSP_signature_expertise"
+        ],
+        [
+          "empty",
+          "PLSP_network_mastery",
+          "empty",
+          "PLSP_starlight_kernel",
+          "PLSP_starlight_kernel",
+          "PLSP_overload_prism",
+          "PLSP_overload_prism"
+        ],
+        [
+          "PLSP_hardened_comm",
+          "PLSP_sundial_modulation",
+          "PLSP_network_mastery",
+          "PLSP_network_mastery",
+          "PLSP_overload_prism",
+          "PLSP_overload_prism",
+          "empty"
+        ],
+        [
+          "PLSP_perk_specialization",
+          "PLSP_hardened_comm",
+          "empty",
+          "empty",
+          "PLSP_ecloud_field",
+          "PLSP_overload_prism",
+          "PLSP_stellar_connected"
+        ]
+      ]
+    },
+    {
+      "id": "general",
+      "cn": "综合特质树",
+      "short": "综合",
+      "en": "GENERAL",
+      "motto": "\"现实总是来得比理论残酷，所以知道自己该干什么总是最重要的。\"",
+      "summary": "覆盖机动规避、弹道修正、护盾调制与联队地勤的常规战线技艺。",
+      "defaultPerk": "PLSP_evasive_action",
+      "grid": [
+        [
+          "PLSP_evasive_action",
+          "empty",
+          "PLSP_conductor_expanded",
+          "PLSP_turret_reinforcement",
+          "PLSP_damage_increase",
+          "empty",
+          "PLSP_wittiness"
+        ],
+        [
+          "PLSP_conductor_expanded",
+          "PLSP_conductor_expanded",
+          "PLSP_damage_increase",
+          "empty",
+          "PLSP_ballistic_correction",
+          "PLSP_payload_management",
+          "PLSP_shield_modulation"
+        ],
+        [
+          "PLSP_wingman_link",
+          "PLSP_damage_increase",
+          "PLSP_ballistic_correction",
+          "empty",
+          "PLSP_payload_management",
+          "PLSP_ground_service",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_ballistic_correction",
+          "PLSP_shield_modulation",
+          "PLSP_titan_hunter",
+          "PLSP_ground_service",
+          "PLSP_aggregated_promotion",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_shield_modulation",
+          "PLSP_ground_service",
+          "empty",
+          "PLSP_aggregated_promotion",
+          "PLSP_damage_increase",
+          "PLSP_wingman_link"
+        ],
+        [
+          "PLSP_payload_management",
+          "PLSP_turret_reinforcement",
+          "PLSP_aggregated_promotion",
+          "empty",
+          "PLSP_ballistic_correction",
+          "PLSP_conductor_expanded",
+          "PLSP_aggregated_promotion"
+        ],
+        [
+          "PLSP_resonance_collapse",
+          "empty",
+          "PLSP_ground_service",
+          "PLSP_titan_hunter",
+          "PLSP_shield_modulation",
+          "empty",
+          "PLSP_ace_combat"
+        ]
+      ]
+    },
+    {
+      "id": "brutal",
+      "cn": "锐进特质树",
+      "short": "锐进",
+      "en": "BRUTAL",
+      "motto": "\"别说什么巫术了，这艘船附近的相对论效应实在是显著。\"",
+      "summary": "以插件协同、系统冗余与极端增压换取压倒性火力与出力。",
+      "defaultPerk": "PLSP_spacetime_stance",
+      "grid": [
+        [
+          "PLSP_quantum_synchronized",
+          "empty",
+          "PLSP_aircraft_specialization",
+          "PLSP_system_redundancy",
+          "PLSP_engine_overboost",
+          "empty",
+          "PLSP_bec_modulation"
+        ],
+        [
+          "PLSP_aircraft_specialization",
+          "PLSP_engine_overboost",
+          "empty",
+          "PLSP_engine_overboost",
+          "empty",
+          "PLSP_computingpower_reuse",
+          "PLSP_drive_activation"
+        ],
+        [
+          "PLSP_modification_mastery",
+          "PLSP_aircraft_specialization",
+          "PLSP_computingpower_reuse",
+          "PLSP_drive_activation",
+          "PLSP_computingpower_reuse",
+          "empty",
+          "empty"
+        ],
+        [
+          "empty",
+          "empty",
+          "PLSP_drive_activation",
+          "PLSP_capacity_rebound",
+          "PLSP_engine_overboost",
+          "PLSP_modification_mastery",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_computingpower_reuse",
+          "PLSP_aircraft_specialization",
+          "PLSP_drive_activation",
+          "PLSP_computingpower_reuse",
+          "PLSP_drive_activation",
+          "PLSP_system_redundancy"
+        ],
+        [
+          "PLSP_engine_overboost",
+          "PLSP_capacity_rebound",
+          "empty",
+          "PLSP_aircraft_specialization",
+          "empty",
+          "PLSP_engine_overboost",
+          "PLSP_computingpower_reuse"
+        ],
+        [
+          "PLSP_hullmod_refactorization",
+          "empty",
+          "PLSP_drive_activation",
+          "PLSP_modification_mastery",
+          "PLSP_aircraft_specialization",
+          "empty",
+          "PLSP_spacetime_stance"
+        ]
+      ]
+    },
+    {
+      "id": "technical",
+      "cn": "技术特质树",
+      "short": "技术",
+      "en": "TECHNICAL",
+      "motto": "\"都用上反物质了你告诉我你还在用拨号上网吗？\"",
+      "summary": "聚焦纳米损管、网安穿透、相位信号增压与幅能微控的精密工程体系。",
+      "defaultPerk": "PLSP_netsecurity_penetration",
+      "grid": [
+        [
+          "PLSP_nano_tube",
+          "empty",
+          "PLSP_powered_projection",
+          "PLSP_flux_microcontrol",
+          "PLSP_excessive_stimulation",
+          "empty",
+          "PLSP_netsecurity_penetration"
+        ],
+        [
+          "PLSP_powered_projection",
+          "PLSP_excessive_stimulation",
+          "PLSP_pilum_legion",
+          "empty",
+          "PLSP_ew_specialization",
+          "PLSP_tidal_control",
+          "PLSP_parallel_armor"
+        ],
+        [
+          "PLSP_phalanx",
+          "PLSP_pilum_legion",
+          "PLSP_ew_specialization",
+          "empty",
+          "PLSP_tidal_control",
+          "PLSP_parallel_armor",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_ew_specialization",
+          "PLSP_tidal_control",
+          "PLSP_signal_charging",
+          "PLSP_parallel_armor",
+          "PLSP_powered_projection",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_pilum_legion",
+          "PLSP_powered_projection",
+          "empty",
+          "PLSP_excessive_stimulation",
+          "PLSP_ew_specialization",
+          "PLSP_coordinate_command"
+        ],
+        [
+          "PLSP_tidal_control",
+          "PLSP_coordinate_command",
+          "PLSP_parallel_armor",
+          "empty",
+          "PLSP_pilum_legion",
+          "PLSP_flux_microcontrol",
+          "PLSP_excessive_stimulation"
+        ],
+        [
+          "PLSP_marius_reform",
+          "empty",
+          "PLSP_ew_specialization",
+          "PLSP_phalanx",
+          "PLSP_tidal_control",
+          "empty",
+          "PLSP_energy_oscillation"
+        ]
+      ]
+    }
+  ],
+  "perks": {
+    "empty": {
+      "id": "empty",
+      "name": "",
+      "level": "unknown",
+      "icon": "",
+      "desc": "",
+      "author": "",
+      "branch": "other"
+    },
+    "PLSP_wittiness": {
+      "id": "PLSP_wittiness",
+      "name": "临场应变",
+      "level": "vital",
+      "icon": "PLSP_wittiness.png",
+      "desc": "\"现实总是来得比理论残酷，所以知道自己该干什么总是最重要的。\"",
+      "author": "—— 独立舰长 Erickson Noman，于 Culann 港区的采访",
+      "branch": "general"
+    },
+    "PLSP_evasive_action": {
+      "id": "PLSP_evasive_action",
+      "name": "机动规避",
+      "level": "vital",
+      "icon": "PLSP_evasive_action.png",
+      "desc": "\"船头向左旋转五度。\"",
+      "author": "—— 操舵手 Armorholder Chang，被问及如何精准地利用最后一块完好装甲板挡下来袭鱼雷时",
+      "branch": "general"
+    },
+    "PLSP_resonance_collapse": {
+      "id": "PLSP_resonance_collapse",
+      "name": "共振崩落",
+      "level": "vital",
+      "icon": "PLSP_resonance_collapse.png",
+      "desc": "\"炮弹在效率倍减后出现了与先前打捞样本类似的共振效应，标靶防御效率已急剧下降。详见实验报告附录。\"",
+      "author": "—— 新式炮弹测试，c204.5.13",
+      "branch": "general"
+    },
+    "PLSP_ace_combat": {
+      "id": "PLSP_ace_combat",
+      "name": "皇牌空战",
+      "level": "vital",
+      "icon": "PLSP_ace_combat.png",
+      "desc": "\"把除了飞行员训练室和地勤补给舱之外的布局全都撤下去。那些都不需要了。\"",
+      "author": "—— 海军副都统 Kyoko Yuriko，对 PLS Hawkstorm 的口头改装指示",
+      "branch": "general"
+    },
+    "PLSP_turret_reinforcement": {
+      "id": "PLSP_turret_reinforcement",
+      "name": "炮塔加固",
+      "level": "special",
+      "icon": "PLSP_turret_reinforcement.png",
+      "desc": "\"炮塔越大越好，转速随便多少。\"",
+      "author": "—— 港口打油诗",
+      "branch": "general"
+    },
+    "PLSP_wingman_link": {
+      "id": "PLSP_wingman_link",
+      "name": "近源链路",
+      "level": "special",
+      "icon": "PLSP_wingman_link.png",
+      "desc": "\"你是说，你觉得那些缩在战线后面的官老爷战船发过来的传感数据，比贴着敌人脸的我们读到的还更可靠？\"",
+      "author": "—— 一条被 速子科技 员工士气保障部拦截的信息，已交付该佣兵组织负责人",
+      "branch": "general"
+    },
+    "PLSP_titan_hunter": {
+      "id": "PLSP_titan_hunter",
+      "name": "巨人猎手",
+      "level": "special",
+      "icon": "PLSP_titan_hunter.png",
+      "desc": "补给船很快就要来了。 为我们带来糖，茶和朗姆酒。 等到一切结束的时候。我们就将离去。",
+      "author": "—— 未知，引用于 [捕鲸人]",
+      "branch": "general"
+    },
+    "PLSP_conductor_expanded": {
+      "id": "PLSP_conductor_expanded",
+      "name": "导体扩增",
+      "level": "common",
+      "icon": "PLSP_conductor_expanded.png",
+      "desc": "\"谁把 B-331 房里的维生系统改成耗散管道的？那房间已经空出来几个月了？行，我算你聪明，到时候来人了你自己改回去。\"",
+      "author": "—— ISS Dope 例行检查归档",
+      "branch": "general"
+    },
+    "PLSP_damage_increase": {
+      "id": "PLSP_damage_increase",
+      "name": "火力强化",
+      "level": "common",
+      "icon": "PLSP_damage_increase.png",
+      "desc": "\"装填机、方向机、平衡机、陀螺仪、电容器、聚焦器、冷却管...看看这些美妙的小东西吧，仔细看看。按开火键的那个动作是它们起效过程中最微不足道的一环。\"",
+      "author": "—— 高级军械师 Topia Arthurmas，于 Mazalot 主题讲座",
+      "branch": "general"
+    },
+    "PLSP_ballistic_correction": {
+      "id": "PLSP_ballistic_correction",
+      "name": "弹道修正",
+      "level": "common",
+      "icon": "PLSP_ballistic_correction.png",
+      "desc": "\"难以想象只是堆砌大量星币购入的稳定部件，就能使这些炮弹飞行地如此笔直。\"",
+      "author": "—— 后勤专员 Magic Canon 于对 SDS Watt 进行改装时",
+      "branch": "general"
+    },
+    "PLSP_payload_management": {
+      "id": "PLSP_payload_management",
+      "name": "弹荷管理",
+      "level": "common",
+      "icon": "PLSP_payload_management.png",
+      "desc": "\"在发射架边上塞下更多导弹可是门技术活，这可不是什么在甲板上堆满大锤鱼雷就行的三流科幻故事。\"",
+      "author": "—— 霸主海军中尉 Thomas Behavior，于军事纪录片 [不死鸟] 中的访谈",
+      "branch": "general"
+    },
+    "PLSP_shield_modulation": {
+      "id": "PLSP_shield_modulation",
+      "name": "护盾调制",
+      "level": "common",
+      "icon": "PLSP_shield_modulation.png",
+      "desc": "\"很少人拥有我称之为 '主动调频' 的天分，我发现音乐家总能成为最好的护盾长。\"",
+      "author": "—— 技术专员 Ardis Soloman，提交 COMSEC 接受算法审核时意外泄露的数据",
+      "branch": "general"
+    },
+    "PLSP_ground_service": {
+      "id": "PLSP_ground_service",
+      "name": "地勤优化",
+      "level": "common",
+      "icon": "PLSP_ground_service.png",
+      "desc": "\"诸位马上就要起飞，诸位将形成一场敌人从未见过的风暴。诸位就是划破天际的雷霆！\"",
+      "author": "—— 海军都统 Mars Kato，对 Sirocco 号轰炸机组员的演讲",
+      "branch": "general"
+    },
+    "PLSP_aggregated_promotion": {
+      "id": "PLSP_aggregated_promotion",
+      "name": "聚合推进",
+      "level": "common",
+      "icon": "PLSP_aggregated_promotion.png",
+      "desc": "\"只需要去除大部分引擎控制系统然后安装更多的引擎，哈！咱们的舰船速度也能达到速子出品水准了！\"",
+      "author": "—— 疑似 独立舰长 Unno Lisette 的舰桥录音，恢复自 ISS Godspeed",
+      "branch": "general"
+    },
+    "PLSP_quantum_synchronized": {
+      "id": "PLSP_quantum_synchronized",
+      "name": "量子同步",
+      "level": "vital",
+      "icon": "PLSP_quantum_synchronized.png",
+      "desc": "\"我仿佛与舰船得到了某种共鸣。\"",
+      "author": "—— 第 245 号受测者，常温量子传输植入体实验记录",
+      "branch": "brutal"
+    },
+    "PLSP_bec_modulation": {
+      "id": "PLSP_bec_modulation",
+      "name": "超流装甲",
+      "level": "vital",
+      "icon": "PLSP_bec_modulation.png",
+      "desc": "\"啊对对对，把这种垃圾影片当广告投出来真是逆天，还是说这是个什么骗政府经费的计划不小心放出来了？感觉不如隔壁的 '爱与和平之超级旗舰'，起码里面的娘化福瑞是真好看。\"",
+      "author": "—— 节选自对 [超流装甲] 概念宣传 的进攻性公关文案",
+      "branch": "brutal"
+    },
+    "PLSP_hullmod_refactorization": {
+      "id": "PLSP_hullmod_refactorization",
+      "name": "插件协同",
+      "level": "vital",
+      "icon": "PLSP_hullmod_refactorization.png",
+      "desc": "\"...我终于找到了这些插件最佳的安装位置。就如同它们刚出厂就是舰船的一部分一样...\"",
+      "author": "—— 电影 [装配高僧]",
+      "branch": "brutal"
+    },
+    "PLSP_spacetime_stance": {
+      "id": "PLSP_spacetime_stance",
+      "name": "通量时空",
+      "level": "vital",
+      "icon": "PLSP_spacetime_stance.png",
+      "desc": "\"别说什么巫术了，这艘船附近的相对论效应实在是显著。\"",
+      "author": "—— EVA 组长 Robinson Charles 记录于 ISS Firefly 的打捞行动日志",
+      "branch": "brutal"
+    },
+    "PLSP_system_redundancy": {
+      "id": "PLSP_system_redundancy",
+      "name": "系统冗余",
+      "level": "special",
+      "icon": "PLSP_system_redundancy.png",
+      "desc": "\"检测到多个相同系统正在上线，已进入超频模式。\"",
+      "author": "—— 舰船系统辅助汇报记录",
+      "branch": "brutal"
+    },
+    "PLSP_modification_mastery": {
+      "id": "PLSP_modification_mastery",
+      "name": "改装精通",
+      "level": "special",
+      "icon": "PLSP_modification_mastery.png",
+      "desc": "\"在槽位上装满马克 IX 、炼狱炮、短矛导弹？基础改装技术的普及让一批大量廉价的低端武器在起初的数十年间迅速地被投入实战。但就此冷落人之领时代的顶峰工程杰作则是彻头彻尾的错误，它们只是需要一点小小的调整...\"",
+      "author": "—— [武器改装精通]",
+      "branch": "brutal"
+    },
+    "PLSP_capacity_rebound": {
+      "id": "PLSP_capacity_rebound",
+      "name": "容量回冲",
+      "level": "special",
+      "icon": "PLSP_capacity_rebound.png",
+      "desc": "\"经由重新调节的容量储存单元，幅能得以在进入其之前通过涡轮而软化。\"",
+      "author": "—— 第二批交货订单附录，c196.5.3",
+      "branch": "brutal"
+    },
+    "PLSP_aircraft_specialization": {
+      "id": "PLSP_aircraft_specialization",
+      "name": "战机特化",
+      "level": "common",
+      "icon": "PLSP_aircraft_specialization.png",
+      "desc": "\"倒不是因为什么用出击速率换取更强战机素质之类的理由，我只是不想在飞行员损失上浪费这么多钱了。\"",
+      "author": "—— 海军都统 Dust Tucker，于 c91 第二次远征行动结束后的评论",
+      "branch": "brutal"
+    },
+    "PLSP_engine_overboost": {
+      "id": "PLSP_engine_overboost",
+      "name": "过量增压",
+      "level": "common",
+      "icon": "PLSP_engine_overboost.png",
+      "desc": "\"这为了逃税而非法改装的引擎重新回到爆发功率的速度简直比治安官翻脸还快。\"",
+      "author": "—— Zagan 星系海关当值士官长，c105.6.13",
+      "branch": "brutal"
+    },
+    "PLSP_computingpower_reuse": {
+      "id": "PLSP_computingpower_reuse",
+      "name": "算力回收",
+      "level": "common",
+      "icon": "PLSP_computingpower_reuse.png",
+      "desc": "\"我要说多少次这堆乡巴佬才能知道舰船的系统内存不是大风吹来的？难道要等一次蓝屏吗？\"",
+      "author": "—— 霸主舰队维护官，匿名投诉记录",
+      "branch": "brutal"
+    },
+    "PLSP_drive_activation": {
+      "id": "PLSP_drive_activation",
+      "name": "驱动激化",
+      "level": "common",
+      "icon": "PLSP_drive_activation.png",
+      "desc": "\"取消了排气管的原装附件，然后装上这个直连幅能管道的小东西。虽然压力暴增，但其功率呈现出稳定的上涨趋势，我应该不用考虑它们是否会爆炸吧？\"",
+      "author": "—— Cruor 轨道修理工，在进行提高发动机出力改造后的发言",
+      "branch": "brutal"
+    },
+    "PLSP_nano_tube": {
+      "id": "PLSP_nano_tube",
+      "name": "纳米损管",
+      "level": "vital",
+      "icon": "PLSP_nano_tube.png",
+      "desc": "\"对上述微型机器人集群的观测表明发现了类似于非牛顿流体的性质，在实用方面可以作为临时填补材料裂痕的填充剂。最大的问题是推广成本较高，我不建议你们把应急小组全都开掉。\"",
+      "author": "—— N.T.N. 项目总管 Nano Dash，工作报告",
+      "branch": "technical"
+    },
+    "PLSP_netsecurity_penetration": {
+      "id": "PLSP_netsecurity_penetration",
+      "name": "网安穿透",
+      "level": "vital",
+      "icon": "PLSP_netsecurity_penetration.png",
+      "desc": "\"都用上反物质了你告诉我你还在用拨号上网吗？\"",
+      "author": "—— 匿名黑客在卢德战舰控制台上的留言",
+      "branch": "technical"
+    },
+    "PLSP_marius_reform": {
+      "id": "PLSP_marius_reform",
+      "name": "马略改革",
+      "level": "vital",
+      "icon": "PLSP_marius_reform.png",
+      "desc": "\"提议达成了预期效率 465% 的效果，批准向辅助军的民用船下发备用的微型纳米锻炉。\"",
+      "author": "—— 临时战略指挥部，Chicomoztoc",
+      "branch": "technical"
+    },
+    "PLSP_energy_oscillation": {
+      "id": "PLSP_energy_oscillation",
+      "name": "电力振荡",
+      "level": "vital",
+      "icon": "PLSP_energy_oscillation.png",
+      "desc": "\"打开充能通道，让幅能风暴来得更猛烈些吧！\"",
+      "author": "—— Askonia 革命者委员会舰长 Echo Achi，于 Umbra 反击战役时的口号",
+      "branch": "technical"
+    },
+    "PLSP_signal_charging": {
+      "id": "PLSP_signal_charging",
+      "name": "信号增压",
+      "level": "vital",
+      "icon": "PLSP_signal_charging.png",
+      "desc": "\"通过质量共振产生一个短时相位膜震荡，随后...非常抱歉，我无权对相关技术术语做出进一步解释，但相信以您丰富的战术经验和通过使用我司产品所积累的经验，您应当能轻松驾驭。\"",
+      "author": "—— 产品体验官 Garon Cox，于 Culann Phasic 峰会",
+      "branch": "technical"
+    },
+    "PLSP_flux_microcontrol": {
+      "id": "PLSP_flux_microcontrol",
+      "name": "热能微控",
+      "level": "special",
+      "icon": "PLSP_flux_microcontrol.png",
+      "desc": "\"问，可否借助幅能暴走时产生的高热效应以融化预先安置在预期位点的备用胶凝材料？\"",
+      "author": "—— 战术执行官 Marchi Bologna，于北天极学院旁听时",
+      "branch": "technical"
+    },
+    "PLSP_phalanx": {
+      "id": "PLSP_phalanx",
+      "name": "密集方阵",
+      "level": "special",
+      "icon": "PLSP_phalanx.png",
+      "desc": "\"把官方派发过来的导弹纳米工厂串联到货运无人机的纳米工厂上。虽然生产的导弹数量没有增加，但货运无人机变成导弹的概率倒大幅度增加了，所以总体而言导弹也变多了。\"",
+      "author": "—— 143 号远征队，改装报告",
+      "branch": "technical"
+    },
+    "PLSP_coordinate_command": {
+      "id": "PLSP_coordinate_command",
+      "name": "协调指挥",
+      "level": "special",
+      "icon": "PLSP_coordinate_command.png",
+      "desc": "\"连理同心，奥妙自现。\"",
+      "author": "—— 祭司 Dole Gowen，关于第二次 AI 战争的主题布道",
+      "branch": "technical"
+    },
+    "PLSP_powered_projection": {
+      "id": "PLSP_powered_projection",
+      "name": "强力投射",
+      "level": "common",
+      "icon": "PLSP_powered_projection.png",
+      "desc": "\"俺啥都不懂，但是至少俺知道那个屏幕上亮的吧唧的东西应该挨揍，舰长也是这么说的。\"",
+      "author": "—— YKY Barbarian 火炮手采访记录",
+      "branch": "technical"
+    },
+    "PLSP_excessive_stimulation": {
+      "id": "PLSP_excessive_stimulation",
+      "name": "过度激发",
+      "level": "common",
+      "icon": "PLSP_excessive_stimulation.png",
+      "desc": "\"我只是多加了一点点底药而已，我有什么错？\"",
+      "author": "—— 黑市商人 'NOOOONE' 的抗辩证词",
+      "branch": "technical"
+    },
+    "PLSP_pilum_legion": {
+      "id": "PLSP_pilum_legion",
+      "name": "短矛军团",
+      "level": "common",
+      "icon": "PLSP_pilum_legion.png",
+      "desc": "\"只要前线的战斗一结束，所有后勤船舰都活不下去...为什么我们不利用这些后勤舰船的盈余空间安装远程导弹呢？好吧，我们的确会认真考虑这个请求。\"",
+      "author": "—— 霸主接线员 Cocker Mask，对话记录",
+      "branch": "technical"
+    },
+    "PLSP_ew_specialization": {
+      "id": "PLSP_ew_specialization",
+      "name": "电战特化",
+      "level": "common",
+      "icon": "PLSP_ew_specialization.png",
+      "desc": "\"术业有专攻。\"",
+      "author": "—— 古地球俗语",
+      "branch": "technical"
+    },
+    "PLSP_tidal_control": {
+      "id": "PLSP_tidal_control",
+      "name": "幅能冲刷",
+      "level": "common",
+      "icon": "PLSP_tidal_control.png",
+      "desc": "\"通俗地说，我们使用了一种更简单就能激活微型弹药锻炉的方法。\"",
+      "author": "—— 舰船工程日志，恢复自 ISS Bias",
+      "branch": "technical"
+    },
+    "PLSP_parallel_armor": {
+      "id": "PLSP_parallel_armor",
+      "name": "并行装甲",
+      "level": "common",
+      "icon": "PLSP_parallel_armor.png",
+      "desc": "\"头儿，也就是说我们的工作就是顶着炮火根据舰船另一侧的装甲板输入对应的数值？这个我会。\"",
+      "author": "—— 歌剧 [萌头太空战]，根据 第一次 AI 战争 路德左径 方面的记录改编",
+      "branch": "technical"
+    },
+    "PLSP_galaxy_guardian": {
+      "id": "PLSP_galaxy_guardian",
+      "name": "星河卫士",
+      "level": "vital",
+      "icon": "PLSP_galaxy_guardian.png",
+      "desc": "\"服从命令，严守纪律，英勇顽强，不怕牺牲，苦练杀敌本领，时刻准备战斗，绝不叛离军队，誓死保卫人类文明。\"",
+      "author": "—— 开阳无敌舰队宣誓词，部分",
+      "branch": "polaris"
+    },
+    "PLSP_precluding_defense": {
+      "id": "PLSP_precluding_defense",
+      "name": "治标治本",
+      "level": "vital",
+      "icon": "PLSP_precluding_defense.png",
+      "desc": "\"我去你妈的，这点防御武器？\"",
+      "author": "—— 舰内录音，恢复自 SDS Richad",
+      "branch": "polaris"
+    },
+    "PLSP_stellar_connected": {
+      "id": "PLSP_stellar_connected",
+      "name": "星环众星",
+      "level": "vital",
+      "icon": "PLSP_stellar_connected.png",
+      "desc": "\"我们连为一体！就是这片星域中最坚不可摧的长城！\"",
+      "author": "—— Triglav 内星系战争，后期动员口号",
+      "branch": "polaris"
+    },
+    "PLSP_perk_specialization": {
+      "id": "PLSP_perk_specialization",
+      "name": "通晓天机",
+      "level": "vital",
+      "icon": "PLSP_perk_specialization.png",
+      "desc": "\"这就是我需要掌握的一切了。再无旁门左道，我的沉静令人发寒，我的笃定幽如幻影。\"",
+      "author": "—— 行星教卫 Alexander Harriman，于 Gilead 的布道",
+      "branch": "polaris"
+    },
+    "PLSP_ecloud_field": {
+      "id": "PLSP_ecloud_field",
+      "name": "电子云场",
+      "level": "special",
+      "icon": "PLSP_ecloud_field.png",
+      "desc": "\"惘渺旷空邦，期年断孤鸯。针磁金未焕，又苦庇帆航。\"",
+      "author": "—— [铭文诗篇] 第三幕，瑶光",
+      "branch": "polaris"
+    },
+    "PLSP_sundial_modulation": {
+      "id": "PLSP_sundial_modulation",
+      "name": "日晷调制",
+      "level": "special",
+      "icon": "PLSP_sundial_modulation.png",
+      "desc": "\"是了，冷却加速方面的增益会填上最后一块缺口，这是全舰队共同作用的结果...\"",
+      "author": "—— 教员 Ba Yume，备课记录",
+      "branch": "polaris"
+    },
+    "PLSP_signature_expertise": {
+      "id": "PLSP_signature_expertise",
+      "name": "专武专长",
+      "level": "special",
+      "icon": "PLSP_signature_expertise.png",
+      "desc": "\"再说什么内置武器拖累舰船性能之类的话，我就让他用一厘星币买个 1:700 全发光可动拟真射击还带 Athea 小姐亲笔签名的天轴手办回来。\"",
+      "author": "—— CISSOF 坛友 \"攻势我老婆\"，被永久封禁的前一天的发言",
+      "branch": "polaris"
+    },
+    "PLSP_excessive_crystal": {
+      "id": "PLSP_excessive_crystal",
+      "name": "超量碎晶",
+      "level": "common",
+      "icon": "PLSP_excessive_crystal.png",
+      "desc": "\"从 [数据删除] 上采取的样本对于我们的逆向技术而言过于深奥。\"",
+      "author": "—— 第 56 号文件，部分",
+      "branch": "polaris"
+    },
+    "PLSP_overload_prism": {
+      "id": "PLSP_overload_prism",
+      "name": "过载棱镜",
+      "level": "common",
+      "icon": "PLSP_overload_prism.png",
+      "desc": "\"解除因安全限制而压制的能量输出功率。\"",
+      "author": "—— 第 73 号文件，部分",
+      "branch": "polaris"
+    },
+    "PLSP_starlight_kernel": {
+      "id": "PLSP_starlight_kernel",
+      "name": "星光龙骨",
+      "level": "common",
+      "icon": "PLSP_starlight_kernel.png",
+      "desc": "\"不断改进，勤勤恳恳，精工细造。没什么近道，这就是我们得以成功的理由。\"",
+      "author": "—— Perun 轨道工业发言人，c205.8.21",
+      "branch": "polaris"
+    },
+    "PLSP_beacon_assistance": {
+      "id": "PLSP_beacon_assistance",
+      "name": "信标辅助",
+      "level": "common",
+      "icon": "PLSP_beacon_assistance.png",
+      "desc": "\"这是一颗小小的蓝巨星，它发光发热、变大变高，然后 '砰' 地一下变成一个瞎子都能定位好的校准信号，对舰载系统的增幅效益真可谓是空前绝后。\"",
+      "author": "—— 天青院 N.004265，天枢",
+      "branch": "polaris"
+    },
+    "PLSP_network_mastery": {
+      "id": "PLSP_network_mastery",
+      "name": "组网专精",
+      "level": "common",
+      "icon": "PLSP_network_mastery.png",
+      "desc": "\"幅能链路的重要性怎么强调都不为过，没有什么东西能忽略它与母舰高效率交互带来的益处。呃，蹂躏者加农炮除外。\"",
+      "author": "—— 传奇飞行员 \"TianWen\"，于 Chernobog 的演讲",
+      "branch": "polaris"
+    },
+    "PLSP_hardened_comm": {
+      "id": "PLSP_hardened_comm",
+      "name": "集中发讯",
+      "level": "common",
+      "icon": "PLSP_hardened_comm.png",
+      "desc": "\"他们或许平日里是一群叽叽喳喳的，毫无道德标准的烂人。但是在战争中假以时日，他们就会铸造成为舰队保障的基石。\"",
+      "author": "—— 巡逻队指挥官 Robert Mike，对舰队中通信员的评价",
+      "branch": "polaris"
+    },
+    "lobster": {
+      "id": "lobster",
+      "name": "龙虾之主",
+      "level": "unknown",
+      "icon": "lobster.png",
+      "desc": "龙虾！",
+      "author": "—— 丽丽",
+      "branch": "other"
+    }
+  }
+}

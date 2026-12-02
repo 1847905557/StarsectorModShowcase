@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         index: resolve(import.meta.dirname, "index.html"),
         templars: resolve(import.meta.dirname, "templars/index.html"),
+        polaris: resolve(import.meta.dirname, "polaris/index.html"),
       },
     },
   },

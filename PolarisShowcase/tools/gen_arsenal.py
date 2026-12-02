@@ -18,9 +18,9 @@ SLOT = {"ENERGY": "能量", "BALLISTIC": "实弹", "MISSILE": "导弹"}
 
 # (系列名, 英文, 槽位, 一句话, [(武器 id, 名称)])
 FAMILIES = [
-    ("谐振", "Phonon", "ENERGY",
+    ("冲击枪", "Phonon", "ENERGY",
      "它的能量以颤振形式储存在目标内部，需要和其它扳机式武器进行配合。",
-     [("PLSP_phonon_s", "谐振投射器"), ("PLSP_phonon_m", "谐振激波器"), ("PLSP_phonon_l", "谐振崩解器")]),
+     [("PLSP_phonon_s", "谐振冲击枪"), ("PLSP_phonon_m", "多频冲击枪"), ("PLSP_phonon_l", "崩解冲击枪")]),
     ("磁星", "Magnetar", "MISSILE",
      "在接近目标时触发定向聚变，释放高能射线、强磁场与带电粒子射流。",
      [("PLSP_magnetic_s", "偏振星 MIRV 发射器"), ("PLSP_magnetic_m", "磁陀星 MIRV 发射器"), ("PLSP_magnetic_l", "磁陀星 MIRV 发射塔")]),

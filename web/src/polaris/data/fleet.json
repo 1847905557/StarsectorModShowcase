@@ -1,0 +1,374 @@
+[
+  {
+    "cn": "主力舰",
+    "en": "Capital",
+    "ships": [
+      {
+        "id": "PLSP_transit",
+        "zh": "凌日",
+        "en": "Transit",
+        "w": 302,
+        "h": 348,
+        "desig": "战列舰",
+        "sys": "惯性投射闪现",
+        "pick": {
+          "no": "Ⅰ",
+          "cls": "Battleship"
+        },
+        "desc": "凌日-级战列舰是纯粹的战争机器，它稳定、高效、完美。"
+      },
+      {
+        "id": "PLSP_flocculus",
+        "zh": "谱斑",
+        "en": "Flocculus",
+        "w": 304,
+        "h": 294,
+        "desig": "战列舰",
+        "sys": "护盾壳层配送器",
+        "pick": null,
+        "desc": "以谱斑-级作为支点的战线将稳固得几乎坚不可摧，还可为友舰缓解护盾压力。"
+      },
+      {
+        "id": "PLSP_axis",
+        "zh": "天轴",
+        "en": "Axis",
+        "w": 222,
+        "h": 364,
+        "desig": "战列巡洋舰",
+        "sys": "翘曲位移",
+        "pick": null,
+        "desc": "基于火力至上与机动周旋重新定义的新形态战列巡洋舰。"
+      },
+      {
+        "id": "PLSP_meridian",
+        "zh": "子午线",
+        "en": "Meridian",
+        "w": 258,
+        "h": 340,
+        "desig": "战列巡洋舰",
+        "sys": "星团驱动器",
+        "pick": null,
+        "desc": "专精于处理被分割出的局部战场，擅长一对一蒸发任何小于它的目标。"
+      },
+      {
+        "id": "PLSP_horizon",
+        "zh": "视界线",
+        "en": "Horizon",
+        "w": 314,
+        "h": 334,
+        "desig": "航母",
+        "sys": "界线链接",
+        "pick": null,
+        "desc": "不以数量淹没敌人，而是借助战机链接系统以质量取胜的航母。"
+      }
+    ]
+  },
+  {
+    "cn": "巡洋舰",
+    "en": "Cruiser",
+    "ships": [
+      {
+        "id": "PLSP_gravastar",
+        "zh": "真空星",
+        "en": "Gravastar",
+        "w": 238,
+        "h": 276,
+        "desig": "巡洋舰",
+        "sys": "星团驱动器",
+        "pick": {
+          "no": "Ⅱ",
+          "cls": "Cruiser"
+        },
+        "desc": "北极星内部公认最为残暴的钉头锤，能在局部战场之中迅速击溃一整条战线。"
+      },
+      {
+        "id": "PLSP_spectrum",
+        "zh": "光谱",
+        "en": "Spectrum",
+        "w": 236,
+        "h": 237,
+        "desig": "巡洋舰",
+        "sys": "极点边界发生器",
+        "pick": null,
+        "desc": "正面火力特化的象征，用于在尽可能远的距离投射致命火力。"
+      },
+      {
+        "id": "PLSP_heliumflash",
+        "zh": "氦闪",
+        "en": "Helium Flash",
+        "w": 198,
+        "h": 234,
+        "desig": "巡洋舰",
+        "sys": "冷容核心转接",
+        "pick": null,
+        "desc": "舍弃几乎全部机动能力、将“重视武器组”推向极致的重装堡垒。"
+      },
+      {
+        "id": "PLSP_collapse",
+        "zh": "坍缩",
+        "en": "Collapse",
+        "w": 254,
+        "h": 166,
+        "desig": "巡洋舰",
+        "sys": "亚空间震爆",
+        "pick": null,
+        "desc": "专为反制高速小舰而生，内置空间震爆系统可将靠近防线的小型目标碾成碎块。"
+      },
+      {
+        "id": "PLSP_celestialobjectscholar",
+        "zh": "天体学者",
+        "en": "C.O.S.",
+        "w": 190,
+        "h": 222,
+        "desig": "航母",
+        "sys": "补偿投射",
+        "pick": null,
+        "desc": "不同于抢占制空权的常规航母，更注重优势围剿与快速收割落单目标。"
+      },
+      {
+        "id": "PLSP_zodiac",
+        "zh": "黄道带",
+        "en": "Zodiac",
+        "w": 248,
+        "h": 280,
+        "desig": "运输舰",
+        "sys": "护盾壳层",
+        "pick": null,
+        "desc": "综合载货与运油功能的庞大运输舰，保有着远超同级平均水平的后勤维持能力。"
+      },
+      {
+        "id": "PLSP_occultation",
+        "zh": "掩星",
+        "en": "Occultation",
+        "w": 184,
+        "h": 242,
+        "desig": "人员输送舰",
+        "sys": "",
+        "pick": null,
+        "desc": "太空军团行动的首选轻巡，搭载重力牵引束以精准投放大型载具。"
+      }
+    ]
+  },
+  {
+    "cn": "驱逐舰",
+    "en": "Destroyer",
+    "ships": [
+      {
+        "id": "PLSP_aberration",
+        "zh": "光行差",
+        "en": "Aberration",
+        "w": 156,
+        "h": 148,
+        "desig": "驱逐舰",
+        "sys": "极点边界发生器",
+        "pick": {
+          "no": "Ⅲ",
+          "cls": "Destroyer"
+        },
+        "desc": "它在北极星的舰队之中随处可见，且以能轻而易举地形成坚固战线而闻名于整片星域。"
+      },
+      {
+        "id": "PLSP_lightcone",
+        "zh": "光锥",
+        "en": "Light Cone",
+        "w": 150,
+        "h": 124,
+        "desig": "驱逐舰",
+        "sys": "事件扰断",
+        "pick": null,
+        "desc": "专注于二线中远距离支援的驱逐舰，幅能耗散能力与持续火力尤为可观。"
+      },
+      {
+        "id": "PLSP_penumbra",
+        "zh": "半影",
+        "en": "Penumbra",
+        "w": 136,
+        "h": 198,
+        "desig": "驱逐舰",
+        "sys": "星团驱动器",
+        "pick": null,
+        "desc": "冲击力极强的激进设计，凭借爆发加速与幅能优势高效追击轻型舰船。"
+      },
+      {
+        "id": "PLSP_corona",
+        "zh": "冕",
+        "en": "Corona",
+        "w": 142,
+        "h": 138,
+        "desig": "驱逐舰",
+        "sys": "屏障喷发",
+        "pick": null,
+        "desc": "通常被认为是决战教条对于打击学派迟到了二百余年的反制方案。"
+      },
+      {
+        "id": "PLSP_blazar",
+        "zh": "耀变体",
+        "en": "Blazar",
+        "w": 162,
+        "h": 122,
+        "desig": "驱逐舰",
+        "sys": "全向传感干扰",
+        "pick": null,
+        "desc": "搭载大型幅能寄存器、护盾韧性出众的辅助驱逐舰，适合随舰队矛尖同行。"
+      },
+      {
+        "id": "PLSP_magnitude",
+        "zh": "星等",
+        "en": "Magnitude",
+        "w": 148,
+        "h": 128,
+        "desig": "航母",
+        "sys": "护盾馈送",
+        "pick": null,
+        "desc": "秉承防御理念的特殊航母，专为确保复杂制空环境下战机的高存活率而设计。"
+      },
+      {
+        "id": "PLSP_octant",
+        "zh": "卦限",
+        "en": "Octant",
+        "w": 160,
+        "h": 180,
+        "desig": "相位驱逐舰",
+        "sys": "时流锁定",
+        "pick": null,
+        "desc": "在操控时光的道路上走得太远，自身火力微弱却能为战场打开决定性突破口。"
+      }
+    ]
+  },
+  {
+    "cn": "护卫舰",
+    "en": "Frigate",
+    "ships": [
+      {
+        "id": "PLSP_crescent",
+        "zh": "新月",
+        "en": "Crescent",
+        "w": 118,
+        "h": 82,
+        "desig": "护卫舰",
+        "sys": "朔望传送门",
+        "pick": {
+          "no": "Ⅳ",
+          "cls": "Frigate"
+        },
+        "desc": "新月-级的牵制力甚至足以让主力舰不得不重视。"
+      },
+      {
+        "id": "PLSP_facula",
+        "zh": "光斑",
+        "en": "Facula",
+        "w": 102,
+        "h": 88,
+        "desig": "护卫舰",
+        "sys": "护盾壳层",
+        "pick": null,
+        "desc": "北极星的主流护卫舰，以稳健幅能、全向炮塔与应急护盾成为坚固的局部节点。"
+      },
+      {
+        "id": "PLSP_quadrant",
+        "zh": "象限",
+        "en": "Quadrant",
+        "w": 104,
+        "h": 100,
+        "desig": "护卫舰",
+        "sys": "时流干扰",
+        "pick": null,
+        "desc": "激进的战术尖刀，擅长在极近距离借助战术系统压制目标。"
+      },
+      {
+        "id": "PLSP_evolution",
+        "zh": "演化",
+        "en": "Evolution",
+        "w": 106,
+        "h": 86,
+        "desig": "护卫舰",
+        "sys": "星团驱动器",
+        "pick": null,
+        "desc": "组成北极星先锋梯队的护卫舰，凭借广覆盖火力与爆发驱动屡建战功。"
+      },
+      {
+        "id": "PLSP_meteoroid",
+        "zh": "陨体",
+        "en": "Meteoroid",
+        "w": 92,
+        "h": 96,
+        "desig": "护卫舰",
+        "sys": "极点边界发生器",
+        "pick": null,
+        "desc": "天青工艺最小巧精致的舰船，穿梭机般的体型下潜藏着重型护卫舰的致命性。"
+      }
+    ]
+  },
+  {
+    "cn": "战机",
+    "en": "Fighter",
+    "ships": [
+      {
+        "id": "PLSP_perturbation",
+        "zh": "摄动",
+        "en": "Perturbation",
+        "w": 48,
+        "h": 42,
+        "desig": "战机",
+        "sys": "",
+        "pick": null,
+        "desc": "发射纯能量投射物的远程慢速轰炸机，常规任务中几乎不会损失。"
+      },
+      {
+        "id": "PLSP_redshift",
+        "zh": "红移",
+        "en": "Redshift",
+        "w": 50,
+        "h": 46,
+        "desig": "战机",
+        "sys": "红移闪现",
+        "pick": null,
+        "desc": "过度武装的重型战斗机，凭机载闪现系统从容周旋于大型目标与截击机之间。"
+      },
+      {
+        "id": "PLSP_blueshift",
+        "zh": "蓝移",
+        "en": "Blueshift",
+        "w": 34,
+        "h": 38,
+        "desig": "战机",
+        "sys": "蓝移驱动器",
+        "pick": null,
+        "desc": "迅捷灵活的护盾战斗机，以广域脉冲发射器迅速瘫痪大范围电子设备。"
+      },
+      {
+        "id": "PLSP_comettail",
+        "zh": "彗尾",
+        "en": "Comet Tail",
+        "w": 58,
+        "h": 36,
+        "desig": "战机",
+        "sys": "",
+        "pick": null,
+        "desc": "配备大口径高射炮与主动热诱弹的先进拦截机，专克重型战机与轻型护卫舰。"
+      },
+      {
+        "id": "PLSP_precession",
+        "zh": "进动",
+        "en": "Precession",
+        "w": 58,
+        "h": 58,
+        "desig": "战机",
+        "sys": "涨落打击",
+        "pick": null,
+        "desc": "射程超越部分舰船交火距离的支援机，兼具跟踪点防与远距涨落打击。"
+      },
+      {
+        "id": "PLSP_nutation",
+        "zh": "章动",
+        "en": "Nutation",
+        "w": 58,
+        "h": 58,
+        "desig": "战机",
+        "sys": "护盾壳层",
+        "pick": null,
+        "desc": "护盾极其巨大的重型战机，成编队推进时能滴水不漏地吸收正面弹幕。"
+      }
+    ]
+  }
+]
