@@ -1,7 +1,10 @@
 // 公共实录视频引擎（Polaris 与 Templars 共用，位于 core/）：
-//   · 使用通用硬件解码 faststart H.264 MP4（<dir><id>.mp4）+ 轻量首帧 WebP（<dir><id>.webp）
+//   · 直接播放未二次转码的原版 1080p60 VP9 WebM（<dir><id>.webm）+ 原生 1080p 首帧 WebP（<dir><id>.webp）
+//   · 附加版本参数 ?v=orig 彻底穿透旧缓存，确保浏览器绝不命中历史低清缓存
 //   · T=0 零抢跑：仅在视口临近（rootMargin 900px）、激活或用户主动跳转时拉取
 //   · 看当前、预热下一段：当前片段稳定可播后，低优先级静默预热同舞台下一段（内存 Blob 缓存），切 Tab 0ms 秒播
+const MEDIA_VER = "v=orig";
+
 export class Reel {
   /**
    * @param {HTMLVideoElement} el
@@ -77,15 +80,15 @@ export class Reel {
       if (this.want !== currentId || !this.active) return;
       this.prefetched.add(nextId);
 
-      // 先预热 20 KB 首帧底图
+      // 先预热原生 1080p 首帧底图
       const img = new Image();
       img.decoding = "async";
-      img.src = `${this.dir}${nextId}.webp`;
+      img.src = `${this.dir}${nextId}.webp?${MEDIA_VER}`;
 
-      // 再低优先级流式拉取下一段 MP4 写入内存 Blob，点击切换时 0ms 秒播
+      // 再低优先级流式拉取下一段原版 WebM 写入内存 Blob，点击切换时 0ms 秒播
       const ctrl = new AbortController();
       this._prefetchAbort = ctrl;
-      fetch(`${this.dir}${nextId}.mp4`, { signal: ctrl.signal, priority: "low" })
+      fetch(`${this.dir}${nextId}.webm?${MEDIA_VER}`, { signal: ctrl.signal, priority: "low" })
         .then((res) => (res.ok ? res.blob() : null))
         .then((blob) => {
           if (this._prefetchAbort === ctrl) this._prefetchAbort = null;
@@ -149,12 +152,12 @@ export class Reel {
           if (settled) return;
           el.addEventListener("loadeddata", onLoad);
           el.addEventListener("error", onErr);
-          el.poster = `${this.dir}${id}.webp`;
+          el.poster = `${this.dir}${id}.webp?${MEDIA_VER}`;
           el.classList.add("has-poster");
           const cachedBlob = this.blobUrls[id];
           if (!cachedBlob) this.frameEl?.classList.add("is-loading");
           el.preload = "auto";
-          el.src = cachedBlob || `${this.dir}${id}.mp4`;
+          el.src = cachedBlob || `${this.dir}${id}.webm?${MEDIA_VER}`;
           el.load();
         }, Math.max(0, this.fadeEnd - performance.now()));
       };
