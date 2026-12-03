@@ -1,22 +1,23 @@
-// 圣殿骑士团演示页：统一编排主 KV、自然滚读档案（编辑部入场）、视口扩张实录、实时 WebGL 舞台与圣战视差展幅
+// 圣殿骑士团演示页 · 第一性原理按章动态拆包架构：
+//   · 首屏核心包仅含：主 KV、纸面排版线条、档案编辑部显影与顶栏标尺（零章节逻辑、零 Reel、零 Three.js）
+//   · 四大交互章节（contact / engage / lattice / crusade）随滚动临近（提前 1400px）或跳转点击按需动态 import()
+//   · 实录视频与 WebGL 贴图各自二次按需挂载，确保首屏毫秒级起播、跨网零堵塞
 import "../../../TemplarsShowcase/src/av.css";
 import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
 import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
-import * as contact from "./sections/contact.js";
-import * as crusade from "./sections/crusade.js";
-import * as engage from "./sections/engage.js";
-import * as lattice from "./sections/lattice.js";
 import { paintPageLines } from "./paper.js";
 import { setupKV } from "./kv.js";
 import { setupEditorialReveals } from "./reveal.js";
 
 const $ = (s) => document.querySelector(s);
-const MODULES = {
-  contact: [contact, contact.ContactSection],
-  engage: [engage, engage.EngageSection],
-  lattice: [lattice, lattice.LatticeSection],
-  crusade: [crusade, crusade.CrusadeSection],
+
+// 按章动态拆包表：首屏不静态引入任何一章代码或数据
+const SECTION_LOADERS = {
+  contact: () => import("./sections/contact.js").then((m) => [m, m.ContactSection]),
+  engage: () => import("./sections/engage.js").then((m) => [m, m.EngageSection]),
+  lattice: () => import("./sections/lattice.js").then((m) => [m, m.LatticeSection]),
+  crusade: () => import("./sections/crusade.js").then((m) => [m, m.CrusadeSection]),
 };
 
 // 全站章节目录：顶栏当前位置读数与右侧章节标尺共用
@@ -41,14 +42,14 @@ function loadCachedImage(url) {
 }
 
 async function loadImages(map) {
-  const keys = Object.keys(map);
+  const keys = Object.keys(map || {});
   if (!keys.length) return {};
   const imgs = await Promise.all(keys.map((k) => loadCachedImage(map[k])));
   return Object.fromEntries(keys.map((k, i) => [k, imgs[i]]));
 }
 
 /** 顶栏状态读数 + 右侧极简章节标尺 */
-function setupChrome({ gsap, ScrollTrigger, lenis, immediate = false }) {
+function setupChrome({ gsap, ScrollTrigger, lenis, immediate = false, onJumpChapter = null }) {
   const rail = $("#chapter-rail");
   const loc = $("#topbar-loc");
   const codeEl = loc?.querySelector(".loc-code");
@@ -62,6 +63,7 @@ function setupChrome({ gsap, ScrollTrigger, lenis, immediate = false }) {
     btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick"></i>`;
     btn.addEventListener("click", () => {
       if (!target) return;
+      onJumpChapter?.(ch.id);
       lenis ? lenis.scrollTo(target, { offset: 0 }) : target.scrollIntoView({ behavior: "smooth" });
     });
     rail?.appendChild(btn);
@@ -132,36 +134,76 @@ async function main() {
 
   paintPageLines();
   window.addEventListener("resize", paintPageLines);
-  const roots = [...document.querySelectorAll("[data-section]")];
-  const sound = new SoundBank(Object.assign({}, ...roots.map((r) => MODULES[r.dataset.section][0].SOUNDS)));
+  const sound = new SoundBank();
   setupSound(sound);
 
   const params = new URLSearchParams(location.search);
   const sParam = params.get("s");
   const isCapture = params.has("capture");
+  const { gsap, ScrollTrigger, lenis } = setupScroll({ reducedMotion });
 
-  // 立即同步实例化各节 UI（不阻塞等待 WebGL 贴图），让封面 KV 与正文显影在毫秒内启动！
-  const sections = roots.map((root) => {
-    const [mod, Ctor] = MODULES[root.dataset.section];
-    return { root, mod, s: new Ctor(root, null, { sound, reducedMotion }), visible: false, imagesPromise: null };
-  });
+  const roots = [...document.querySelectorAll("[data-section]")];
+  const slots = roots.map((root) => ({
+    name: root.dataset.section,
+    root,
+    mod: null,
+    s: null,
+    st: null,
+    trigger: null,
+    visible: false,
+    mountPromise: null,
+    imagesPromise: null,
+  }));
+  const slotByName = new Map(slots.map((slot) => [slot.name, slot]));
 
-  const ensureSectionImages = (sec) => {
-    if (!sec || !sec.s.attachImages || !Object.keys(sec.mod.IMAGES).length) return Promise.resolve();
-    if (!sec.imagesPromise) {
-      sec.imagesPromise = loadImages(sec.mod.IMAGES)
-        .then((imgs) => { sec.s.attachImages(imgs); })
-        .catch((err) => { console.warn("WebGL textures load failed:", sec.root.id, err); });
+  const ensureImages = (slot) => {
+    if (!slot?.s?.attachImages || !slot.mod || !Object.keys(slot.mod.IMAGES || {}).length) {
+      return Promise.resolve();
     }
-    return sec.imagesPromise;
+    if (!slot.imagesPromise) {
+      slot.imagesPromise = loadImages(slot.mod.IMAGES)
+        .then((imgs) => slot.s.attachImages(imgs))
+        .catch((err) => { console.warn("WebGL textures load failed:", slot.name, err); });
+    }
+    return slot.imagesPromise;
   };
 
-  // 截图模式按需同步等待目标节贴图，保证无头截图 100% 稳定
-  if (isCapture) {
-    await Promise.all(sections.map((sec) => ensureSectionImages(sec)));
-  }
+  const mountSection = (slot, { bindST = true, loadTextures = true } = {}) => {
+    if (!slot) return Promise.resolve(null);
+    if (!slot.mountPromise) {
+      const loader = SECTION_LOADERS[slot.name];
+      if (!loader) return Promise.resolve(null);
+      slot.mountPromise = loader().then(([mod, Ctor]) => {
+        slot.mod = mod;
+        sound.register(mod.SOUNDS);
+        slot.s = new Ctor(slot.root, null, { sound, reducedMotion });
 
-  const { gsap, ScrollTrigger, lenis } = setupScroll({ reducedMotion });
+        if (bindST && slot.s.scrollTarget) {
+          const trigger = slot.s.scrollTarget;
+          slot.trigger = trigger;
+          slot.st = ScrollTrigger.create({
+            trigger, start: "top top", end: "bottom bottom",
+            onUpdate: (self) => slot.s.apply(self.progress, self.direction),
+          });
+          ScrollTrigger.create({
+            trigger, start: "top bottom", end: "bottom top",
+            onToggle: (self) => { slot.visible = self.isActive; },
+          });
+          ScrollTrigger.refresh();
+          slot.s.apply(slot.st.progress, 1);
+          slot.visible = (slot.st.progress > 0 && slot.st.progress < 1) || ScrollTrigger.isInViewport(trigger);
+        }
+        return slot;
+      });
+    }
+    if (loadTextures) {
+      return slot.mountPromise.then((s) => {
+        if (s) ensureImages(s);
+        return s;
+      });
+    }
+    return slot.mountPromise;
+  };
 
   // 1. 静态档案与展幅截图模式：?s=overview|end|contact-dossier|engage-dossier|lattice-dossier|crusade-dossier|crusade&y=...&capture
   const docModes = {
@@ -186,12 +228,16 @@ async function main() {
       const y = Number(params.get("y") || 0);
       if (y) parent.querySelector(subSel).style.transform = `translateY(${-y}px)`;
     }
-    const sec = sections.find((x) => x.root.id === keepId);
-    sec?.s.capture?.(params);
+    const targetSlot = slotByName.get(keepId);
+    if (targetSlot) {
+      await mountSection(targetSlot, { bindST: false, loadTextures: false });
+      await ensureImages(targetSlot);
+      targetSlot.s?.capture?.(params);
+    }
     return;
   }
 
-  // 2. 开场 KV：?s=kv&t=2.1 / &p=0.52
+  // 2. 开场 KV（零外部依赖，首屏毫秒级点亮）：?s=kv&t=2.1 / &p=0.52
   const kv = await setupKV($("#kv"), { gsap, ScrollTrigger, topbar: $(".topbar") });
   if (sParam === "kv") {
     document.body.classList.add("capture-kv");
@@ -211,71 +257,82 @@ async function main() {
   revealAllDossiers({ immediate: isCapture, reducedMotion, sound });
 
   // 4. 顶栏状态读数 + 右侧章节标尺
-  const chrome = setupChrome({ gsap, ScrollTrigger, lenis, immediate: isCapture });
+  const chrome = setupChrome({
+    gsap, ScrollTrigger, lenis, immediate: isCapture,
+    onJumpChapter: (id) => {
+      const slot = slotByName.get(id);
+      if (slot) mountSection(slot);
+    },
+  });
 
-  // 5. 各视口扩张舞台 ScrollTrigger
-  for (const sec of sections) {
-    const trigger = sec.s.scrollTarget;
-    if (!trigger) continue;
-    sec.trigger = trigger;
-    sec.st = ScrollTrigger.create({
-      trigger, start: "top top", end: "bottom bottom",
-      onUpdate: (self) => sec.s.apply(self.progress, self.direction),
-    });
-    ScrollTrigger.create({
-      trigger, start: "top bottom", end: "bottom top",
-      onToggle: (self) => { sec.visible = self.isActive; },
-    });
-  }
-  ScrollTrigger.refresh();
-  for (const sec of sections) {
-    if (!sec.st) continue;
-    sec.s.apply(sec.st.progress, 1);
-    sec.visible = sec.st.progress > 0 && sec.st.progress < 1 || ScrollTrigger.isInViewport(sec.trigger);
-  }
-
-  // 6. 视口扩张舞台截图模式：?s=contact|engage|lattice&at=0.5&capture
+  // 5. 视口扩张舞台截图模式：?s=contact|engage|lattice&at=0.5&capture
   const at = Math.min(1, Number(params.get("at")) || 0);
-  const target = sections.find((x) => x.root.dataset.section === sParam && x.st) ?? sections.find((x) => x.st);
-  if (isCapture && target) {
+  if (isCapture) {
+    const targetSlot = slotByName.get(sParam) ?? slots[0];
+    await mountSection(targetSlot, { bindST: true, loadTextures: false });
+    await ensureImages(targetSlot);
     document.body.classList.add("capture", "past-kv");
-    chrome.setActive(target.root.dataset.section, { silent: true });
-    for (const sec of sections) {
-      sec.st?.disable();
-      sec.root.hidden = sec !== target;
+    chrome.setActive(targetSlot.name, { silent: true });
+    for (const slot of slots) {
+      slot.st?.disable();
+      slot.root.hidden = slot !== targetSlot;
     }
-    const dossier = target.root.querySelector(".dossier");
+    const dossier = targetSlot.root.querySelector(".dossier");
     if (dossier) dossier.hidden = true;
-    target.s.capture?.(params);
-    target.s.apply(at, 1);
-    for (let i = 0; i < Number(params.get("warm") || 0) * 60; i++) target.s.frame(1 / 60);
-    const still = () => { target.s.frame(0); requestAnimationFrame(still); };
+    targetSlot.s.capture?.(params);
+    targetSlot.s.apply(at, 1);
+    for (let i = 0; i < Number(params.get("warm") || 0) * 60; i++) targetSlot.s.frame(1 / 60);
+    const still = () => { targetSlot.s.frame(0); requestAnimationFrame(still); };
     requestAnimationFrame(still);
     return;
   }
 
-  if (at > 0 && sParam && target?.st) {
-    const y = target.st.start + (target.st.end - target.st.start) * at;
-    lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y);
+  // 6. 直达参数模式（?s=lattice&at=0.4）：只加载目标章并滚动到位
+  if (at > 0 && sParam && slotByName.has(sParam)) {
+    const targetSlot = slotByName.get(sParam);
+    await mountSection(targetSlot);
+    if (targetSlot.st) {
+      const y = targetSlot.st.start + (targetSlot.st.end - targetSlot.st.start) * at;
+      lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y);
+    }
+  }
+
+  // 7. 按章临近视窗自动动态拆包挂载（提前 1400px，用户滑到前即已就绪）
+  if (typeof IntersectionObserver !== "undefined") {
+    for (const slot of slots) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          mountSection(slot);
+        }
+      }, { rootMargin: "1400px 0px" });
+      io.observe(slot.root);
+    }
+  } else {
+    for (const slot of slots) mountSection(slot);
   }
 
   // 舞台右下时间码支持点击直达下一章节
   for (const btn of document.querySelectorAll(".stage-next[data-next]")) {
     btn.addEventListener("click", () => {
-      const next = document.getElementById(btn.dataset.next);
+      const nextId = btn.dataset.next;
+      const next = document.getElementById(nextId);
       if (!next) return;
+      const slot = slotByName.get(nextId);
+      if (slot) mountSection(slot);
       lenis ? lenis.scrollTo(next, { offset: 0 }) : next.scrollIntoView({ behavior: "smooth" });
     });
   }
 
-  // 纸面档案条目直达下方视口扩张实录 / 实时模拟舞台（落点位于扩张后的稳定驻留区）
-  const jumpToStage = (sectionName, onSelect) => {
-    const sec = sections.find((x) => x.root.dataset.section === sectionName);
-    if (!sec?.st) return;
-    ensureSectionImages(sec);
-    sec.s.reel?.arm();
-    onSelect(sec.s);
-    const y = sec.st.start + (sec.st.end - sec.st.start) * 0.32;
+  // 纸面档案条目直达下方视口扩张实录 / 实时模拟舞台（若该章尚未挂载则先异步挂载再精准落位）
+  const jumpToStage = async (sectionName, onSelect) => {
+    const slot = slotByName.get(sectionName);
+    if (!slot) return;
+    await mountSection(slot);
+    if (!slot.st) return;
+    onSelect(slot.s);
+    slot.s.reel?.arm();
+    const y = slot.st.start + (slot.st.end - slot.st.start) * 0.32;
     lenis ? lenis.scrollTo(y, { duration: 1.05 }) : window.scrollTo({ top: y, behavior: "smooth" });
   };
   for (const btn of document.querySelectorAll("[data-jump-ship]")) {
@@ -288,35 +345,13 @@ async function main() {
     btn.addEventListener("click", () => jumpToStage("lattice", (s) => s.selectById(btn.dataset.jumpPhase)));
   }
 
-  // 非阻塞按需加载 WebGL 舞台贴图：临近视窗（提前 ~1.5 屏）立刻加载；封面动画结束后再静默预热晶格舞台
-  if (!isCapture) {
-    if (typeof IntersectionObserver !== "undefined") {
-      for (const sec of sections) {
-        if (!sec.s.attachImages || !Object.keys(sec.mod.IMAGES).length) continue;
-        const targetEl = sec.s.scrollTarget || sec.root;
-        const io = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            ensureSectionImages(sec);
-          }
-        }, { rootMargin: "1200px 0px" });
-        io.observe(targetEl);
-      }
-    } else {
-      for (const sec of sections) ensureSectionImages(sec);
-    }
-    // 首屏 KV 播完后空闲静默预热实时晶格（lattice），确保用户滑到第 III 章时 WebGL 已就绪
-    window.setTimeout(() => {
-      const lat = sections.find((x) => x.root.dataset.section === "lattice");
-      ensureSectionImages(lat);
-    }, 2600);
-  }
-
   let last = performance.now();
   const loop = (now) => {
     const dt = (now - last) / 1000;
     last = now;
-    for (const sec of sections) if (sec.visible && sec.s.open > 0.002) sec.s.frame(dt);
+    for (const slot of slots) {
+      if (slot.s && slot.visible && slot.s.open > 0.002) slot.s.frame(dt);
+    }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

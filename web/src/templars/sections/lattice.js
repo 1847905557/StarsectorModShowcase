@@ -19,9 +19,9 @@ for (const k of ["weak", "mid", "strong", "ultra", "mega"]) SOUNDS[`blast_${k}`]
 for (const k of ["short", "med", "long"]) SOUNDS[`underlay_${k}`] = [`sounds/tem_priwenburstshield_underlay_${k}.ogg`];
 
 export const IMAGES = {
-  ship: "ships/tem_crusader.png", lattice: "lattice/tem_all_lattice.png", outline: "lattice/tem_crusader_shield_01.png",
-  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.png", exp0: "fx/explosion0.png", exp1: "fx/explosion1.png",
-  exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png", sq: "fx/particlealpha32sq.png",
+  ship: "ships/tem_crusader.webp", lattice: "lattice/tem_all_lattice.webp", outline: "lattice/tem_crusader_shield_01.webp",
+  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.webp", exp0: "fx/explosion0.webp", exp1: "fx/explosion1.webp",
+  exp2: "fx/explosion2.webp", ring: "fx/explosion_ring0.webp", sq: "fx/particlealpha32sq.webp",
 };
 
 // 视窗未展开时的深空远景；各阶段镜头 [视野高度, 中心 x] 与火力压力

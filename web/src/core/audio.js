@@ -1,13 +1,47 @@
-// 音效：默认静音，用户打开后才创建 AudioContext 并加载（浏览器要求由用户操作触发）
+// 音效：默认静音，用户打开后才创建 AudioContext 并加载（支持按章动态注册音效）
 export class SoundBank {
-  /** @param {Record<string, string[]>} manifest 名称 → 若干变体的 URL，播放时随机取一个 */
-  constructor(manifest) {
-    this.manifest = manifest;
+  /** @param {Record<string, string[]>} [manifest] 名称 → 若干变体的 URL，播放时随机取一个 */
+  constructor(manifest = {}) {
+    this.manifest = { ...manifest };
     this.buffers = {};
+    this.loadingMap = new Map();
     this.enabled = false;
     this.ctx = null;
-    this.loading = null;
     this.lastPlay = {};
+  }
+
+  /** 动态注册新章节音效；若当前已开启声音则立刻后台解码 */
+  register(manifest) {
+    if (!manifest) return;
+    const added = [];
+    for (const [name, urls] of Object.entries(manifest)) {
+      if (!this.manifest[name]) {
+        this.manifest[name] = urls;
+        added.push([name, urls]);
+      }
+    }
+    if (this.enabled && this.ctx && added.length) {
+      this._loadEntries(added);
+    }
+  }
+
+  _loadEntries(entries) {
+    return Promise.all(entries.map(([name, urls]) => {
+      if (this.loadingMap.has(name)) return this.loadingMap.get(name);
+      const p = Promise.all(urls.map(async (u) => {
+        try {
+          const res = await fetch(u);
+          return await this.ctx.decodeAudioData(await res.arrayBuffer());
+        } catch (e) {
+          console.warn("音效加载失败", u, e);
+          return null;
+        }
+      })).then((list) => {
+        this.buffers[name] = list.filter(Boolean);
+      });
+      this.loadingMap.set(name, p);
+      return p;
+    }));
   }
 
   async enable() {
@@ -19,18 +53,7 @@ export class SoundBank {
       this.master.connect(this.ctx.destination);
     }
     await this.ctx.resume();
-    this.loading ??= Promise.all(Object.entries(this.manifest).map(async ([name, urls]) => {
-      this.buffers[name] = (await Promise.all(urls.map(async (u) => {
-        try {
-          const res = await fetch(u);
-          return await this.ctx.decodeAudioData(await res.arrayBuffer());
-        } catch (e) {
-          console.warn("音效加载失败", u, e);
-          return null;
-        }
-      }))).filter(Boolean);
-    }));
-    await this.loading;
+    await this._loadEntries(Object.entries(this.manifest));
   }
 
   disable() {

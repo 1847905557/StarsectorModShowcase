@@ -1,4 +1,7 @@
-// 北极星之首 · 完整星界线艺演示页（00 封面 + Ⅰ—Ⅹ 全十章 + 3 组实录视窗 + 无穷远固定星云舞台 + 受限区暗场音轨接管）
+// 北极星之首 · 第一性原理按章动态拆包架构：
+//   · 首屏核心包仅含：00 封面浑天仪、程序星海、无穷远星云舞台、环境音频壳与顶栏标尺
+//   · 全十章（Ⅰ 来者 / Ⅱ 舰队 / Ⅲ-Ⅴ 教条·军备·特性 / Ⅵ-Ⅷ 星系·学院·故事 / Ⅸ-Ⅹ 天青素·受限区·致谢）
+//     全部随滚动临近（提前 1400px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
@@ -7,11 +10,6 @@ import { StarfieldBackdrop } from "./starfield.js";
 import { NebulaStage } from "./nebula.js";
 import { AmbientAudio } from "./audio.js";
 import { ArmillaryCover } from "./armillary.js";
-import { ArrivalSection } from "./arrival.js";
-import { FleetSection } from "./fleet.js";
-import { DoctrineSection, ArsenalSection, TraitsSection } from "./sections_mid.js";
-import { SystemSection, AcademySection, StorySection } from "./sections_lore.js";
-import { CelestineSection, CreditsSection } from "./celestine.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -28,7 +26,11 @@ const CHAPTERS = [
   { id: "credits", num: "X", code: "CREDITS", name: "致谢" },
 ];
 
-function setupChrome({ lenis, immediate = false }) {
+// 逻辑内聚的按章动态拆包（共享同一 chunk 的章节共用缓存后的 import Promise）
+const CHUNK_CACHE = {};
+const loadChunk = (key, fn) => (CHUNK_CACHE[key] ??= fn());
+
+function setupChrome({ lenis, immediate = false, onJumpChapter = null }) {
   const rail = $("#chapter-rail");
   const loc = $("#topbar-loc");
   const codeEl = loc?.querySelector(".loc-code");
@@ -40,8 +42,9 @@ function setupChrome({ lenis, immediate = false }) {
     btn.type = "button";
     btn.dataset.id = ch.id;
     btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick"></i>`;
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       if (!target) return;
+      if (onJumpChapter) await onJumpChapter(ch.id);
       lenis ? lenis.scrollTo(target, { offset: 0 }) : target.scrollIntoView({ behavior: "smooth" });
     });
     rail?.appendChild(btn);
@@ -121,7 +124,7 @@ function bindReelStage(sectionObj) {
   return state;
 }
 
-function main() {
+async function main() {
   const { lenis } = setupScroll({ reducedMotion });
   const params = new URLSearchParams(location.search);
   const sParam = params.get("s");
@@ -136,17 +139,6 @@ function main() {
   setupSound(audio);
 
   const cover = new ArmillaryCover($("#cover"), { topbar: $(".topbar"), nebula, reducedMotion });
-  const arrival = new ArrivalSection($("#arrival"), { immediate: isCapture, reducedMotion });
-  const fleet = new FleetSection($("#fleet"), { audio, lenis, immediate: isCapture, reducedMotion });
-  const doctrine = new DoctrineSection($("#doctrine"), { audio, immediate: isCapture, reducedMotion });
-  const arsenal = new ArsenalSection($("#arsenal"), { audio, lenis, immediate: isCapture, reducedMotion });
-  const traits = new TraitsSection($("#traits"), { audio, lenis, immediate: isCapture, reducedMotion });
-  const system = new SystemSection($("#system"), { audio, immediate: isCapture, reducedMotion });
-  const academy = new AcademySection($("#academy"), { audio, immediate: isCapture, reducedMotion });
-  const story = new StorySection($("#story"), { audio, immediate: isCapture, reducedMotion });
-  const celestine = new CelestineSection($("#celestine"), { sky, nebula, audio, lenis, immediate: isCapture, reducedMotion });
-  const credits = new CreditsSection($("#credits"), { immediate: isCapture, reducedMotion });
-  const chrome = setupChrome({ lenis, immediate: isCapture });
 
   // 7 幕无穷远固定星云舞台：深空留白与实录区自动淡出，Triglav 与致谢（星就此复归）均有星云托底
   nebula.setZones([
@@ -159,13 +151,92 @@ function main() {
     { id: "credits", el: $("#credits"), in0: 0.04, in1: 0.24, out0: 1.0, out1: 1.08, maxOp: 0.44, drift: 28, zoom: 0.045 },
   ]);
 
-  const fleetReel = bindReelStage(fleet);
-  const arsenalReel = bindReelStage(arsenal);
-  const traitsReel = bindReelStage(traits);
-  ScrollTrigger.refresh();
-  fleet.apply(fleetReel.st.progress);
-  arsenal.apply(arsenalReel.st.progress);
-  traits.apply(traitsReel.st.progress);
+  const mounted = {};
+  const mountPromises = {};
+  const reelStates = {};
+  let refreshTimer = null;
+  const scheduleRefresh = () => {
+    if (isCapture) return;
+    if (refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      refreshTimer = null;
+      ScrollTrigger.refresh();
+    }, 40);
+  };
+
+  const FACTORIES = {
+    arrival: async () => {
+      const { ArrivalSection } = await loadChunk("arrival", () => import("./arrival.js"));
+      return new ArrivalSection($("#arrival"), { immediate: isCapture, reducedMotion });
+    },
+    fleet: async () => {
+      const { FleetSection } = await loadChunk("fleet", () => import("./fleet.js"));
+      const sec = new FleetSection($("#fleet"), { audio, lenis, immediate: isCapture, reducedMotion });
+      reelStates.fleet = bindReelStage(sec);
+      sec.apply(reelStates.fleet.st.progress);
+      return sec;
+    },
+    doctrine: async () => {
+      const { DoctrineSection } = await loadChunk("mid", () => import("./sections_mid.js"));
+      return new DoctrineSection($("#doctrine"), { audio, immediate: isCapture, reducedMotion });
+    },
+    arsenal: async () => {
+      const { ArsenalSection } = await loadChunk("mid", () => import("./sections_mid.js"));
+      const sec = new ArsenalSection($("#arsenal"), { audio, lenis, immediate: isCapture, reducedMotion });
+      reelStates.arsenal = bindReelStage(sec);
+      sec.apply(reelStates.arsenal.st.progress);
+      return sec;
+    },
+    traits: async () => {
+      const { TraitsSection } = await loadChunk("mid", () => import("./sections_mid.js"));
+      const sec = new TraitsSection($("#traits"), { audio, lenis, immediate: isCapture, reducedMotion });
+      reelStates.traits = bindReelStage(sec);
+      sec.apply(reelStates.traits.st.progress);
+      return sec;
+    },
+    system: async () => {
+      const { SystemSection } = await loadChunk("lore", () => import("./sections_lore.js"));
+      return new SystemSection($("#system"), { audio, immediate: isCapture, reducedMotion });
+    },
+    academy: async () => {
+      const { AcademySection } = await loadChunk("lore", () => import("./sections_lore.js"));
+      return new AcademySection($("#academy"), { audio, immediate: isCapture, reducedMotion });
+    },
+    story: async () => {
+      const { StorySection } = await loadChunk("lore", () => import("./sections_lore.js"));
+      return new StorySection($("#story"), { audio, immediate: isCapture, reducedMotion });
+    },
+    celestine: async () => {
+      const { CelestineSection } = await loadChunk("celestine", () => import("./celestine.js"));
+      return new CelestineSection($("#celestine"), { sky, nebula, audio, lenis, immediate: isCapture, reducedMotion });
+    },
+    credits: async () => {
+      const { CreditsSection } = await loadChunk("celestine", () => import("./celestine.js"));
+      return new CreditsSection($("#credits"), { immediate: isCapture, reducedMotion });
+    },
+  };
+
+  const mountChapter = (id) => {
+    if (!FACTORIES[id]) return Promise.resolve(null);
+    if (!mountPromises[id]) {
+      mountPromises[id] = FACTORIES[id]().then((inst) => {
+        mounted[id] = inst;
+        scheduleRefresh();
+        return inst;
+      });
+    }
+    return mountPromises[id];
+  };
+
+  // 点击章节标尺跨章直达时，先并行挂载沿途章节并刷新高度，确保落点像素精准不偏移
+  const mountUpTo = async (id) => {
+    const idx = CHAPTERS.findIndex((c) => c.id === id);
+    if (idx < 0) return;
+    await Promise.all(CHAPTERS.slice(0, idx + 1).map((c) => mountChapter(c.id)));
+    ScrollTrigger.refresh();
+  };
+
+  const chrome = setupChrome({ lenis, immediate: isCapture, onJumpChapter: mountUpTo });
 
   // ---------------- 无头截图验证模式 ----------------
   if (sParam === "cover") {
@@ -181,29 +252,32 @@ function main() {
   }
 
   const REEL_CAPTURES = {
-    "fleet-reel": { id: "fleet", sec: fleet, st: fleetReel.st, hide: "#fleet .fleet-body", resize: () => fleet.resizeSchematic() },
-    "arsenal-reel": { id: "arsenal", sec: arsenal, st: arsenalReel.st, hide: "#arsenal .arsenal-body" },
-    "traits-reel": { id: "traits", sec: traits, st: traitsReel.st, hide: "#traits .traits-body" },
+    "fleet-reel": { id: "fleet", hide: "#fleet .fleet-body", resize: (s) => s.resizeSchematic() },
+    "arsenal-reel": { id: "arsenal", hide: "#arsenal .arsenal-body" },
+    "traits-reel": { id: "traits", hide: "#traits .traits-body" },
   };
   if (isCapture && REEL_CAPTURES[sParam]) {
     const cfg = REEL_CAPTURES[sParam];
+    const sec = await mountChapter(cfg.id);
     document.body.classList.add("capture", "past-cover");
     gsap.set($(".topbar"), { opacity: 1, y: 0 });
     chrome.setActive(cfg.id, { silent: true });
-    cfg.st.disable();
+    reelStates[cfg.id]?.st?.disable();
     for (const el of document.querySelectorAll("body > main > section")) el.hidden = el.id !== cfg.id;
     const hideEl = $(cfg.hide);
     if (hideEl) hideEl.hidden = true;
     nebula.setStatic(null);
-    cfg.sec.capture(params);
-    cfg.sec.apply(Number(params.get("at") ?? 0.5));
-    cfg.resize?.();
-    const still = () => { sky.frame(0); cfg.sec.frame(0); requestAnimationFrame(still); };
+    sec.capture(params);
+    sec.apply(Number(params.get("at") ?? 0.5));
+    cfg.resize?.(sec);
+    const still = () => { sky.frame(0); sec.frame(0); requestAnimationFrame(still); };
     requestAnimationFrame(still);
     return;
   }
 
   if (sParam === "deck" && isCapture) {
+    const celestine = await mountChapter("celestine");
+    await celestine.deck.preloadAbyss();
     document.body.classList.add("capture-doc", "capture-deck", "past-cover");
     gsap.set($(".topbar"), { opacity: 1, y: 0 });
     chrome.setActive("celestine", { silent: true });
@@ -223,7 +297,6 @@ function main() {
       ];
       celestine.fx.drawHud();
     }
-    // 等待北极星徽记图片 onload 后重绘一次，确保阶段 B 血红徽记 100% 进帧
     setTimeout(() => {
       celestine.deck.t = 2.4;
       celestine.deck.draw(0.016);
@@ -254,6 +327,7 @@ function main() {
   };
   if (isCapture && DOC_SECTIONS[sParam]) {
     const cfg = DOC_SECTIONS[sParam];
+    const sec = await mountChapter(cfg.id);
     document.body.classList.add("capture-doc", "past-cover");
     gsap.set($(".topbar"), { opacity: 1, y: 0 });
     chrome.setActive(cfg.id, { silent: true });
@@ -267,28 +341,28 @@ function main() {
     if (y && moveTarget) moveTarget.style.transform = `translateY(${-y}px)`;
 
     if (cfg.unlockRedzone) {
-      celestine.forceUnlockForCapture();
+      sec.forceUnlockForCapture();
     } else if (sParam === "terminal" && params.get("q")) {
-      celestine.terminal.instantMode = true;
-      for (const q of params.get("q").split(",")) celestine.terminal?.runQuery(q);
-      celestine.fx.singleCut = 0;
-      celestine.fx.mx = 0.58;
-      celestine.fx.my = 0.46;
-      celestine.fx.mxPx = 928;
-      celestine.fx.myPx = 414;
-      if (celestine.fx.level >= 2) {
-        celestine.fx.trail = [
+      sec.terminal.instantMode = true;
+      for (const q of params.get("q").split(",")) sec.terminal?.runQuery(q);
+      sec.fx.singleCut = 0;
+      sec.fx.mx = 0.58;
+      sec.fx.my = 0.46;
+      sec.fx.mxPx = 928;
+      sec.fx.myPx = 414;
+      if (sec.fx.level >= 2) {
+        sec.fx.trail = [
           { x: 856, y: 452, age: 0.48 },
           { x: 882, y: 438, age: 0.32 },
           { x: 906, y: 425, age: 0.16 },
         ];
       }
-      if (celestine.fx.level === 1 && celestine.fx.dispEl) {
+      if (sec.fx.level === 1 && sec.fx.dispEl) {
         $("main").classList.add("svg-tear-on");
-        celestine.fx.dispEl.setAttribute("scale", "26");
-      } else if (celestine.fx.level >= 2 && celestine.fx.dispEl) {
+        sec.fx.dispEl.setAttribute("scale", "26");
+      } else if (sec.fx.level >= 2 && sec.fx.dispEl) {
         $("main").classList.add("svg-tear-on");
-        celestine.fx.dispEl.setAttribute("scale", "8");
+        sec.fx.dispEl.setAttribute("scale", "8");
       }
     }
 
@@ -302,33 +376,48 @@ function main() {
       nebula.setStatic(null);
     }
 
-    // 冻结所有活画布到极具表现力的静帧
-    arrival.t = 4.2; arrival.resize();
-    traits.t = 4.8; traits.resizeSpiral();
-    system.t = 2.0; system.resize();
-    celestine.t = 2.4; celestine.resize();
-    credits.t = 1.5; credits.resize();
+    if (cfg.id === "arrival") { sec.t = 4.2; sec.resize(); }
+    if (cfg.id === "traits") { sec.t = 4.8; sec.resizeSpiral(); }
+    if (cfg.id === "system") { sec.t = 2.0; sec.resize(); }
+    if (cfg.id === "celestine") { sec.t = 2.4; sec.resize(); }
+    if (cfg.id === "credits") { sec.t = 1.5; sec.resize(); }
     const still = () => {
       sky.frame(0);
-      if (cfg.id === "arrival") arrival.frame(0);
-      if (cfg.id === "traits") traits.drawSpiral();
-      if (cfg.id === "system") system.draw();
+      if (cfg.id === "arrival") sec.frame(0);
+      if (cfg.id === "traits") sec.drawSpiral();
+      if (cfg.id === "system") sec.draw();
       if (cfg.id === "celestine") {
-        celestine.drawTesseract();
-        celestine.drawFlatline(2.4);
-        if (celestine.deck?.active) celestine.deck.draw();
-        if (celestine.fx?.level > 0) { celestine.fx.t = 1.8; celestine.fx.draw(); }
+        sec.drawTesseract();
+        sec.drawFlatline(2.4);
+        if (sec.deck?.active) sec.deck.draw();
+        if (sec.fx?.level > 0) { sec.fx.t = 1.8; sec.fx.draw(); }
       }
-      if (cfg.id === "credits") credits.draw();
+      if (cfg.id === "credits") sec.draw();
       requestAnimationFrame(still);
     };
     requestAnimationFrame(still);
     return;
   }
 
-  // 正常启动
+  // ---------------- 正常启动：首屏立即可交互，其余各章临近 1400px 按需动态拆包 ----------------
   if (reducedMotion) cover.tl.progress(1);
   else cover.tl.play();
+
+  if (typeof IntersectionObserver !== "undefined") {
+    for (const ch of CHAPTERS) {
+      const el = document.getElementById(ch.id);
+      if (!el) continue;
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          mountChapter(ch.id);
+        }
+      }, { rootMargin: "750px 0px" });
+      io.observe(el);
+    }
+  } else {
+    for (const ch of CHAPTERS) mountChapter(ch.id);
+  }
 
   let last = performance.now();
   const loop = (now) => {
@@ -341,13 +430,13 @@ function main() {
 
     sky.frame(dt);
     cover.frame(dt);
-    arrival.frame(dt);
-    if (fleetReel.visible) fleet.frame(dt);
-    if (arsenalReel.visible) arsenal.frame(dt);
-    traits.frame(dt);
-    system.frame(dt);
-    celestine.frame(dt);
-    credits.frame(dt);
+    mounted.arrival?.frame(dt);
+    if (reelStates.fleet?.visible) mounted.fleet?.frame(dt);
+    if (reelStates.arsenal?.visible) mounted.arsenal?.frame(dt);
+    mounted.traits?.frame(dt);
+    mounted.system?.frame(dt);
+    mounted.celestine?.frame(dt);
+    mounted.credits?.frame(dt);
     audio.tick(dt);
     requestAnimationFrame(loop);
   };

@@ -5,7 +5,7 @@ import { glowFrag, glowVert } from "./shaders.js";
 const CAP = 6000;
 
 export class GlowLayer {
-  /** @param {THREE.Texture} map 原版 hit_glow.png */
+  /** @param {THREE.Texture} map 原版 hit_glow.webp */
   constructor(map) {
     this.pos = new Float32Array(CAP * 3);
     this.size = new Float32Array(CAP);

@@ -3,7 +3,7 @@
 //   · 下半部分（.aperture-wrap）：从战术画框无缝撑开至全屏的帕拉丁大型武器实录舞台，带错拍切换与播放进度发丝线
 import gsap from "gsap";
 import { clamp01, window01 } from "../../core/timeline.js";
-import { Reel } from "../gallery/reel.js";
+import { Reel } from "../../core/reel.js";
 
 // 说明栏文字：紧贴实录画面的现代情报批注（与上方纸面评估完全错开）
 const ARMS = [
@@ -54,7 +54,9 @@ export class EngageSection {
     this.sound = sound;
     this.reducedMotion = reducedMotion;
 
-    this.reel = new Reel(this.$(".aperture-frame video"), { dir: "video/", cues: CUES, onCue: (name) => this.sound.play(name) });
+    this.reel = new Reel(this.$(".aperture-frame video"), {
+      dir: "video/", cues: CUES, order: ARMS.map((a) => a.id), onCue: (name) => this.sound.play(name),
+    });
     this.focus = null;
     this.exp = 0;
     this.ui = 0;

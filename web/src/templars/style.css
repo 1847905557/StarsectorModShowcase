@@ -1,6 +1,6 @@
 /* 圣殿骑士团 · 演示版。颜色与字体沿用静态详情页：深青黑底、旗帜青、血红 */
-@font-face { font-family: "Cinzel"; src: url("/fonts/Cinzel.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
-@font-face { font-family: "Uncial Antiqua"; src: url("/fonts/UncialAntiqua-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("/fonts/Cinzel.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Uncial Antiqua"; src: url("/fonts/UncialAntiqua-Regular.woff2") format("woff2"); font-display: swap; }
 
 :root {
   --bg: #020606;
@@ -39,7 +39,7 @@ b { color: var(--text-hi); font-weight: 600; }
 
 /* ---------- 纸面材质（连续无断层的深青纸纹 + 45° 折线束） ---------- */
 .paper-bg { background-color: var(--bg0);
-  background-image: var(--paper-lines), url("/templars/paper/grain.png"),
+  background-image: var(--paper-lines), url("/templars/paper/grain.webp"),
     linear-gradient(90deg, var(--paper-edge) 0, rgba(4, 13, 14, .5) 38px, transparent 110px, transparent calc(100% - 110px), rgba(4, 13, 14, .5) calc(100% - 38px), var(--paper-edge) 100%);
   background-size: 100% 100vh, 512px 1024px, 100% 100%;
   background-repeat: repeat-y, repeat, no-repeat; }

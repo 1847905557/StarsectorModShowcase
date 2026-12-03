@@ -139,7 +139,7 @@ void main() {
 }`;
 
 export const glowFrag = /* glsl */ `
-uniform sampler2D map;   // 原版 graphics/fx/hit_glow.png
+uniform sampler2D map;   // 原版 graphics/fx/hit_glow.webp
 varying vec4 vColor;
 void main() {
   float a = texture2D(map, gl_PointCoord).a * vColor.a;

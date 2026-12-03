@@ -7,6 +7,13 @@ import { clamp01 } from "../core/timeline.js";
 
 const decode = (img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {}));
 
+// 内联封面几何元数据（原 cover/layers/cross.json），消除首屏动画前的串行网络往返
+const CROSS_META = {
+  w: 2160, h: 3000,
+  box: [424, 584, 1735, 1895],
+  shade: { color: [6, 2, 3], y0: 0.58967, a1: 0.8235 },
+};
+
 /**
  * @returns {Promise<{tl: gsap.core.Timeline, paint: (p: number) => void}>}
  */
@@ -15,14 +22,11 @@ export async function setupKV(root, { gsap, ScrollTrigger, topbar }) {
   const art = q(".kv-art"), L = (n) => q(`.L.${n}`);
   const dim = q(".kv-dim"), cue = q(".kv-cue");
 
-  // 十字裁切框与压暗参数以 cross.json 为准
-  const meta = await fetch("cover/layers/cross.json").then((r) => r.json()).catch(() => null);
-  if (meta) {
-    const [x0, y0, x1, y1] = meta.box, pc = (v, d) => `${((v / d) * 100).toFixed(3)}%`;
-    Object.assign(L("cross").style, { left: pc(x0, meta.w), top: pc(y0, meta.h), width: pc(x1 - x0, meta.w), height: pc(y1 - y0, meta.h) });
-    const [r, g, b] = meta.shade.color;
-    L("shade").style.background = `linear-gradient(180deg, rgba(${r},${g},${b},0) ${(meta.shade.y0 * 100).toFixed(3)}%, rgba(${r},${g},${b},${meta.shade.a1}) 100%)`;
-  }
+  const meta = CROSS_META;
+  const [x0, y0, x1, y1] = meta.box, pc = (v, d) => `${((v / d) * 100).toFixed(3)}%`;
+  Object.assign(L("cross").style, { left: pc(x0, meta.w), top: pc(y0, meta.h), width: pc(x1 - x0, meta.w), height: pc(y1 - y0, meta.h) });
+  const [r, g, b] = meta.shade.color;
+  L("shade").style.background = `linear-gradient(180deg, rgba(${r},${g},${b},0) ${(meta.shade.y0 * 100).toFixed(3)}%, rgba(${r},${g},${b},${meta.shade.a1}) 100%)`;
 
   const latin = q(".kv-title .latin"), h1 = q(".kv-title h1"), sub = q(".kv-title .sub");
   const foot = q(".kv-foot");

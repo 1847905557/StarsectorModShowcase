@@ -3,7 +3,7 @@
 //   · 下半部分（.aperture-wrap）：从精致画框无缝撑开至全屏的战术实录舞台，稳定驻留，目录切换带错拍编排与播放进度发丝线
 import gsap from "gsap";
 import { clamp01, window01 } from "../../core/timeline.js";
-import { Reel } from "../gallery/reel.js";
+import { Reel } from "../../core/reel.js";
 import { HULLS } from "../gallery/hulls.js";
 
 // 实录的音效提示点（秒，从录像开头算），按逐帧画面校准到 0.1 秒
@@ -41,13 +41,13 @@ export const SOUNDS = {
   drone: S("tem_interdictordrone_launch"), excalCharge: S("tem_excaliburdrive_charge"), excalBlast: S("tem_excaliburdrive_blast"),
 };
 export const IMAGES = {
-  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.png", lattice: "lattice/tem_all_lattice.png",
-  exp0: "fx/explosion0.png", exp1: "fx/explosion1.png", exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png",
-  sq: "fx/particlealpha32sq.png", lanceFringe: "fx/tem_lancelotfringe.png", lanceCore: "fx/tem_lancelotcore.png",
-  shield: "fx/shields256.png", shieldRing: "fx/shields256ring.png",
-  dominator: "ships/dominator.png", enforcer: "ships/enforcer.png", tem_drone_interdictor: "ships/tem_drone_interdictor.png",
+  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.webp", lattice: "lattice/tem_all_lattice.webp",
+  exp0: "fx/explosion0.webp", exp1: "fx/explosion1.webp", exp2: "fx/explosion2.webp", ring: "fx/explosion_ring0.webp",
+  sq: "fx/particlealpha32sq.webp", lanceFringe: "fx/tem_lancelotfringe.webp", lanceCore: "fx/tem_lancelotcore.webp",
+  shield: "fx/shields256.webp", shieldRing: "fx/shields256ring.webp",
+  dominator: "ships/dominator.webp", enforcer: "ships/enforcer.webp", tem_drone_interdictor: "ships/tem_drone_interdictor.webp",
 };
-for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.png`;
+for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.webp`;
 
 const FOCUS = HULLS.map((h) => h.id);
 
@@ -66,7 +66,9 @@ export class ContactSection {
 
     this.scene = null;
     window.addEventListener("resize", () => this.scene?.resize());
-    this.reel = new Reel(this.$(".aperture-frame video"), { dir: "video/", cues: CUES, onCue: (name) => this.sound.play(name) });
+    this.reel = new Reel(this.$(".aperture-frame video"), {
+      dir: "video/", cues: CUES, order: FOCUS, onCue: (name) => this.sound.play(name),
+    });
 
     this.focus = null;
     this.shown = null;

@@ -7,7 +7,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01, window01 } from "../core/timeline.js";
-import { Reel } from "../templars/gallery/reel.js";
+import { Reel } from "../core/reel.js";
 import FLEET from "./data/fleet.json";
 
 const W = 1080;
@@ -80,7 +80,9 @@ export class FleetSection {
     this.reelBar = this.$("[data-ui=reel-bar]");
     this.modeTag = this.$("[data-ui=reel-mode]");
 
-    this.reel = new Reel(this.$(".aperture-frame video"), { dir: "video/", cues: {}, onCue: () => {} });
+    this.reel = new Reel(this.$(".aperture-frame video"), {
+      dir: "video/", cues: {}, order: REELS.map((r) => r.id), onCue: () => {},
+    });
     this.focusReel = null;
     this.shownReel = null;
     this.t = 0;
@@ -168,7 +170,7 @@ export class FleetSection {
         btn.style.top = `${(by - hh).toFixed(1)}px`;
         btn.style.width = `${w}px`;
         btn.dataset.id = ship.id;
-        btn.innerHTML = `<img src="ships/${ship.id}.png" width="${w}" height="${hh}" loading="lazy" decoding="async" alt="${ship.zh}">
+        btn.innerHTML = `<img src="ships/${ship.id}.webp" width="${w}" height="${hh}" loading="lazy" decoding="async" alt="${ship.zh}">
           <span class="ln-cap">${ship.pick ? `<i>${ship.pick.no}</i>` : ""}${ship.zh}</span>`;
         this.lineupEl.appendChild(btn);
         items.push({ ship, btn, sx, mcy, rad, w, hh });

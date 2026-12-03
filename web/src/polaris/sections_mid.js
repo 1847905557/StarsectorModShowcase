@@ -4,7 +4,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01, window01 } from "../core/timeline.js";
-import { Reel } from "../templars/gallery/reel.js";
+import { Reel } from "../core/reel.js";
 import ARSENAL from "./data/arsenal.json";
 
 const LINE = "#cfeaf3";
@@ -63,7 +63,9 @@ export class PolarisReelStage {
     this.lenis = lenis;
     this.reducedMotion = reducedMotion;
     this.instant = immediate;
-    this.reel = new Reel(this.videoEl, { dir: "video/", cues: {}, onCue: () => {} });
+    this.reel = new Reel(this.videoEl, {
+      dir: "video/", cues: {}, order: reels.map((r) => r.id), onCue: () => {},
+    });
     this.focusId = null;
     this.shownId = null;
     this.t = 0;
@@ -581,7 +583,7 @@ export class ArsenalSection {
     if (!box) return;
     box.innerHTML = ARSENAL.map((fam) => {
       const guns = fam.weapons.map((wp) =>
-        `<span class="arm-gun" data-name="${wp.name}"><img src="weapons/${wp.id}.png" width="${wp.w}" height="${wp.h}" loading="lazy" decoding="async" alt="${wp.name}"></span>`
+        `<span class="arm-gun" data-name="${wp.name}"><img src="weapons/${wp.id}.webp" width="${wp.w}" height="${wp.h}" loading="lazy" decoding="async" alt="${wp.name}"></span>`
       ).join("");
       const defaultWp = fam.weapons[fam.weapons.length - 1]?.name || "";
       const clipId = ARSENAL_CLIP_MAP[fam.en] || "";
