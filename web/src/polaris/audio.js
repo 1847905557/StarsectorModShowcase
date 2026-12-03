@@ -11,12 +11,19 @@ export class AmbientAudio {
     this.ctx = null;
     this.silenced = false;
     for (const [key, src] of Object.entries(tracks)) {
-      const a = new Audio(src);
+      const a = new Audio();
       a.loop = true;
       a.preload = "none";
       a.volume = 0;
-      this.tracks[key] = { el: a, vol: 0 };
+      this.tracks[key] = { el: a, src, loaded: false, vol: 0 };
     }
+  }
+
+  ensureTrackSrc(t) {
+    if (!t || t.loaded) return;
+    t.loaded = true;
+    t.el.preload = "auto";
+    t.el.src = t.src;
   }
 
   ensureCtx() {
@@ -33,7 +40,7 @@ export class AmbientAudio {
     if (!this.silenced) {
       const cur = this.tracks[this.mode];
       if (cur) {
-        cur.el.preload = "auto";
+        this.ensureTrackSrc(cur);
         await cur.el.play().catch(() => {});
       }
     }
@@ -58,7 +65,7 @@ export class AmbientAudio {
     } else if (this.enabled) {
       const cur = this.tracks[this.mode];
       if (cur) {
-        cur.el.preload = "auto";
+        this.ensureTrackSrc(cur);
         cur.el.play().catch(() => {});
       }
     }
@@ -140,7 +147,7 @@ export class AmbientAudio {
     this.mode = mode;
     if (this.enabled && !this.silenced) {
       const cur = this.tracks[mode];
-      cur.el.preload = "auto";
+      this.ensureTrackSrc(cur);
       cur.el.play().catch(() => {});
     }
   }

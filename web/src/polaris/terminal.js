@@ -112,7 +112,7 @@ const FLAVOR_DB = [
 const FLAVOR_SUGGESTIONS = ["北极星", "Triglav", "凌日", "北天极学院", "Skia Athea", "晶格颤振"];
 
 export class CelestiteTerminal {
-  constructor(probeEl, { rumorEl, sectionEl, sky, nebula, audio, fx, onBreach, onReset, reducedMotion = false } = {}) {
+  constructor(probeEl, { rumorEl, sectionEl, sky, nebula, audio, fx, onBreach, onReset, onPreload, reducedMotion = false } = {}) {
     this.root = probeEl;
     this.rumorEl = rumorEl;
     this.sectionEl = sectionEl || probeEl.closest("#celestine");
@@ -122,6 +122,7 @@ export class CelestiteTerminal {
     this.fx = fx;
     this.onBreach = onBreach;
     this.onReset = onReset;
+    this.onPreload = onPreload;
     this.reducedMotion = reducedMotion;
 
     this.injected = false;
@@ -431,6 +432,8 @@ export class CelestiteTerminal {
     const brandZh = document.querySelector(".topbar .brand span:last-child");
 
     if (level === 1) {
+      // 第 1 次禁词触发时后台静默预热 Three.js 深渊舞台，点「强制读取」时直接秒开
+      this.onPreload?.();
       // 第 1 次：「天青石」180ms 狠砸涂黑 + 阻尼屏震 + SVG 像素冲量爆发(58)与回收 + WebGL 全屏压暗 + 左下角暗流启动时间戳
       this.fx?.slamRumorRedaction(this.getRumorEl(), { instant });
       this.fx?.setLevel(1);

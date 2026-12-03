@@ -4,7 +4,7 @@
 import gsap from "gsap";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { Reel } from "../gallery/reel.js";
-import { GalleryScene, HULLS } from "../gallery/scene.js";
+import { HULLS } from "../gallery/hulls.js";
 
 // 实录的音效提示点（秒，从录像开头算），按逐帧画面校准到 0.1 秒
 const CUES = {
@@ -41,7 +41,7 @@ export const SOUNDS = {
   drone: S("tem_interdictordrone_launch"), excalCharge: S("tem_excaliburdrive_charge"), excalBlast: S("tem_excaliburdrive_blast"),
 };
 export const IMAGES = {
-  bg: "bg/antioch.jpg", hitGlow: "fx/hit_glow.png", lattice: "lattice/tem_all_lattice.png",
+  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.png", lattice: "lattice/tem_all_lattice.png",
   exp0: "fx/explosion0.png", exp1: "fx/explosion1.png", exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png",
   sq: "fx/particlealpha32sq.png", lanceFringe: "fx/tem_lancelotfringe.png", lanceCore: "fx/tem_lancelotcore.png",
   shield: "fx/shields256.png", shieldRing: "fx/shields256ring.png",
@@ -64,10 +64,8 @@ export class ContactSection {
     this.sound = sound;
     this.reducedMotion = reducedMotion;
 
-    this.scene = new GalleryScene(this.$(".aperture-frame canvas"), images, {
-      reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onEvent(e),
-    });
-    window.addEventListener("resize", () => this.scene.resize());
+    this.scene = null;
+    window.addEventListener("resize", () => this.scene?.resize());
     this.reel = new Reel(this.$(".aperture-frame video"), { dir: "video/", cues: CUES, onCue: (name) => this.sound.play(name) });
 
     this.focus = null;
@@ -79,7 +77,24 @@ export class ContactSection {
 
     this.buildBeats();
     this.setupPicker();
+    if (images) this.attachImages(images);
     this.select(FOCUS[0], { immediate: true });
+  }
+
+  /** 延迟挂载 WebGL 备用推演舞台（动态拆包 Three.js），避免首屏阻塞下载 570 KB JS + 20 张贴图 */
+  async attachImages(images) {
+    if (this.scene || this._attaching || !images) return;
+    this._attaching = true;
+    const { GalleryScene } = await import("../gallery/scene.js");
+    if (this.scene) return;
+    this.scene = new GalleryScene(this.$(".aperture-frame canvas"), images, {
+      reducedMotion: this.reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onEvent(e),
+    });
+    if (this.instant) {
+      this.scene.resize();
+      this.scene.instant = true;
+    }
+    if (this.focus) this.scene.setFocus(this.focus);
   }
 
   /** 视口出现即保持运行，使画框在扩张前就有鲜活的实录画面 */
@@ -173,7 +188,7 @@ export class ContactSection {
   }
 
   show(id) {
-    this.scene.setFocus(id);
+    this.scene?.setFocus(id);
     this.shown = id;
     if (this.reel.ok[id] === false) this.stage.classList.remove("reel-on");
     this.reel.show(id).then((good) => {
@@ -183,8 +198,9 @@ export class ContactSection {
 
   capture(params) {
     this.instant = true;
-    this.scene.resize();
-    this.scene.instant = true;
+    this.reel.arm();
+    this.scene?.resize();
+    if (this.scene) this.scene.instant = true;
     const ship = params?.get("ship");
     if (ship && FOCUS.includes(ship)) this.select(ship, { immediate: true });
     else {
@@ -207,7 +223,7 @@ export class ContactSection {
         this.reelBar.style.transform = `scaleX(${prog.toFixed(4)})`;
       }
     } else {
-      this.scene.frame(dt);
+      this.scene?.frame(dt);
       if (this.reelBar) this.reelBar.style.transform = "scaleX(0)";
     }
   }
@@ -220,7 +236,7 @@ export class ContactSection {
       b.dataset.id = h.id;
       b.innerHTML = `<i class="idx-badge"><span class="num">${NUM[i]}</span>${REPLAY_SVG}</i><b>${h.name}</b>`;
       b.addEventListener("click", () => {
-        if (h.id === this.shown) { if (!this.reel.replay()) this.scene.trigger(h.id); }
+        if (h.id === this.shown) { if (!this.reel.replay()) this.scene?.trigger(h.id); }
         else this.select(h.id);
       });
       box.appendChild(b);

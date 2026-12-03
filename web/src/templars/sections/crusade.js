@@ -29,8 +29,29 @@ export class CrusadeSection {
     this.instant = false;
 
     this.build();
+    this.setupLazyBg();
     this.setupParallax();
     this.select(SHIPS[0].id, { immediate: true });
+  }
+
+  /** 视口临近时再加载 Smite 星图，避免首屏抢占带宽并兼容任意子路径部署 */
+  setupLazyBg() {
+    if (!this.bgEl) return;
+    const load = () => {
+      if (this._bgLoaded) return;
+      this._bgLoaded = true;
+      const abs = new URL("bg/smite.webp", document.baseURI).href;
+      this.bgEl.style.setProperty("--crusade-bg", `url("${abs}")`);
+    };
+    this._loadBg = load;
+    if (typeof IntersectionObserver !== "undefined" && this.expanse) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+      }, { rootMargin: "900px 0px" });
+      io.observe(this.expanse);
+    } else {
+      load();
+    }
   }
 
   get open() { return 0; }
@@ -50,7 +71,9 @@ export class CrusadeSection {
       wrap.className = "sight-item";
       wrap.dataset.id = a.id;
       const img = document.createElement("img");
-      img.src = `silhouettes/${a.id}.png`;
+      img.src = `silhouettes/${a.id}.webp`;
+      img.loading = "lazy";
+      img.decoding = "async";
       img.alt = "";
       wrap.appendChild(img);
       sights.appendChild(wrap);
@@ -158,6 +181,7 @@ export class CrusadeSection {
 
   capture(params) {
     this.instant = true;
+    this._loadBg?.();
     const ship = params?.get("ship");
     if (ship && SHIPS.some((s) => s.id === ship)) this.select(ship, { immediate: true });
     else this.select(this.focus ?? SHIPS[0].id, { immediate: true });

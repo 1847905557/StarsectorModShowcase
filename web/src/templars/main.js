@@ -29,9 +29,21 @@ const CHAPTERS = [
   { id: "end", num: "V", code: "档案终卷", name: "通报完毕" },
 ];
 
+// 共享图片缓存：contact 与 lattice 共用的背景/粒子/晶格贴图全局只下载一次
+const IMAGE_CACHE = new Map();
+function loadCachedImage(url) {
+  let p = IMAGE_CACHE.get(url);
+  if (!p) {
+    p = loadImage(url);
+    IMAGE_CACHE.set(url, p);
+  }
+  return p;
+}
+
 async function loadImages(map) {
   const keys = Object.keys(map);
-  const imgs = await Promise.all(keys.map((k) => loadImage(map[k])));
+  if (!keys.length) return {};
+  const imgs = await Promise.all(keys.map((k) => loadCachedImage(map[k])));
   return Object.fromEntries(keys.map((k, i) => [k, imgs[i]]));
 }
 
@@ -124,17 +136,32 @@ async function main() {
   const sound = new SoundBank(Object.assign({}, ...roots.map((r) => MODULES[r.dataset.section][0].SOUNDS)));
   setupSound(sound);
 
-  const sections = [];
-  for (const root of roots) {
-    const [mod, Ctor] = MODULES[root.dataset.section];
-    const images = await loadImages(mod.IMAGES);
-    sections.push({ root, s: new Ctor(root, images, { sound, reducedMotion }), visible: false });
-  }
-
-  const { gsap, ScrollTrigger, lenis } = setupScroll({ reducedMotion });
   const params = new URLSearchParams(location.search);
   const sParam = params.get("s");
   const isCapture = params.has("capture");
+
+  // 立即同步实例化各节 UI（不阻塞等待 WebGL 贴图），让封面 KV 与正文显影在毫秒内启动！
+  const sections = roots.map((root) => {
+    const [mod, Ctor] = MODULES[root.dataset.section];
+    return { root, mod, s: new Ctor(root, null, { sound, reducedMotion }), visible: false, imagesPromise: null };
+  });
+
+  const ensureSectionImages = (sec) => {
+    if (!sec || !sec.s.attachImages || !Object.keys(sec.mod.IMAGES).length) return Promise.resolve();
+    if (!sec.imagesPromise) {
+      sec.imagesPromise = loadImages(sec.mod.IMAGES)
+        .then((imgs) => { sec.s.attachImages(imgs); })
+        .catch((err) => { console.warn("WebGL textures load failed:", sec.root.id, err); });
+    }
+    return sec.imagesPromise;
+  };
+
+  // 截图模式按需同步等待目标节贴图，保证无头截图 100% 稳定
+  if (isCapture) {
+    await Promise.all(sections.map((sec) => ensureSectionImages(sec)));
+  }
+
+  const { gsap, ScrollTrigger, lenis } = setupScroll({ reducedMotion });
 
   // 1. 静态档案与展幅截图模式：?s=overview|end|contact-dossier|engage-dossier|lattice-dossier|crusade-dossier|crusade&y=...&capture
   const docModes = {
@@ -245,6 +272,8 @@ async function main() {
   const jumpToStage = (sectionName, onSelect) => {
     const sec = sections.find((x) => x.root.dataset.section === sectionName);
     if (!sec?.st) return;
+    ensureSectionImages(sec);
+    sec.s.reel?.arm();
     onSelect(sec.s);
     const y = sec.st.start + (sec.st.end - sec.st.start) * 0.32;
     lenis ? lenis.scrollTo(y, { duration: 1.05 }) : window.scrollTo({ top: y, behavior: "smooth" });
@@ -257,6 +286,30 @@ async function main() {
   }
   for (const btn of document.querySelectorAll("[data-jump-phase]")) {
     btn.addEventListener("click", () => jumpToStage("lattice", (s) => s.selectById(btn.dataset.jumpPhase)));
+  }
+
+  // 非阻塞按需加载 WebGL 舞台贴图：临近视窗（提前 ~1.5 屏）立刻加载；封面动画结束后再静默预热晶格舞台
+  if (!isCapture) {
+    if (typeof IntersectionObserver !== "undefined") {
+      for (const sec of sections) {
+        if (!sec.s.attachImages || !Object.keys(sec.mod.IMAGES).length) continue;
+        const targetEl = sec.s.scrollTarget || sec.root;
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            ensureSectionImages(sec);
+          }
+        }, { rootMargin: "1200px 0px" });
+        io.observe(targetEl);
+      }
+    } else {
+      for (const sec of sections) ensureSectionImages(sec);
+    }
+    // 首屏 KV 播完后空闲静默预热实时晶格（lattice），确保用户滑到第 III 章时 WebGL 已就绪
+    window.setTimeout(() => {
+      const lat = sections.find((x) => x.root.dataset.section === "lattice");
+      ensureSectionImages(lat);
+    }, 2600);
   }
 
   let last = performance.now();

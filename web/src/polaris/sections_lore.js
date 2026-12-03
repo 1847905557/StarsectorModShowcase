@@ -83,12 +83,12 @@ export class SystemSection {
     const wins = [];
     for (const p of PLANETS) {
       wins.push(`<div class="pw" data-body="${p.key}" tabindex="0" role="group" aria-label="${p.name} · ${p.tag}" style="left:${Math.round(p.x - p.dm / 2)}px;top:${Math.round(p.y - p.dm / 2)}px;width:${p.dm}px;height:${p.dm}px">
-        <img src="planets/${p.key}.png" width="480" height="300" alt="${p.name}"></div>`);
+        <img src="planets/${p.key}.webp" width="480" height="300" loading="lazy" decoding="async" alt="${p.name}"></div>`);
       const tx = p.side === "l" ? p.x - p.dm / 2 - 44 - 360 : p.x + p.dm / 2 + 44;
       wins.push(`<div class="pt ${p.side}" data-body="${p.key}" style="left:${Math.round(tx)}px;top:${Math.round(p.y - 58)}px">
         <h4>${p.name}</h4><span>${p.tag}</span><p>${p.desc}</p></div>`);
     }
-    wins.push(`<div class="pw ghost" data-body="monument" tabindex="0" role="group" aria-label="未知空位坐标" style="left:${Math.round(MONUMENT.x - MONUMENT.dm / 2)}px;top:${Math.round(MONUMENT.y - MONUMENT.dm / 2)}px;width:${MONUMENT.dm}px;height:${MONUMENT.dm}px"><img src="planets/monument.png" width="480" height="300" alt=""></div>
+    wins.push(`<div class="pw ghost" data-body="monument" tabindex="0" role="group" aria-label="未知空位坐标" style="left:${Math.round(MONUMENT.x - MONUMENT.dm / 2)}px;top:${Math.round(MONUMENT.y - MONUMENT.dm / 2)}px;width:${MONUMENT.dm}px;height:${MONUMENT.dm}px"><img src="planets/monument.webp" width="480" height="300" loading="lazy" decoding="async" alt=""></div>
       <div class="pt l" data-body="monument" style="left:386px;top:1632px"><h4>？</h4><span>星图上空无一物</span><p>清冷的淡淡荧光。</p></div>`);
     this.orrery.insertAdjacentHTML("beforeend", wins.join(""));
 
@@ -448,7 +448,7 @@ export class AcademySection {
         <circle cx="13.5" cy="48" r="2.2" fill="#ffffff" fill-opacity=".92"/>
       </svg>
       <div class="td-top">
-        <div class="td-ico ${lvl}"><img src="icons/perks/${p.icon}" width="44" height="44" alt="${p.name}"></div>
+        <div class="td-ico ${lvl}"><img src="icons/perks/${p.icon}" width="44" height="44" loading="lazy" decoding="async" alt="${p.name}"></div>
         <div class="td-title">
           <div class="td-name-row"><b>${p.name}</b>${lvlTag ? `<span class="td-lvl ${lvl}">${lvlTag}</span>` : ""}</div>
         </div>
@@ -525,7 +525,7 @@ export class AcademySection {
           svgRings.push(`<circle cx="${x}" cy="${y}" r="24" stroke="${LINE}" stroke-opacity=".24" stroke-width=".7" fill="none" stroke-dasharray="1 4"/>`);
         }
         buttons.push(`<button type="button" class="ct-node ${lvl}" data-pos="${i},${j}" data-i="${i}" data-j="${j}" data-lvl="${lvl}" data-pid="${p.id}" style="left:${x - ic / 2}px;top:${y - ic / 2}px" aria-label="${p.name}">
-          <img src="icons/perks/${p.icon}" width="${ic}" height="${ic}" alt="${p.name}"></button>`);
+          <img src="icons/perks/${p.icon}" width="${ic}" height="${ic}" loading="lazy" decoding="async" alt="${p.name}"></button>`);
       }
     }
 

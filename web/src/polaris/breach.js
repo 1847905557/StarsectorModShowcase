@@ -3,7 +3,13 @@
 
 import { clamp01 } from "../core/timeline.js";
 import { GLHorrorEngine } from "./gl-horror.js";
-import { AbyssStage } from "./abyss-stage.js";
+
+// Three.js 深渊舞台（~709 KB）改为动态懒加载：首屏 0 KB 阻塞，仅在天青石终端首次触发禁词时静默预热
+let _abyssStagePromise = null;
+function loadAbyssStage() {
+  if (!_abyssStagePromise) _abyssStagePromise = import("./abyss-stage.js").then((m) => m.AbyssStage);
+  return _abyssStagePromise;
+}
 
 const GLITCH_GLYPHS = ["▯", "█", "▓", "7", "F", "3", "A", "?", "×", "0"];
 
@@ -734,7 +740,8 @@ export class RedzoneDeck {
     this.mountDOM();
     // alpha: true 使阶段 A 未碎裂区域 100% 透明，直接原样透出底下真实网页！
     this.glEngine = new GLHorrorEngine(this.glCanvas, { alpha: true });
-    this.abyss = new AbyssStage();
+    this.abyss = null;
+    this._pendingAbyssMode = null;
     this.countdown = 4.80;
     this.stageATrace = 64.0;
     this.holding = false;
@@ -746,6 +753,29 @@ export class RedzoneDeck {
     this.stageBGlitchTimer = null;
     this.stageBFeedCount = 0;
     this.bindEvents();
+  }
+
+  preloadAbyss() {
+    if (this.abyss) return Promise.resolve(this.abyss);
+    return loadAbyssStage().then((AbyssStage) => {
+      if (!this.abyss) {
+        this.abyss = new AbyssStage();
+        if (this._pendingAbyssMode) {
+          const { mode, opts } = this._pendingAbyssMode;
+          this._pendingAbyssMode = null;
+          this.abyss.setMode(mode, opts);
+        }
+      }
+      return this.abyss;
+    });
+  }
+
+  setAbyssMode(mode, opts) {
+    if (this.abyss) this.abyss.setMode(mode, opts);
+    else {
+      this._pendingAbyssMode = { mode, opts };
+      this.preloadAbyss();
+    }
   }
 
   schedule(fn, ms) {
@@ -1081,7 +1111,7 @@ export class RedzoneDeck {
       this.ruinEl.classList.remove("on");
       this.blackoutEl.classList.remove("on", "fade-out");
 
-      this.abyss.setMode("shatter", { instant, anchorNx: this.anchorNx, anchorNy: this.anchorNy });
+      this.setAbyssMode("shatter", { instant, anchorNx: this.anchorNx, anchorNy: this.anchorNy });
       this.fx?.setHudOnly(true, 3);
       this.fx?.pushFeedSequence([
         { delay: 40, text: "[BREACH] OVERRIDE EXECUTED :: 0x7F3A", tone: "hot" },
@@ -1123,7 +1153,7 @@ export class RedzoneDeck {
       this.countdown = instant ? 1.84 : 4.80;
       this.stageBFeedCount = 0;
 
-      this.abyss.setMode("abyss", { instant });
+      this.setAbyssMode("abyss", { instant });
       this.fx?.setHudOnly(true, 3);
       this.fx?.pushFeedSequence([
         { delay: 50, text: "[TRACE] HOP 4/4 :: ROUTE RESOLVED", tone: "crit" },
@@ -1188,7 +1218,7 @@ export class RedzoneDeck {
       this.singleCut = 0;
       this.blackout = false;
 
-      this.abyss.setMode("overload", { instant });
+      this.setAbyssMode("overload", { instant });
       this.fx?.pushFeedLine("[KILL] BREAKER TRIPPING // LINK SEVERED", "crit");
       this.setPageHijack(true, { code: "0x7F3A // ERR", name: "CONNECTION SEVERED" });
 
@@ -1248,7 +1278,7 @@ export class RedzoneDeck {
       this.ruinReady = false;
 
       this.glEngine?.clearHistory();
-      this.abyss.setMode("ruin", { instant });
+      this.setAbyssMode("ruin", { instant });
       this.setPageHijack(true, { code: "● ACTIVE", name: "N.00██ · SEALED" });
       this.sky?.setDarkness(0.98);
       for (const el of [this.rCorrupt, this.rRec, this.rE1, this.rE2, this.enterBtn]) el?.classList.remove("show");
@@ -1360,6 +1390,10 @@ export class RedzoneDeck {
     const holdBoost = this.holding && st === 1 ? this.holdEased : 0;
     this.fx?.setFeedHoldBoost(holdBoost);
 
+    if (!this.abyss) {
+      this.preloadAbyss();
+      return;
+    }
     const srcCanvas = this.abyss.update(dt, this.mx * 2 - 1, this.my * 2 - 1, holdBoost);
     this.glEngine.uploadSource(srcCanvas);
     // 封锁阶段间歇性 1~3 道尖细高亮鞭裂（每 ~0.72s 突然猛抽 120ms，按压拉闸时随蓄力持续拉高）

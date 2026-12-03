@@ -15,7 +15,3 @@
 
 - `web/`：部署到 GitHub Pages（<https://1847905557.github.io/StarsectorModShowcase/>）的沉浸式演示站，见 `web/README.md`。
 
-## git
-
-- 改动用 git 记录。
-- 不进 git：`versions/`（完整版本存档，留在磁盘上）、`dist/`（打包产物，`python -I tools/build.py` 重新生成）、`comps/` 下的截图、`__pycache__`。

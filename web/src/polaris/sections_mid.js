@@ -150,6 +150,7 @@ export class PolarisReelStage {
   jumpToClip(id) {
     if (!this.scrollTarget) return;
     this.audio?.playCue("star_tick");
+    this.reel.arm();
     this.select(id);
     const rect = this.scrollTarget.getBoundingClientRect();
     const targetY = rect.top + window.scrollY + Math.round(rect.height * 0.28);
@@ -580,7 +581,7 @@ export class ArsenalSection {
     if (!box) return;
     box.innerHTML = ARSENAL.map((fam) => {
       const guns = fam.weapons.map((wp) =>
-        `<span class="arm-gun" data-name="${wp.name}"><img src="weapons/${wp.id}.png" width="${wp.w}" height="${wp.h}" alt="${wp.name}"></span>`
+        `<span class="arm-gun" data-name="${wp.name}"><img src="weapons/${wp.id}.png" width="${wp.w}" height="${wp.h}" loading="lazy" decoding="async" alt="${wp.name}"></span>`
       ).join("");
       const defaultWp = fam.weapons[fam.weapons.length - 1]?.name || "";
       const clipId = ARSENAL_CLIP_MAP[fam.en] || "";

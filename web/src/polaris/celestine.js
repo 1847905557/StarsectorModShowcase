@@ -380,6 +380,7 @@ export class CelestineSection {
       audio: this.audio,
       fx: this.fx,
       reducedMotion: this.reducedMotion,
+      onPreload: () => this.deck?.preloadAbyss(),
       onBreach: (opts) => this.unlockRedzone(opts),
       onReset: () => this.lockRedzone(),
     });

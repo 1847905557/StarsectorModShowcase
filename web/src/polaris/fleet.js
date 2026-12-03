@@ -168,7 +168,7 @@ export class FleetSection {
         btn.style.top = `${(by - hh).toFixed(1)}px`;
         btn.style.width = `${w}px`;
         btn.dataset.id = ship.id;
-        btn.innerHTML = `<img src="ships/${ship.id}.png" width="${w}" height="${hh}" alt="${ship.zh}">
+        btn.innerHTML = `<img src="ships/${ship.id}.png" width="${w}" height="${hh}" loading="lazy" decoding="async" alt="${ship.zh}">
           <span class="ln-cap">${ship.pick ? `<i>${ship.pick.no}</i>` : ""}${ship.zh}</span>`;
         this.lineupEl.appendChild(btn);
         items.push({ ship, btn, sx, mcy, rad, w, hh });
@@ -431,6 +431,7 @@ export class FleetSection {
   jumpToReel(id) {
     if (!this.scrollTarget) return;
     this.audio?.playCue("star_tick");
+    this.reel.arm();
     this.selectReel(id);
     const rect = this.scrollTarget.getBoundingClientRect();
     const targetY = rect.top + window.scrollY + Math.round(rect.height * 0.28);

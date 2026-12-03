@@ -4,7 +4,6 @@
 //     进入近两屏稳定互动驻留；阶段切换采用错拍编排，面板采用暗青毛玻璃质感
 import gsap from "gsap";
 import { clamp01, window01 } from "../../core/timeline.js";
-import { LatticeScene } from "../lattice/scene.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
 
 export const SOUNDS = {
@@ -21,7 +20,7 @@ for (const k of ["short", "med", "long"]) SOUNDS[`underlay_${k}`] = [`sounds/tem
 
 export const IMAGES = {
   ship: "ships/tem_crusader.png", lattice: "lattice/tem_all_lattice.png", outline: "lattice/tem_crusader_shield_01.png",
-  bg: "bg/antioch.jpg", hitGlow: "fx/hit_glow.png", exp0: "fx/explosion0.png", exp1: "fx/explosion1.png",
+  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.png", exp0: "fx/explosion0.png", exp1: "fx/explosion1.png",
   exp2: "fx/explosion2.png", ring: "fx/explosion_ring0.png", sq: "fx/particlealpha32sq.png",
 };
 
@@ -56,25 +55,41 @@ export class LatticeSection {
     this.reducedMotion = reducedMotion;
     this.sound = sound;
 
-    const scene = new LatticeScene(this.$(".aperture-frame canvas"), images, {
-      reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onSimEvent(e),
-    });
-    this.scene = scene;
-    window.addEventListener("resize", () => scene.resize());
+    this.scene = null;
+    this.selectedWeapon = WEAPONS[0];
+    window.addEventListener("resize", () => this.scene?.resize());
 
     this.setupWeapons();
     this.setupPhases();
     this.showBeat(this.phase.id, { immediate: true });
+    if (images) this.attachImages(images);
 
     // 点击舰体亲手开火；首次开火后撤除极淡的准星提示圈
     this.fireCue = this.$(".fire-cue");
     this.$(".aperture-frame canvas").addEventListener("pointerdown", (e) => {
-      if (!scene.fireOn) return;
+      if (!this.scene?.fireOn) return;
       this.fireCue?.classList.add("fired");
-      scene.fireAt(e.clientX, e.clientY);
+      this.scene.fireAt(e.clientX, e.clientY);
     });
     this.$("[data-act=priwen]").addEventListener("click", () => this.triggerIfIdle());
     this.$("[data-act=full]").addEventListener("click", () => this.fullBurst());
+  }
+
+  /** 延迟挂载实时晶格 WebGL 舞台（动态拆包 Three.js），避免首屏阻塞 */
+  async attachImages(images) {
+    if (this.scene || this._attaching || !images) return;
+    this._attaching = true;
+    const { LatticeScene } = await import("../lattice/scene.js");
+    if (this.scene) return;
+    this.scene = new LatticeScene(this.$(".aperture-frame canvas"), images, {
+      reducedMotion: this.reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onSimEvent(e),
+    });
+    this.scene.weapon = this.selectedWeapon;
+    this.scene.pressure = this.phase.pressure * this.ui;
+    this.scene.fireOn = this.ui > 0.55;
+    this.updateView();
+    this.scene.resize();
+    this.updateHud();
   }
 
   get open() { return 1; }
@@ -104,18 +119,21 @@ export class LatticeSection {
     this.stage.classList.toggle("armed", ui > 0.55);
 
     this.updateView();
-    this.scene.pressure = this.phase.pressure * ui;
-    this.scene.fireOn = ui > 0.55;
+    if (this.scene) {
+      this.scene.pressure = this.phase.pressure * ui;
+      this.scene.fireOn = ui > 0.55;
 
-    // 完整离开回到顶部时重置护盾状态，不干扰初始画框预览和截图模式
-    if (!this.instant && p <= 0.005 && this.lastP > 0.15) {
-      this.scene.sim.reset();
-      this.scene.shots = [];
+      // 完整离开回到顶部时重置护盾状态，不干扰初始画框预览和截图模式
+      if (!this.instant && p <= 0.005 && this.lastP > 0.15) {
+        this.scene.sim.reset();
+        this.scene.shots = [];
+      }
     }
     this.lastP = p;
   }
 
   updateView() {
+    if (!this.scene) return;
     const o = this.dolly;
     this.scene.setView(FAR[0] + (this.cam[0] - FAR[0]) * o, FAR[1] + (this.cam[1] - FAR[1]) * o);
   }
@@ -180,13 +198,14 @@ export class LatticeSection {
     if (ph === this.phase && !immediate) return;
     this.phase = ph;
     for (const b of this.$(".phases").children) b.setAttribute("aria-pressed", String(b.dataset.id === ph.id));
-    this.scene.pressure = ph.pressure * this.ui;
+    if (this.scene) this.scene.pressure = ph.pressure * this.ui;
     this.autoIn = ph.id === "priwen" ? PRIWEN_DELAY : -1;
     if (ph.id === "fenestra" && !immediate) this.triggerIfIdle();
     this.showBeat(ph.id, { immediate });
   }
 
   triggerIfIdle() {
+    if (!this.scene) return;
     const sim = this.scene.sim;
     if (sim.priwen.state === "charging" || sim.priwenVulnerable() || sim.destroyed) return;
     sim.triggerPriwen();
@@ -197,12 +216,15 @@ export class LatticeSection {
     const ph = PHASES.find((x) => x.id === params.get("phase"));
     if (ph) { this.select(ph, { immediate: true }); this.cam = [...ph.cam]; }
     else this.showBeat(this.phase.id, { immediate: true });
-    this.scene.sim.flux = Number(params.get("flux") || 0) * this.scene.sim.ship.maxFlux;
-    if (params.has("full")) this.fullBurst();
-    this.scene.resize();
+    if (this.scene) {
+      this.scene.sim.flux = Number(params.get("flux") || 0) * this.scene.sim.ship.maxFlux;
+      if (params.has("full")) this.fullBurst();
+      this.scene.resize();
+    }
   }
 
   frame(dt) {
+    if (!this.scene) return;
     const e = 1 - Math.exp(-dt * 5);
     this.cam[0] += (this.phase.cam[0] - this.cam[0]) * e;
     this.cam[1] += (this.phase.cam[1] - this.cam[1]) * e;
@@ -216,6 +238,7 @@ export class LatticeSection {
   }
 
   fullBurst() {
+    if (!this.scene) return;
     const sim = this.scene.sim;
     if (sim.priwen.state === "charging" || sim.priwenVulnerable() || sim.destroyed) return;
     sim.setFlux(1);
@@ -255,10 +278,11 @@ export class LatticeSection {
       b.type = "button";
       b.className = `opt ${w.type.toLowerCase()}`;
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String(w === this.scene.weapon));
+      b.setAttribute("aria-checked", String(w === this.selectedWeapon));
       b.innerHTML = `<i>${TYPE_LABEL[w.type]}</i><span>${WEAPON_NAME[w.id] ?? w.name}</span>`;
       b.addEventListener("click", () => {
-        this.scene.weapon = w;
+        this.selectedWeapon = w;
+        if (this.scene) this.scene.weapon = w;
         for (const o of box.children) o.setAttribute("aria-checked", String(o === b));
       });
       box.appendChild(b);
@@ -266,6 +290,7 @@ export class LatticeSection {
   }
 
   updateHud() {
+    if (!this.scene) return;
     const $ = this.$, sim = this.scene.sim, s = sim.ship, p = sim.priwen;
     const dead = sim.destroyed;
     const open = !dead && sim.priwenVulnerable();

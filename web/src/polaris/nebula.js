@@ -23,21 +23,34 @@ export class NebulaStage {
     this.layers = new Map();
     for (const el of root.querySelectorAll("[data-neb]")) {
       const id = el.dataset.neb;
-      this.layers.set(id, {
+      const bg = el.dataset.bg || "";
+      const layer = {
         id,
         el,
+        bg,
+        bgLoaded: false,
         curOp: 0,
         tgtOp: 0,
         curY: 0,
         tgtY: 0,
         curScale: 1,
         tgtScale: 1,
-      });
+      };
+      this.layers.set(id, layer);
+      if (id === "cover") this.ensureBg(layer);
     }
     this.zones = [];
     this.coverIntroOp = 0; // 由封面开场时间轴驱动（0 → 0.42）
     this.coverIntroScale = 1.06;
     this.manual = false;
+  }
+
+  /** 按需挂载该星云层的背景图，避免首屏并发下载全部深空星云（用 document.baseURI 解析绝对地址，避免被打包 CSS 路径偏移） */
+  ensureBg(L) {
+    if (!L || L.bgLoaded || !L.bg) return;
+    L.bgLoaded = true;
+    const abs = new URL(L.bg, document.baseURI).href;
+    L.el.style.setProperty("--nb-img", `url("${abs}")`);
   }
 
   /** 注册各章节对应的固定星云淡入淡出区间（基于文档实时坐标，兼容所有屏幕高度） */
@@ -83,6 +96,7 @@ export class NebulaStage {
 
       // 常规章节进度：p=0 表示章节顶部刚到达视口底部，p=1 表示章节底部离开视口顶部
       const p = (sy + vh - top) / (h + vh);
+      if (p > -0.4 && p < 1.35) this.ensureBg(L);
       const env = envelope(p, z.in0, z.in1, z.out0, z.out1);
       if (env > L.tgtOp / Math.max(1e-4, z.maxOp)) {
         L.tgtOp = env * z.maxOp;
@@ -98,6 +112,7 @@ export class NebulaStage {
     this.manual = true;
     for (const L of this.layers.values()) {
       const hit = L.id === id;
+      if (hit) this.ensureBg(L);
       L.curOp = L.tgtOp = hit ? opacity : 0;
       L.curY = L.tgtY = hit ? y : 0;
       L.curScale = L.tgtScale = hit ? scale : 1;

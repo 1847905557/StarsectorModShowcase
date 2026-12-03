@@ -64,7 +64,12 @@ export async function setupKV(root, { gsap, ScrollTrigger, topbar }) {
   if (topbar) tl.to(topbar, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 1.38);
   if (cue) tl.to(cue, { opacity: 1, duration: 0.7, ease: "power2.out" }, 1.55);
 
-  await Promise.all([...root.querySelectorAll("img")].map(decode));
+  // 仅等待首帧核心层（base + cross），并设 900ms 兜底超时；次要层（hero 在 t=1.25s 才淡入）绝不卡死开场动画
+  const keyImgs = [L("base"), L("cross")].filter(Boolean);
+  await Promise.race([
+    Promise.all(keyImgs.map(decode)),
+    new Promise((r) => setTimeout(r, 900)),
+  ]);
 
   // 滚动转场（KV 165vh，#overview margin-top -70vh）：
   //   0–0.42：标题、页脚与下拉提示柔和退场

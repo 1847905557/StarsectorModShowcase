@@ -167,6 +167,7 @@ export class EngageSection {
 
   capture(params) {
     this.instant = true;
+    this.reel.arm();
     const arm = params?.get("arm");
     if (arm && ARMS.some((a) => a.id === arm)) this.select(arm, { immediate: true });
     else {

@@ -12,13 +12,13 @@
 
 <div class="nebula-stage" id="nebula-stage" aria-hidden="true">
   <div class="nb-void"></div>
-  <div class="nb-layer nb-cover" data-neb="cover"></div>
-  <div class="nb-layer nb-arrival" data-neb="arrival"></div>
-  <div class="nb-layer nb-fleet" data-neb="fleet"></div>
-  <div class="nb-layer nb-traits" data-neb="traits"></div>
-  <div class="nb-layer nb-system" data-neb="system"></div>
-  <div class="nb-layer nb-celestine" data-neb="celestine"></div>
-  <div class="nb-layer nb-credits" data-neb="credits"></div>
+  <div class="nb-layer nb-cover" data-neb="cover" data-bg="bg/background.webp"></div>
+  <div class="nb-layer nb-arrival" data-neb="arrival" data-bg="nebula/vista_arrival.webp"></div>
+  <div class="nb-layer nb-fleet" data-neb="fleet" data-bg="nebula/vista_fleet.webp"></div>
+  <div class="nb-layer nb-traits" data-neb="traits" data-bg="nebula/vista_traits.webp"></div>
+  <div class="nb-layer nb-system" data-neb="system" data-bg="nebula/vista_arrival.webp"></div>
+  <div class="nb-layer nb-celestine" data-neb="celestine" data-bg="nebula/vista_celestine.webp"></div>
+  <div class="nb-layer nb-credits" data-neb="credits" data-bg="bg/background.webp"></div>
 </div>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -40,7 +40,7 @@
   <section class="cover" id="cover">
     <div class="cover-stage">
       <canvas class="armillary" aria-hidden="true"></canvas>
-      <img class="cover-crest" src="faction/crest.png" alt="北极星之首徽记">
+      <img class="cover-crest" src="faction/crest.png" fetchpriority="high" decoding="async" alt="北极星之首徽记">
       <div class="cover-title">
         <h1>北极星之首</h1>
         <div class="latin">Polaris Prime</div>
@@ -161,7 +161,7 @@
             <circle class="keel-range-ring" cx="60" cy="60" r="44" stroke="#8fdcef" stroke-opacity="0" stroke-width=".9" fill="none" stroke-dasharray="3 4"/>
             <path d="M60 16 L60 10 M104 60 L110 60 M60 104 L60 110 M16 60 L10 60" stroke="#cfeaf3" stroke-opacity=".45" stroke-width=".8"/>
           </svg>
-          <img src="icons/hullmods/PLSP_celestine_keel.png" width="56" height="56" alt="天青素龙骨">
+          <img loading="lazy" decoding="async" src="icons/hullmods/PLSP_celestine_keel.png" width="56" height="56" alt="天青素龙骨">
         </div>
         <div class="keel-body">
           <h4>天青素龙骨</h4>
@@ -246,7 +246,7 @@
           </div>
           <div class="fl-text">
             <div class="fl-head">
-              <img src="icons/hullmods/PLSP_core_synchronizer.png" width="36" height="36" alt="">
+              <img loading="lazy" decoding="async" src="icons/hullmods/PLSP_core_synchronizer.png" width="36" height="36" alt="">
               <div><div class="latin">Mechanic</div><h4>晶格颤振</h4></div>
             </div>
             <p class="fl-lede">深埋于船体之中的不稳定共振能量。<br>越是积累，便离粉碎的边界线越近。</p>
@@ -259,27 +259,27 @@
         <div class="mechs">
           <svg class="art net" width="1080" height="620" viewBox="0 0 1080 620" aria-hidden="true"></svg>
           <div class="mech">
-            <div class="mech-ico"><img src="icons/hullmods/PLSP_twinkle_modulator.png" width="40" height="40" alt=""></div>
+            <div class="mech-ico"><img loading="lazy" decoding="async" src="icons/hullmods/PLSP_twinkle_modulator.png" width="40" height="40" alt=""></div>
             <div><div class="latin">Hullmod</div><h4>星辉调频器</h4><p>与附近同样装配它的友舰组成幅能网络，自动同步软幅能。还可与星辉分流器配合。</p></div>
           </div>
           <div class="mech">
-            <div class="mech-ico"><img src="icons/hullmods/PLSP_starlight_calibrator.png" width="40" height="40" alt=""></div>
+            <div class="mech-ico"><img loading="lazy" decoding="async" src="icons/hullmods/PLSP_starlight_calibrator.png" width="40" height="40" alt=""></div>
             <div><div class="latin">Hullmod</div><h4>星核校准器</h4><p>全场每一艘装配它的友舰，都将为所有同类缩短战术系统冷却。于是战斗如同魔法一般。</p></div>
           </div>
           <div class="mech">
-            <div class="mech-ico"><img src="icons/hullsys/PLSP_shell_area.png" width="40" height="40" alt=""></div>
+            <div class="mech-ico"><img loading="lazy" decoding="async" src="icons/hullsys/PLSP_shell_area.png" width="40" height="40" alt=""></div>
             <div><div class="latin">Ship System</div><h4>护盾壳层配送器</h4><p>谱斑以自身为圆心，为周围友舰的护盾分担压力。它的火力则暂时由友舰代为输出。</p></div>
           </div>
           <div class="mech">
-            <div class="mech-ico"><img src="icons/hullsys/PLSP_event_disturb.png" width="40" height="40" alt=""></div>
+            <div class="mech-ico"><img loading="lazy" decoding="async" src="icons/hullsys/PLSP_event_disturb.png" width="40" height="40" alt=""></div>
             <div><div class="latin">Ship System</div><h4>事件扰断</h4><p>光锥为一艘友舰套上屏障，抹除迎面而来的弹幕，让它能暂时免受绝大多数威胁。</p></div>
           </div>
           <div class="mech">
-            <div class="mech-ico"><img src="icons/hullsys/PLSP_repair_link.png" width="40" height="40" alt=""></div>
+            <div class="mech-ico"><img loading="lazy" decoding="async" src="icons/hullsys/PLSP_repair_link.png" width="40" height="40" alt=""></div>
             <div><div class="latin">Ship System</div><h4>界线链接</h4><p>视界线把战机视为舰船的延伸，为所有联队持续回复结构与装甲，并卸去其幅能。</p></div>
           </div>
           <div class="mech">
-            <div class="mech-ico"><img src="icons/hullsys/PLSP_time_disturb.png" width="40" height="40" alt=""></div>
+            <div class="mech-ico"><img loading="lazy" decoding="async" src="icons/hullsys/PLSP_time_disturb.png" width="40" height="40" alt=""></div>
             <div><div class="latin">Ship System</div><h4>时流干扰</h4><p>象限将周围所有敌舰的时流骤降至三分之一，让它们在短时间内无法抵抗友舰的攻击。</p></div>
           </div>
         </div>
@@ -341,7 +341,7 @@
         <h2>北天极学院</h2>
         <p>被一些人称之为军事理论的圣地。</p>
       </header>
-      <div class="banner"><img src="planets/academy.jpg" width="2274" height="1140" alt="北天极学院"></div>
+      <div class="banner"><img loading="lazy" decoding="async" src="planets/academy.webp" width="2274" height="1140" alt="北天极学院"></div>
       <div class="ac-intro">
         <div class="prose">
           <p>位于北极星境内最大殖民地的学院暂不向你本人敞开大门，但你的副官可以前往进修。所获得的特质点数，将用于逐渐填充一张特质树。</p>
@@ -399,7 +399,7 @@
               <path d="M502.8 117.9 A330 330 0 0 1 502.8 542.1" stroke="#cfeaf3" stroke-opacity=".10" stroke-width=".8" fill="none"/>
             </g>
           </svg>
-          <img src="people/athea_half.png" width="543" height="671" alt="Skia Athea">
+          <img loading="lazy" decoding="async" src="people/athea_half.webp" width="543" height="671" alt="Skia Athea">
         </div>
         <div class="st-text">
           <div class="name">SKIA ATHEA</div>
@@ -409,17 +409,17 @@
             <p>而这只是一段<em>故事</em>的开始。</p>
           </div>
           <div class="faces" aria-label="Skia Athea 表情差分">
-            <button type="button" data-mood="relaxed" aria-label="放松" aria-pressed="true"><img src="people/PLSP_athea_relaxed.png" width="64" height="64" alt=""><span>放松</span></button>
-            <button type="button" data-mood="thinking" aria-label="思索" aria-pressed="false"><img src="people/PLSP_athea_thinking.png" width="64" height="64" alt=""><span>思索</span></button>
-            <button type="button" data-mood="closed" aria-label="闭目" aria-pressed="false"><img src="people/PLSP_athea_closed.png" width="64" height="64" alt=""><span>闭目</span></button>
-            <button type="button" data-mood="sad" aria-label="低落" aria-pressed="false"><img src="people/PLSP_athea_sad.png" width="64" height="64" alt=""><span>低落</span></button>
+            <button type="button" data-mood="relaxed" aria-label="放松" aria-pressed="true"><img loading="lazy" decoding="async" src="people/PLSP_athea_relaxed.png" width="64" height="64" alt=""><span>放松</span></button>
+            <button type="button" data-mood="thinking" aria-label="思索" aria-pressed="false"><img loading="lazy" decoding="async" src="people/PLSP_athea_thinking.png" width="64" height="64" alt=""><span>思索</span></button>
+            <button type="button" data-mood="closed" aria-label="闭目" aria-pressed="false"><img loading="lazy" decoding="async" src="people/PLSP_athea_closed.png" width="64" height="64" alt=""><span>闭目</span></button>
+            <button type="button" data-mood="sad" aria-label="低落" aria-pressed="false"><img loading="lazy" decoding="async" src="people/PLSP_athea_sad.png" width="64" height="64" alt=""><span>低落</span></button>
           </div>
           <div class="face-comms" aria-live="polite"></div>
         </div>
       </div>
       <div class="lines arcq"></div>
       <div class="cast">
-        <img src="people/PLSP_great.png" width="96" height="96" alt="Great">
+        <img loading="lazy" decoding="async" src="people/PLSP_great.png" width="96" height="96" alt="Great">
         <div>
           <h4>GREAT</h4>
           <p>莫诺科远洋公司的船员，对黄金有着异乎寻常的执着。她会为你打理一些……理财产品。</p>
@@ -440,7 +440,7 @@
         </header>
         <div class="specimen">
           <canvas class="tesseract-canvas" width="600" height="600" aria-label="四维超立方体 {4,3,3}"></canvas>
-          <img src="icons/celestine.png" width="96" height="96" alt="天青素">
+          <img loading="lazy" decoding="async" src="icons/celestine.png" width="96" height="96" alt="天青素">
         </div>
         <div class="prose">
           <p>天青素是北极星独家掌握的加工材料，按工艺分为粗加工与精加工两类。</p>
@@ -481,12 +481,12 @@
 
         <div class="rz-anomalies">
           <div class="silhouettes">
-            <figure class="threat t1" data-tier="1" data-quote="“……近地轨道，陨石带，甚至哪怕稍微浓一点的尘埃团……”"><div class="th-img"><img src="celestite/PLSC_monoclinic_a.png" width="26" height="32" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>UNINDEXED</small></figcaption></figure>
-            <figure class="threat t2" data-tier="2" data-quote="“……在两条常规战线那么宽的距离之外就让你的盖格计数器爆掉。”"><div class="th-img"><img src="celestite/PLSC_anorthic.png" width="56" height="50" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>UNINDEXED</small></figcaption></figure>
-            <figure class="threat t3" data-tier="3" data-quote="“……你必须在一眨眼的功夫里处理掉那个能直接报废一艘战列舰的小亮点。”"><div class="th-img"><img src="celestite/PLSC_trigonal.png" width="108" height="82" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>SIGNAL DRIFT</small></figcaption></figure>
-            <figure class="threat t4" data-tier="4" data-quote="“……威胁度已经远超常规战列巡洋舰，千万不要在不具备射程优势时接触。”"><div class="th-img"><img class="ghost" src="celestite/PLSC_hexagonal.png" width="86" height="146" alt=""><img src="celestite/PLSC_hexagonal.png" width="86" height="146" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>OPTICAL LOSS</small></figcaption></figure>
-            <figure class="threat t5" data-tier="5" data-quote="“……我们曾以为这种辅助型单位应该提前收拾掉，但事实证明错了。”"><div class="th-img"><img class="ghost" src="celestite/PLSC_cubic.png" width="181" height="174" alt=""><img src="celestite/PLSC_cubic.png" width="181" height="174" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>PHASE BLUR</small></figcaption></figure>
-            <figure class="threat t6" data-tier="6" data-quote="“……能用来交代后事的时间也只剩五分钟了。全舰队武器充能，准备接敌！”"><div class="th-img"><img class="ghost" src="celestite/PLSC_octachoronal.png" width="167" height="244" alt=""><img class="ghost g2" src="celestite/PLSC_octachoronal.png" width="167" height="244" alt=""><img src="celestite/PLSC_octachoronal.png" width="167" height="244" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small class="crit">UNRESOLVABLE</small></figcaption></figure>
+            <figure class="threat t1" data-tier="1" data-quote="“……近地轨道，陨石带，甚至哪怕稍微浓一点的尘埃团……”"><div class="th-img"><img loading="lazy" decoding="async" src="celestite/PLSC_monoclinic_a.png" width="26" height="32" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>UNINDEXED</small></figcaption></figure>
+            <figure class="threat t2" data-tier="2" data-quote="“……在两条常规战线那么宽的距离之外就让你的盖格计数器爆掉。”"><div class="th-img"><img loading="lazy" decoding="async" src="celestite/PLSC_anorthic.png" width="56" height="50" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>UNINDEXED</small></figcaption></figure>
+            <figure class="threat t3" data-tier="3" data-quote="“……你必须在一眨眼的功夫里处理掉那个能直接报废一艘战列舰的小亮点。”"><div class="th-img"><img loading="lazy" decoding="async" src="celestite/PLSC_trigonal.png" width="108" height="82" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>SIGNAL DRIFT</small></figcaption></figure>
+            <figure class="threat t4" data-tier="4" data-quote="“……威胁度已经远超常规战列巡洋舰，千万不要在不具备射程优势时接触。”"><div class="th-img"><img loading="lazy" decoding="async" class="ghost" src="celestite/PLSC_hexagonal.png" width="86" height="146" alt=""><img loading="lazy" decoding="async" src="celestite/PLSC_hexagonal.png" width="86" height="146" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>OPTICAL LOSS</small></figcaption></figure>
+            <figure class="threat t5" data-tier="5" data-quote="“……我们曾以为这种辅助型单位应该提前收拾掉，但事实证明错了。”"><div class="th-img"><img loading="lazy" decoding="async" class="ghost" src="celestite/PLSC_cubic.png" width="181" height="174" alt=""><img loading="lazy" decoding="async" src="celestite/PLSC_cubic.png" width="181" height="174" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small>PHASE BLUR</small></figcaption></figure>
+            <figure class="threat t6" data-tier="6" data-quote="“……能用来交代后事的时间也只剩五分钟了。全舰队武器充能，准备接敌！”"><div class="th-img"><img loading="lazy" decoding="async" class="ghost" src="celestite/PLSC_octachoronal.png" width="167" height="244" alt=""><img loading="lazy" decoding="async" class="ghost g2" src="celestite/PLSC_octachoronal.png" width="167" height="244" alt=""><img loading="lazy" decoding="async" src="celestite/PLSC_octachoronal.png" width="167" height="244" alt=""></div><figcaption><span class="redact" style="width:3.2em"></span><small class="crit">UNRESOLVABLE</small></figcaption></figure>
           </div>
           <svg class="rz-broken-arc" viewBox="0 0 920 38" aria-hidden="true">
             <path d="M24 30 Q210 10 356 8" stroke="#8fdcef" stroke-opacity=".28" stroke-width=".7" fill="none" stroke-linecap="round"/>
@@ -546,7 +546,7 @@
                 </g>
               </svg>
               <div class="silhouettes">
-                <figure data-sanctum="collector"><img src="celestite/PLSP_brawler.png" width="101" height="58" alt=""><figcaption><span class="redact" style="width:2.2em"></span><small>PCX</small></figcaption></figure>
+                <figure data-sanctum="collector"><img loading="lazy" decoding="async" src="celestite/PLSP_brawler.png" width="101" height="58" alt=""><figcaption><span class="redact" style="width:2.2em"></span><small>PCX</small></figcaption></figure>
               </div>
             </div>
             <div class="unknown">"……但这依然代表 天极之壁 对于人类英雄的尊敬与礼赞。虽然，这片星域内几乎无人能认出<span class="redact" style="width:5.5em"></span>。"</div>
@@ -570,8 +570,8 @@
                 <path class="sov-arc-r" d="M402 74 A138 138 0 0 1 516 282" stroke="#e4cfa0" stroke-opacity=".12" stroke-width=".75" fill="none" stroke-linecap="round"/>
               </svg>
               <div class="silhouettes">
-                <figure data-sanctum="sov-l"><img src="celestite/PLSP_se.png" width="125" height="128" alt=""><figcaption><span class="redact" style="width:3.2em"></span><small>N.00xxxx</small></figcaption></figure>
-                <figure data-sanctum="sov-r"><img src="celestite/PLSP_chiunglou.png" width="215" height="299" alt=""><figcaption><span class="redact" style="width:2.2em"></span><small>N.00xxxx</small></figcaption></figure>
+                <figure data-sanctum="sov-l"><img loading="lazy" decoding="async" src="celestite/PLSP_se.png" width="125" height="128" alt=""><figcaption><span class="redact" style="width:3.2em"></span><small>N.00xxxx</small></figcaption></figure>
+                <figure data-sanctum="sov-r"><img loading="lazy" decoding="async" src="celestite/PLSP_chiunglou.png" width="215" height="299" alt=""><figcaption><span class="redact" style="width:2.2em"></span><small>N.00xxxx</small></figcaption></figure>
               </div>
             </div>
             <div class="unknown">"唯一的共识是，所有关于<span class="redact" style="width:2.2em"></span>-级的讨论都会在某个默契的时刻戛然而止。"</div>
@@ -627,7 +627,7 @@
     </div>
     <div class="closing">
       <canvas class="closing-trails" width="1080" height="720" aria-hidden="true"></canvas>
-      <img src="faction/crest.png" alt="北极星之首徽记">
+      <img loading="lazy" decoding="async" src="faction/crest.png" alt="北极星之首徽记">
       <p>于是，星就此复归</p>
     </div>
   </section>

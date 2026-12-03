@@ -39,17 +39,17 @@ svg text.mono { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14
 .nb-cover {
   background:
     radial-gradient(ellipse 44% 34% at 50% 34%, rgba(110, 210, 240, .12), transparent 72%),
-    url("/polaris/bg/background.jpg") center 28% / cover no-repeat; }
-.nb-arrival { background: url("/polaris/nebula/vista_arrival.jpg") center center / cover no-repeat; }
-.nb-fleet { background: url("/polaris/nebula/vista_fleet.jpg") center 42% / cover no-repeat; }
-.nb-traits { background: url("/polaris/nebula/vista_traits.jpg") center 46% / cover no-repeat; }
+    var(--nb-img, none) center 28% / cover no-repeat; }
+.nb-arrival { background: var(--nb-img, none) center center / cover no-repeat; }
+.nb-fleet { background: var(--nb-img, none) center 42% / cover no-repeat; }
+.nb-traits { background: var(--nb-img, none) center 46% / cover no-repeat; }
 .nb-system::before { content: ""; position: absolute; inset: 0;
-  background: url("/polaris/nebula/vista_arrival.jpg") center 46% / cover no-repeat; transform: scaleX(-1); }
-.nb-celestine { background: url("/polaris/nebula/vista_celestine.jpg") center 40% / cover no-repeat; }
+  background: var(--nb-img, none) center 46% / cover no-repeat; transform: scaleX(-1); }
+.nb-celestine { background: var(--nb-img, none) center 40% / cover no-repeat; }
 .nb-credits {
   background:
     radial-gradient(ellipse 46% 36% at 50% 62%, rgba(110, 210, 240, .11), transparent 72%),
-    url("/polaris/bg/background.jpg") center 42% / cover no-repeat; }
+    var(--nb-img, none) center 42% / cover no-repeat; }
 
 #sky { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 main.polaris-main { position: relative; }
@@ -242,7 +242,18 @@ canvas.schematic { position: absolute; inset: 0; width: 100%; height: 100%; disp
   object-fit: cover; opacity: 0; transform: scale(1.018); pointer-events: none;
   transition: opacity .34s cubic-bezier(.22, 1, .36, 1), transform .55s cubic-bezier(.22, 1, .36, 1);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%); mask-image: linear-gradient(90deg, transparent 0%, #000 24%); }
-.aperture-media video.reel.on { opacity: 1; transform: scale(1); }
+.aperture-media video.reel.on,
+.aperture-media video.reel.has-poster { opacity: 1; transform: scale(1); }
+.aperture-frame.is-loading::after {
+  content: ""; position: absolute; left: 6vw; right: 6vw; bottom: 5.5vh; height: 1px; z-index: 6; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(143, 220, 239, .85) 50%, transparent 100%);
+  animation: reel-scan 1.15s ease-in-out infinite;
+}
+@keyframes reel-scan {
+  0% { transform: scaleX(.18) translateX(-180%); opacity: .35; }
+  50% { transform: scaleX(.42) translateX(0%); opacity: .95; }
+  100% { transform: scaleX(.18) translateX(180%); opacity: .35; }
+}
 .aperture-stage.reel-on canvas.schematic { opacity: 0; }
 
 .aperture-vignette { position: absolute; inset: 0; pointer-events: none;
