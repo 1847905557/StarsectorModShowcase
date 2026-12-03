@@ -281,7 +281,7 @@ def arsenal() -> str:
 {layers("arsenal")}  {chapter("IV", "Arsenal", "炮口与发射台", "相似，但不总是相同。", "l")}
   {arsenal_block()}
   <div class="shots" data-cut>{shot("arsenal_01.jpg", "追迹", "阵列追迹 PD", "wide")}</div>
-  <div class="shots two" data-cut>{shot("arsenal_02.jpg", "曲线弹道", "激发管")}{shot("arsenal_03.jpg", "碎片风暴", "碎晶重炮")}</div>
+  <div class="shots two" data-cut>{shot("arsenal_02.jpg", "曲线弹道", "拓扑态激发管")}{shot("arsenal_03.jpg", "碎片风暴", "碎晶重炮")}</div>
 </section>'''
 
 
@@ -369,7 +369,7 @@ def traits() -> str:
     </div>
   </div>
   <div class="mechs" data-cut>{network_art()}{mech_html}</div>
-  <div class="shots two" data-cut>{shot("flutter_01.jpg", "满层颤振", "舰体表面的电弧")}{shot("formation_01.jpg", "幅能网络", "星辉调频器")}</div>
+  <div class="shots two" data-cut>{shot("flutter_01.jpg", "颤振崩解", "崩解冲击枪 · 颤振引爆")}{shot("formation_01.jpg", "幅能网络", "星辉调频器")}</div>
 </section>'''
 
 

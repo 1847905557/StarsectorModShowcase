@@ -1,9 +1,9 @@
 // 公共实录视频引擎（Polaris 与 Templars 共用，位于 core/）：
 //   · 直接播放原生 2K60（2560×1440）VP9 WebM（<dir><id>.webm）+ 原生 2K 首帧 WebP（<dir><id>.webp）
-//   · 附加版本参数 ?v=2k 彻底穿透旧缓存，确保浏览器绝不命中历史 1080p 缓存
+//   · 附加版本参数 ?v=2k4 彻底穿透旧缓存，确保浏览器绝不命中历史 1080p 缓存
 //   · T=0 零抢跑：仅在视口临近（rootMargin 900px）、激活或用户主动跳转时拉取
 //   · 看当前、预热下一段：当前片段稳定可播后，低优先级静默预热同舞台下一段（内存 Blob 缓存），切 Tab 0ms 秒播
-const MEDIA_VER = "v=2k";
+const MEDIA_VER = "v=2k4";
 
 export class Reel {
   /**
