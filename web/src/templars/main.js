@@ -2,7 +2,7 @@
 //   · 首屏核心包仅含：主 KV、纸面排版线条、档案编辑部显影与顶栏标尺（零章节逻辑、零 Reel、零 Three.js）
 //   · 四大交互章节（contact / engage / lattice / crusade）随滚动临近（提前 1400px）或跳转点击按需动态 import()
 //   · 实录视频与 WebGL 贴图各自二次按需挂载，确保首屏毫秒级起播、跨网零堵塞
-import "../../../TemplarsShowcase/src/av.css";
+import "../../../posters/templars/src/av.css";
 import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
 import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
@@ -30,7 +30,7 @@ const CHAPTERS = [
   { id: "end", num: "V", code: "档案终卷", name: "通报完毕" },
 ];
 
-// 共享图片缓存：contact 与 lattice 共用的背景/粒子/晶格贴图全局只下载一次
+// 共享图片缓存：供 lattice WebGL 舞台按需加载贴图，避免重复下载
 const IMAGE_CACHE = new Map();
 function loadCachedImage(url) {
   let p = IMAGE_CACHE.get(url);

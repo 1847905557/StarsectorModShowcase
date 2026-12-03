@@ -15,7 +15,7 @@ const GRAY = "#606d75";
 const NUM = ["I", "II", "III"];
 const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;
 
-// 精确取自 PolarisShowcase/tools/calc_index.py 的每部署点折算指数（中线技术 = 100）
+// 精确取自 posters/polaris/tools/data/doctrine.py 的每部署点折算指数（中线技术 = 100）
 const RADAR_DATA = {
   "低端技术": { cap: 82, dis: 70, ratio: 91, armor: 144, spd: 98 },
   "中线技术": { cap: 100, dis: 100, ratio: 100, armor: 100, spd: 100 },

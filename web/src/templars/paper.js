@@ -1,4 +1,4 @@
-// 信纸背景线束：沿用静态详情页的纸面语言（TemplarsShowcase/src/style.css、tools/make_bg.py）
+// 信纸背景线束：沿用静态详情页的纸面语言（posters/templars/src/style.css、tools/make_bg.py）
 //   · 深青黑底 + 纸纹颗粒，两侧纸边压暗
 //   · 背景线束：只走竖线与 45° 斜线；左侧三线一束、右侧主线 + 细伴线；按视口实际像素生成，45° 不会被拉伸
 

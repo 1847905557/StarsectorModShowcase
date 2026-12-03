@@ -1,5 +1,5 @@
 // 00 封面 · 孤星启明：实时 3D 投影浑天仪 + 9 重拱点进动椭圆 + 倾斜运行轨道 + 长曝光星轨
-// 几何参数与静态版 PolarisShowcase/tools/v2geom.py 保持一致，全部实时投影绘制，支持缓慢自转、鼠标 3D 倾角视差与开场逐层描线。
+// 几何参数与静态版 posters/polaris/tools/render/geometry.py 保持一致，全部实时投影绘制，支持缓慢自转、鼠标 3D 倾角视差与开场逐层描线。
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01 } from "../core/timeline.js";

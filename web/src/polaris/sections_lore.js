@@ -8,7 +8,7 @@ const LINE = "#cfeaf3";
 const LINE_RGB = "207, 234, 243";
 const CYAN_RGB = "143, 220, 239";
 
-// 与静态版 PolarisShowcase/tools/gen_full.py 完全一致的真实轨道次序与文案
+// 与静态版 posters/polaris/tools/generate.py 完全一致的真实轨道次序与文案
 const PLANETS = [
   { key: "veles", name: "Veles", tag: "星系关隘", desc: "Triglav 星系的关隘。高空的拉锯战与低空的轰炸，已在它的表面留下了无法抹除的痕迹。", x: 800, y: 210, dm: 170, side: "l", orbitIdx: 0 },
   { key: "perun", name: "Perun", tag: "北极星首府", desc: "拥有脆弱生物圈的行星，运行在几条小行星带之间。独特的位置造就了它近乎完美的自然星际防御能力。", x: 262, y: 600, dm: 236, side: "r", orbitIdx: 1 },

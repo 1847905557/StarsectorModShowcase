@@ -4,7 +4,7 @@
 import gsap from "gsap";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { Reel } from "../../core/reel.js";
-import { HULLS } from "../gallery/hulls.js";
+import { HULLS } from "../hulls.js";
 
 // 实录的音效提示点（秒，从录像开头算），按 2K 实录逐帧画面校准到 0.05–0.1 秒
 const CUES = {
@@ -40,21 +40,14 @@ export const SOUNDS = {
   lance: S("tem_lancelot_fire"), holyCharge: S("tem_holycharge_charge"), holyGo: S("tem_holycharge_activate"),
   drone: S("tem_interdictordrone_launch"), excalCharge: S("tem_excaliburdrive_charge"), excalBlast: S("tem_excaliburdrive_blast"),
 };
-export const IMAGES = {
-  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.webp", lattice: "lattice/tem_all_lattice.webp",
-  exp0: "fx/explosion0.webp", exp1: "fx/explosion1.webp", exp2: "fx/explosion2.webp", ring: "fx/explosion_ring0.webp",
-  sq: "fx/particlealpha32sq.webp", lanceFringe: "fx/tem_lancelotfringe.webp", lanceCore: "fx/tem_lancelotcore.webp",
-  shield: "fx/shields256.webp", shieldRing: "fx/shields256ring.webp",
-  dominator: "ships/dominator.webp", enforcer: "ships/enforcer.webp", tem_drone_interdictor: "ships/tem_drone_interdictor.webp",
-};
-for (const h of HULLS) IMAGES[h.id] = `ships/${h.id}.webp`;
+export const IMAGES = {};
 
 const FOCUS = HULLS.map((h) => h.id);
 
 const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;
 
 export class ContactSection {
-  constructor(root, images, { sound, reducedMotion }) {
+  constructor(root, _images, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
     this.scrollTarget = this.$(".aperture-wrap");
@@ -64,8 +57,6 @@ export class ContactSection {
     this.sound = sound;
     this.reducedMotion = reducedMotion;
 
-    this.scene = null;
-    window.addEventListener("resize", () => this.scene?.resize());
     this.reel = new Reel(this.$(".aperture-frame video"), {
       dir: "video/", cues: CUES, order: FOCUS, onCue: (name) => this.sound.play(name),
     });
@@ -79,24 +70,7 @@ export class ContactSection {
 
     this.buildBeats();
     this.setupPicker();
-    if (images) this.attachImages(images);
     this.select(FOCUS[0], { immediate: true });
-  }
-
-  /** 延迟挂载 WebGL 备用推演舞台（动态拆包 Three.js），避免首屏阻塞下载 570 KB JS + 20 张贴图 */
-  async attachImages(images) {
-    if (this.scene || this._attaching || !images) return;
-    this._attaching = true;
-    const { GalleryScene } = await import("../gallery/scene.js");
-    if (this.scene) return;
-    this.scene = new GalleryScene(this.$(".aperture-frame canvas"), images, {
-      reducedMotion: this.reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onEvent(e),
-    });
-    if (this.instant) {
-      this.scene.resize();
-      this.scene.instant = true;
-    }
-    if (this.focus) this.scene.setFocus(this.focus);
   }
 
   /** 视口出现即保持运行，使画框在扩张前就有鲜活的实录画面 */
@@ -190,7 +164,6 @@ export class ContactSection {
   }
 
   show(id) {
-    this.scene?.setFocus(id);
     this.shown = id;
     if (this.reel.ok[id] === false) this.stage.classList.remove("reel-on");
     this.reel.show(id).then((good) => {
@@ -201,8 +174,6 @@ export class ContactSection {
   capture(params) {
     this.instant = true;
     this.reel.arm();
-    this.scene?.resize();
-    if (this.scene) this.scene.instant = true;
     const ship = params?.get("ship");
     if (ship && FOCUS.includes(ship)) this.select(ship, { immediate: true });
     else {
@@ -216,7 +187,7 @@ export class ContactSection {
     }
   }
 
-  frame(dt) {
+  frame() {
     if (this.stage.classList.contains("reel-on")) {
       this.reel.tick();
       if (this.reelBar) {
@@ -224,9 +195,8 @@ export class ContactSection {
         const prog = d > 0 ? clamp01(this.reel.el.currentTime / d) : 0;
         this.reelBar.style.transform = `scaleX(${prog.toFixed(4)})`;
       }
-    } else {
-      this.scene?.frame(dt);
-      if (this.reelBar) this.reelBar.style.transform = "scaleX(0)";
+    } else if (this.reelBar) {
+      this.reelBar.style.transform = "scaleX(0)";
     }
   }
 
@@ -238,7 +208,7 @@ export class ContactSection {
       b.dataset.id = h.id;
       b.innerHTML = `<i class="idx-badge"><span class="num">${NUM[i]}</span>${REPLAY_SVG}</i><b>${h.name}</b>`;
       b.addEventListener("click", () => {
-        if (h.id === this.shown) { if (!this.reel.replay()) this.scene?.trigger(h.id); }
+        if (h.id === this.shown) this.reel.replay();
         else this.select(h.id);
       });
       box.appendChild(b);
@@ -251,9 +221,5 @@ export class ContactSection {
       b.setAttribute("aria-pressed", String(on));
       b.title = on ? "重播实录" : "";
     }
-  }
-
-  onEvent(e) {
-    if (e.sound && SOUNDS[e.sound]) this.sound.play(e.sound, e.opts);
   }
 }

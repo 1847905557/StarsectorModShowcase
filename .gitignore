@@ -1,14 +1,19 @@
 # 版本存档：留在磁盘上，不进 git
 versions/
 
-# 打包产物：python -I tools/build.py 重新生成
+# 打包产物：由各构建脚本重新生成
 dist/
+web/dist/
 
-# 小样与自检截图（脚本照样提交）
+# 小样、临时快照与自检截图（脚本照样提交）
+**/comps/*.html
 **/comps/*.png
 **/comps/*.jpg
+**/comps/*.webp
+**/comps/**/*.html
 **/comps/**/*.png
 **/comps/**/*.jpg
+**/comps/**/*.webp
 
 # 临时文件与缓存
 _shot.html
@@ -16,9 +21,6 @@ _measure.html
 __pycache__/
 *.pyc
 
-# 演示站
+# 演示站依赖与本地视频母版留档（MP4 不进 git、不打进 dist）
 node_modules/
-web/dist/
-
-# 本地视频母版留档（MP4）：留在磁盘上，不进 git、不打进 dist
 web/masters/
