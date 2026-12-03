@@ -18,12 +18,12 @@ const ARMS = [
 ];
 const NUM = ["I", "II", "III", "IV"];
 
-// 实录音效提示点（秒，按逐帧接触表校准到 0.1 秒）
+// 实录音效提示点（秒，按 2K 实录逐帧接触表校准到 0.05–0.1 秒）
 const CUES = {
-  tem_juger: [[1.6, "jugerCharge"], [2.2, "jugerFire"], [2.5, "jugerZap"], [3.1, "jugerZap"], [4.2, "jugerZap"], [4.8, "jugerZap"], [5.45, "jugerImpact"]],
-  tem_joyeuse: [[1.45, "joyeuseCharge"], [2.5, "joyeuseFire"], [2.95, "joyeuseSplit"], [3.25, "joyeuseSplit"], [3.5, "joyeuseSplit"]],
-  tem_roland: [[2.0, "rolandFire"], [4.7, "clarentFire"], [5.45, "clarentImpact"], [5.8, "clarentImpact"], [6.15, "clarentImpact"]],
-  tem_arondight: [[1.65, "arondightCharge"], [3.05, "arondightFire"], [3.45, "arondightImpact"]],
+  tem_juger: [[1.6, "jugerCharge"], [2.2, "jugerFire"], [2.5, "jugerZap"], [3.25, "jugerZap"], [3.75, "jugerZap"], [4.25, "jugerZap"], [5.0, "jugerZap"], [5.55, "jugerImpact"]],
+  tem_joyeuse: [[1.5, "joyeuseCharge"], [2.6, "joyeuseFire"], [2.75, "joyeuseSplit"], [3.05, "joyeuseSplit"], [3.3, "joyeuseSplit"]],
+  tem_roland: [[2.0, "rolandFire"], [4.65, "clarentFire"], [5.55, "clarentImpact"], [5.9, "clarentImpact"], [6.25, "clarentImpact"]],
+  tem_arondight: [[1.7, "arondightCharge"], [3.1, "arondightFire"], [3.5, "arondightImpact"]],
 };
 export const SOUNDS = {
   jugerCharge: ["sounds/tem_juger_charge.ogg"],

@@ -1,9 +1,9 @@
 // 公共实录视频引擎（Polaris 与 Templars 共用，位于 core/）：
-//   · 直接播放未二次转码的原版 1080p60 VP9 WebM（<dir><id>.webm）+ 原生 1080p 首帧 WebP（<dir><id>.webp）
-//   · 附加版本参数 ?v=orig 彻底穿透旧缓存，确保浏览器绝不命中历史低清缓存
+//   · 直接播放原生 2K60（2560×1440）VP9 WebM（<dir><id>.webm）+ 原生 2K 首帧 WebP（<dir><id>.webp）
+//   · 附加版本参数 ?v=2k 彻底穿透旧缓存，确保浏览器绝不命中历史 1080p 缓存
 //   · T=0 零抢跑：仅在视口临近（rootMargin 900px）、激活或用户主动跳转时拉取
 //   · 看当前、预热下一段：当前片段稳定可播后，低优先级静默预热同舞台下一段（内存 Blob 缓存），切 Tab 0ms 秒播
-const MEDIA_VER = "v=orig";
+const MEDIA_VER = "v=2k";
 
 export class Reel {
   /**
@@ -80,12 +80,12 @@ export class Reel {
       if (this.want !== currentId || !this.active) return;
       this.prefetched.add(nextId);
 
-      // 先预热原生 1080p 首帧底图
+      // 先预热原生 2K 首帧底图
       const img = new Image();
       img.decoding = "async";
       img.src = `${this.dir}${nextId}.webp?${MEDIA_VER}`;
 
-      // 再低优先级流式拉取下一段原版 WebM 写入内存 Blob，点击切换时 0ms 秒播
+      // 再低优先级流式拉取下一段 2K WebM 写入内存 Blob，点击切换时 0ms 秒播
       const ctrl = new AbortController();
       this._prefetchAbort = ctrl;
       fetch(`${this.dir}${nextId}.webm?${MEDIA_VER}`, { signal: ctrl.signal, priority: "low" })

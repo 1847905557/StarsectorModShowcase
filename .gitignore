@@ -19,3 +19,6 @@ __pycache__/
 # 演示站
 node_modules/
 web/dist/
+
+# 本地视频母版留档（MP4）：留在磁盘上，不进 git、不打进 dist
+web/masters/

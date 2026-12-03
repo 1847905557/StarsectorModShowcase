@@ -6,14 +6,14 @@ import { clamp01, window01 } from "../../core/timeline.js";
 import { Reel } from "../../core/reel.js";
 import { HULLS } from "../gallery/hulls.js";
 
-// 实录的音效提示点（秒，从录像开头算），按逐帧画面校准到 0.1 秒
+// 实录的音效提示点（秒，从录像开头算），按 2K 实录逐帧画面校准到 0.05–0.1 秒
 const CUES = {
-  tem_martyr: [[1.1, "riastrad"], [5.2, "excalCharge"], [7.3, "excalBlast"]],
-  tem_jesuit: [[2.1, "schism"]],
+  tem_martyr: [[2.0, "riastrad"], [5.2, "excalCharge"], [7.35, "excalBlast"]],
+  tem_jesuit: [[2.0, "schism"], [2.8, "schismHit"]],
   tem_crusader: [[3.5, "aegis"]],
-  tem_chevalier: [[2.1, "reach"], [2.2, "lance"]],
+  tem_chevalier: [[2.0, "reach"], [2.2, "lance"]],
   tem_paladin: [[1.6, "holyCharge"], [3.9, "holyGo"]],
-  tem_archbishop: [[1.5, "drone"]],
+  tem_archbishop: [[2.1, "drone"]],
 };
 
 // 说明栏文字：冷峻的现代情报书面语（与上方纸面通报错开角度，去除游戏数值提示尾缀）
