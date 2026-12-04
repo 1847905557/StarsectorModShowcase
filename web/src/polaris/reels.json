@@ -1,0 +1,5 @@
+{
+  "fleet": ["fleet_01", "fleet_02", "fleet_03"],
+  "arsenal": ["arsenal_01", "arsenal_02", "arsenal_03"],
+  "traits": ["flutter_01", "formation_01"]
+}

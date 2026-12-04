@@ -16,6 +16,7 @@
 | `breach.js` / `gl-horror.js` / `abyss-stage.js` / `terminal.js` | **天青石受限区**：封锁崩坏 WebGL 畸变、深渊舞台与受限终端交互 |
 | `audio.js` | 站点环境音与交互合成音效（含 Mod 原版 `PLSP_starsystem_music.ogg`、`PLSC_celestite_interaction.ogg`） |
 | `style.css` | 北极星站全量样式 |
+| `reels.json` | 实录章节顺序与默认片段，播放器和后台预取共用 |
 | `data/{fleet,arsenal,perks}.json` | 由 `web/scripts/prepare_polaris.py` 自动生成的结构化数据，勿手改 |
 
 ## 8 段 2K 实机录像映射
@@ -35,7 +36,7 @@
 
 ## 维护注意事项
 
-1. **严禁手改 `data/*.json`**：舰船列表、武器系列与特质树数据均由 `web/scripts/prepare_polaris.py` 从 `posters/polaris/tools/data/` 与 Mod CSV 生成；改数据请改上游并重跑脚本。
+1. **严禁手改 `data/*.json`**：舰船、武器与特质树数据由 `web/scripts/prepare_polaris.py` 生成；学院的网页编排与文案来源是 `web/scripts/polaris-academy.json`。修改对应上游后重跑脚本。
 2. **命名与设定细节**：
    - `fleet.js` 中 `SHIP_REEL_MAP` 若需调整点名舰直达录像按钮，注意 Mod 中新月-级的真实船体 ID 为 `PLSP_crescent`（页面旧代码里曾用别名 `PLSP_newmoon`，改动时以 `data/fleet.json` 里的 `id` 为准）；
    - `PLSP_phonon_s/m/l` 中文名已统一同步为「谐振冲击枪 / 多频冲击枪 / 崩解冲击枪」。

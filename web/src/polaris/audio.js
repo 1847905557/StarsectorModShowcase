@@ -2,6 +2,8 @@
 //   · starsystem：PLSP_starsystem_music.ogg（星海空灵环境乐）
 //   · celestite：PLSC_celestite_interaction.ogg（天青石受限区音轨）
 // 默认静音，顶栏一键启停；所有合成音效与硬切静音均严格遵循同一开关。
+import { watchReelMedia } from "../core/reel-prefetch.js";
+
 export class AmbientAudio {
   constructor(tracks) {
     this.enabled = false;
@@ -12,6 +14,7 @@ export class AmbientAudio {
     this.silenced = false;
     for (const [key, src] of Object.entries(tracks)) {
       const a = new Audio();
+      watchReelMedia(a);
       a.loop = true;
       a.preload = "none";
       a.volume = 0;

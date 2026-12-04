@@ -57,22 +57,20 @@ export class PolarisReelStage {
     this.idxBox = wrap.querySelector(".fleet-index");
     this.beatsBox = wrap.querySelector(".beats");
 
-    this.reels = reels;
     this.modeLabel = modeLabel;
     this.audio = audio;
     this.lenis = lenis;
     this.reducedMotion = reducedMotion;
     this.instant = immediate;
-    this.reel = new Reel(this.videoEl, {
-      dir: "video/", cues: {}, order: reels.map((r) => r.id), onCue: () => {},
-    });
+    this.reel = new Reel(this.videoEl);
+    this.reels = this.reel.order.map((id) => reels.find((r) => r.id === id));
     this.focusId = null;
     this.shownId = null;
     this.t = 0;
 
     if (this.nextTag && nextLabel) this.nextTag.textContent = nextLabel;
     this.buildUI();
-    this.select(reels[0].id, { immediate: true });
+    this.select(this.reels[0].id, { immediate: true });
   }
 
   buildUI() {
@@ -175,7 +173,6 @@ export class PolarisReelStage {
     this.stage.style.setProperty("--inset-x", `${((1 - exp) * 6.5).toFixed(3)}vw`);
     this.stage.style.setProperty("--exit", eOut.toFixed(4));
     this.stage.classList.toggle("armed", ui > 0.55);
-    this.reel.setActive(p >= 0 && p <= 1);
   }
 
   capture(params) {

@@ -1,0 +1,312 @@
+{
+  "trees": [
+    {
+      "id": "polaris",
+      "cn": "北极星特质树",
+      "short": "北极星",
+      "en": "POLARIS",
+      "motto": "\"永远铭记我们为何来到此地。\"",
+      "summary": "围绕幅能链路、天青碎晶与集团冷却协同构筑的北极星专属体系。",
+      "defaultPerk": "PLSP_perk_specialization"
+    },
+    {
+      "id": "general",
+      "cn": "综合特质树",
+      "short": "综合",
+      "en": "GENERAL",
+      "motto": "\"现实总是来得比理论残酷，所以知道自己该干什么总是最重要的。\"",
+      "summary": "覆盖机动规避、弹道修正、护盾调制与联队地勤的常规战线技艺。",
+      "defaultPerk": "PLSP_evasive_action",
+      "grid": [
+        [
+          "PLSP_evasive_action",
+          "empty",
+          "PLSP_conductor_expanded",
+          "PLSP_turret_reinforcement",
+          "PLSP_damage_increase",
+          "empty",
+          "PLSP_wittiness"
+        ],
+        [
+          "PLSP_conductor_expanded",
+          "PLSP_conductor_expanded",
+          "PLSP_damage_increase",
+          "empty",
+          "PLSP_ballistic_correction",
+          "PLSP_payload_management",
+          "PLSP_shield_modulation"
+        ],
+        [
+          "PLSP_wingman_link",
+          "PLSP_damage_increase",
+          "PLSP_ballistic_correction",
+          "empty",
+          "PLSP_payload_management",
+          "PLSP_ground_service",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_ballistic_correction",
+          "PLSP_shield_modulation",
+          "PLSP_titan_hunter",
+          "PLSP_ground_service",
+          "PLSP_aggregated_promotion",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_shield_modulation",
+          "PLSP_ground_service",
+          "empty",
+          "PLSP_aggregated_promotion",
+          "PLSP_damage_increase",
+          "PLSP_wingman_link"
+        ],
+        [
+          "PLSP_payload_management",
+          "PLSP_turret_reinforcement",
+          "PLSP_aggregated_promotion",
+          "empty",
+          "PLSP_ballistic_correction",
+          "PLSP_conductor_expanded",
+          "PLSP_aggregated_promotion"
+        ],
+        [
+          "PLSP_resonance_collapse",
+          "empty",
+          "PLSP_ground_service",
+          "PLSP_titan_hunter",
+          "PLSP_shield_modulation",
+          "empty",
+          "PLSP_ace_combat"
+        ]
+      ]
+    },
+    {
+      "id": "brutal",
+      "cn": "锐进特质树",
+      "short": "锐进",
+      "en": "BRUTAL",
+      "motto": "\"别说什么巫术了，这艘船附近的相对论效应实在是显著。\"",
+      "summary": "以插件协同、系统冗余与极端增压换取压倒性火力与出力。",
+      "defaultPerk": "PLSP_spacetime_stance",
+      "grid": [
+        [
+          "PLSP_quantum_synchronized",
+          "empty",
+          "PLSP_aircraft_specialization",
+          "PLSP_system_redundancy",
+          "PLSP_engine_overboost",
+          "empty",
+          "PLSP_bec_modulation"
+        ],
+        [
+          "PLSP_aircraft_specialization",
+          "PLSP_engine_overboost",
+          "empty",
+          "PLSP_engine_overboost",
+          "empty",
+          "PLSP_computingpower_reuse",
+          "PLSP_drive_activation"
+        ],
+        [
+          "PLSP_modification_mastery",
+          "PLSP_aircraft_specialization",
+          "PLSP_computingpower_reuse",
+          "PLSP_drive_activation",
+          "PLSP_computingpower_reuse",
+          "empty",
+          "empty"
+        ],
+        [
+          "empty",
+          "empty",
+          "PLSP_drive_activation",
+          "PLSP_capacity_rebound",
+          "PLSP_engine_overboost",
+          "PLSP_modification_mastery",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_computingpower_reuse",
+          "PLSP_aircraft_specialization",
+          "PLSP_drive_activation",
+          "PLSP_computingpower_reuse",
+          "PLSP_drive_activation",
+          "PLSP_system_redundancy"
+        ],
+        [
+          "PLSP_engine_overboost",
+          "PLSP_capacity_rebound",
+          "empty",
+          "PLSP_aircraft_specialization",
+          "empty",
+          "PLSP_engine_overboost",
+          "PLSP_computingpower_reuse"
+        ],
+        [
+          "PLSP_hullmod_refactorization",
+          "empty",
+          "PLSP_drive_activation",
+          "PLSP_modification_mastery",
+          "PLSP_aircraft_specialization",
+          "empty",
+          "PLSP_spacetime_stance"
+        ]
+      ]
+    },
+    {
+      "id": "technical",
+      "cn": "技术特质树",
+      "short": "技术",
+      "en": "TECHNICAL",
+      "motto": "\"都用上反物质了你告诉我你还在用拨号上网吗？\"",
+      "summary": "聚焦纳米损管、网安穿透、相位信号增压与幅能微控的精密工程体系。",
+      "defaultPerk": "PLSP_netsecurity_penetration",
+      "grid": [
+        [
+          "PLSP_nano_tube",
+          "empty",
+          "PLSP_powered_projection",
+          "PLSP_flux_microcontrol",
+          "PLSP_excessive_stimulation",
+          "empty",
+          "PLSP_netsecurity_penetration"
+        ],
+        [
+          "PLSP_powered_projection",
+          "PLSP_excessive_stimulation",
+          "PLSP_pilum_legion",
+          "empty",
+          "PLSP_ew_specialization",
+          "PLSP_tidal_control",
+          "PLSP_parallel_armor"
+        ],
+        [
+          "PLSP_phalanx",
+          "PLSP_pilum_legion",
+          "PLSP_ew_specialization",
+          "empty",
+          "PLSP_tidal_control",
+          "PLSP_parallel_armor",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_ew_specialization",
+          "PLSP_tidal_control",
+          "PLSP_signal_charging",
+          "PLSP_parallel_armor",
+          "PLSP_powered_projection",
+          "empty"
+        ],
+        [
+          "empty",
+          "PLSP_pilum_legion",
+          "PLSP_powered_projection",
+          "empty",
+          "PLSP_excessive_stimulation",
+          "PLSP_ew_specialization",
+          "PLSP_coordinate_command"
+        ],
+        [
+          "PLSP_tidal_control",
+          "PLSP_coordinate_command",
+          "PLSP_parallel_armor",
+          "empty",
+          "PLSP_pilum_legion",
+          "PLSP_flux_microcontrol",
+          "PLSP_excessive_stimulation"
+        ],
+        [
+          "PLSP_marius_reform",
+          "empty",
+          "PLSP_ew_specialization",
+          "PLSP_phalanx",
+          "PLSP_tidal_control",
+          "empty",
+          "PLSP_energy_oscillation"
+        ]
+      ]
+    }
+  ],
+  "branches": {
+    "other": [
+      "empty",
+      "lobster"
+    ],
+    "general": [
+      "PLSP_wittiness",
+      "PLSP_evasive_action",
+      "PLSP_resonance_collapse",
+      "PLSP_ace_combat",
+      "PLSP_turret_reinforcement",
+      "PLSP_wingman_link",
+      "PLSP_titan_hunter",
+      "PLSP_conductor_expanded",
+      "PLSP_damage_increase",
+      "PLSP_ballistic_correction",
+      "PLSP_payload_management",
+      "PLSP_shield_modulation",
+      "PLSP_ground_service",
+      "PLSP_aggregated_promotion"
+    ],
+    "brutal": [
+      "PLSP_quantum_synchronized",
+      "PLSP_bec_modulation",
+      "PLSP_hullmod_refactorization",
+      "PLSP_spacetime_stance",
+      "PLSP_system_redundancy",
+      "PLSP_modification_mastery",
+      "PLSP_capacity_rebound",
+      "PLSP_aircraft_specialization",
+      "PLSP_engine_overboost",
+      "PLSP_computingpower_reuse",
+      "PLSP_drive_activation"
+    ],
+    "technical": [
+      "PLSP_nano_tube",
+      "PLSP_netsecurity_penetration",
+      "PLSP_marius_reform",
+      "PLSP_energy_oscillation",
+      "PLSP_signal_charging",
+      "PLSP_flux_microcontrol",
+      "PLSP_phalanx",
+      "PLSP_coordinate_command",
+      "PLSP_powered_projection",
+      "PLSP_excessive_stimulation",
+      "PLSP_pilum_legion",
+      "PLSP_ew_specialization",
+      "PLSP_tidal_control",
+      "PLSP_parallel_armor"
+    ],
+    "polaris": [
+      "PLSP_galaxy_guardian",
+      "PLSP_precluding_defense",
+      "PLSP_stellar_connected",
+      "PLSP_perk_specialization",
+      "PLSP_ecloud_field",
+      "PLSP_sundial_modulation",
+      "PLSP_signature_expertise",
+      "PLSP_excessive_crystal",
+      "PLSP_overload_prism",
+      "PLSP_starlight_kernel",
+      "PLSP_beacon_assistance",
+      "PLSP_network_mastery",
+      "PLSP_hardened_comm"
+    ]
+  },
+  "text": {
+    "PLSP_titan_hunter": {
+      "desc": "补给船很快就要来了。 为我们带来糖，茶和朗姆酒。 等到一切结束的时候。我们就将离去。"
+    },
+    "PLSP_network_mastery": {
+      "author": "—— 传奇飞行员 \"TianWen\"，于 Chernobog 的演讲"
+    },
+    "PLSP_hardened_comm": {
+      "author": "—— 巡逻队指挥官 Robert Mike，对舰队中通信员的评价"
+    }
+  }
+}

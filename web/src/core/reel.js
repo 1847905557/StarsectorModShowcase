@@ -1,26 +1,19 @@
-// 公共实录视频引擎（Polaris 与 Templars 共用，位于 core/）：
-//   · 直接播放原生 2K60（2560×1440）VP9 WebM（<dir><id>.webm）+ 原生 2K 首帧 WebP（<dir><id>.webp）
-//   · 附加版本参数 ?v=2k4 彻底穿透旧缓存，确保浏览器绝不命中历史 1080p 缓存
-//   · T=0 零抢跑：仅在视口临近（rootMargin 900px）、激活或用户主动跳转时拉取
-//   · 看当前、预热下一段：当前片段稳定可播后，低优先级静默预热同舞台下一段（内存 Blob 缓存），切 Tab 0ms 秒播
-const MEDIA_VER = "v=2k4";
+// 公共实录视频引擎（Polaris 与 Templars 共用）：临近舞台加载，进入视口才播放。
+import { pauseReelPrefetch, reelOrder, reelUrl, registerReel, takePrefetchedReel } from "./reel-prefetch.js";
 
 export class Reel {
   /**
    * @param {HTMLVideoElement} el
-   * @param {{dir: string, cues?: Record<string, [number, string][]>, onCue?: (name: string) => void, order?: string[]}} opts
+   * @param {{cues?: Record<string, [number, string][]>, onCue?: (name: string) => void}} opts
    */
-  constructor(el, { dir, cues = {}, onCue = () => {}, order = [] }) {
+  constructor(el, { cues = {}, onCue = () => {} } = {}) {
     this.el = el;
-    this.dir = dir;
     this.cues = cues;
     this.onCue = onCue;
-    this.order = order;
+    this.order = reelOrder(el);
     this.ok = {};          // 片段 ID → 录像能否播放
-    this.blobUrls = {};    // 预热完成的片段 ID → 本地 blob: URL（切换零 RTT）
-    this.prefetched = new Set();
-    this._prefetchAbort = null;
-    this._prefetchTimer = null;
+    this.blobUrl = null;
+    this.srcId = null;
     this.id = null;        // 正在播放的录像
     this.want = null;      // 最近一次请求的录像
     this.active = false;   // 外部条件：这一节在视口内
@@ -34,79 +27,38 @@ export class Reel {
     el.playsInline = true;
     el.preload = "none";
 
-    // 提前约 1 屏（900px）静默预热当前片段；用户还在封面时 0 KB 视频流量
-    if (typeof IntersectionObserver !== "undefined") {
-      const target = el.closest(".aperture-wrap") || el;
-      this._io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          this._io?.disconnect();
-          this._io = null;
-          this.arm();
-        }
-      }, { rootMargin: "900px 0px" });
-      this._io.observe(target);
-    } else {
-      this.armed = true;
-    }
+    const target = el.closest(".aperture-wrap");
+    // 加载门槛与播放门槛分开：临近时备好当前段，舞台进入视口才开始播放。
+    this._io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        this.arm();
+      }
+    }, { rootMargin: "900px 0px" });
+    this._io.observe(target);
+    new IntersectionObserver(
+      ([entry]) => this.setActive(entry.intersectionRatio >= 0.001),
+      { threshold: 0.001 },
+    ).observe(target);
+    registerReel(this);
   }
 
   /** 解除首屏延迟锁，若已有待播片段则立刻拉取 */
   arm() {
     if (this.armed) return;
     this.armed = true;
-    if (this._io) { this._io.disconnect(); this._io = null; }
+    if (this._io) {
+      this._io.disconnect();
+      this._io = null;
+    }
     const fn = this._deferred;
     this._deferred = null;
     fn?.();
   }
 
-  /** 取消正在进行的低优先级预热，确保用户主动点切的片段独占全部带宽 */
-  cancelPrefetch() {
-    if (this._prefetchTimer) { clearTimeout(this._prefetchTimer); this._prefetchTimer = null; }
-    if (this._prefetchAbort) { this._prefetchAbort.abort(); this._prefetchAbort = null; }
-  }
-
-  /** 当前片段可播后，低优先级静默预热同舞台的下一段（首帧 WebP + MP4 进本地 Blob） */
-  schedulePrefetchNext(currentId) {
-    if (!this.order.length || !this.armed) return;
-    const idx = this.order.indexOf(currentId);
-    if (idx < 0 || this.order.length <= 1) return;
-    const nextId = this.order[(idx + 1) % this.order.length];
-    if (!nextId || nextId === currentId || this.prefetched.has(nextId) || this.ok[nextId] === false) return;
-
-    this.cancelPrefetch();
-    this._prefetchTimer = setTimeout(() => {
-      this._prefetchTimer = null;
-      if (this.want !== currentId || !this.active) return;
-      this.prefetched.add(nextId);
-
-      // 先预热原生 2K 首帧底图
-      const img = new Image();
-      img.decoding = "async";
-      img.src = `${this.dir}${nextId}.webp?${MEDIA_VER}`;
-
-      // 再低优先级流式拉取下一段 2K WebM 写入内存 Blob，点击切换时 0ms 秒播
-      const ctrl = new AbortController();
-      this._prefetchAbort = ctrl;
-      fetch(`${this.dir}${nextId}.webm?${MEDIA_VER}`, { signal: ctrl.signal, priority: "low" })
-        .then((res) => (res.ok ? res.blob() : null))
-        .then((blob) => {
-          if (this._prefetchAbort === ctrl) this._prefetchAbort = null;
-          if (blob && !this.blobUrls[nextId]) {
-            this.blobUrls[nextId] = URL.createObjectURL(blob);
-          }
-        })
-        .catch(() => {
-          if (this._prefetchAbort === ctrl) this._prefetchAbort = null;
-          this.prefetched.delete(nextId);
-        });
-    }, 700);
-  }
-
   /** 换到某段录像；能播放时 resolve(true)，没有这段录像时 resolve(false) */
   show(id, { force = false } = {}) {
     this.cancel?.();
-    this.cancelPrefetch();
+    if (this.armed || force) pauseReelPrefetch();
     this.want = id;
     this.id = null;
     if (force) this.armed = true;
@@ -115,7 +67,10 @@ export class Reel {
     }
     this.el.classList.remove("on", "has-poster");
     this.frameEl?.classList.remove("is-loading");
-    if (this.ok[id] === false) { this.el.pause(); return Promise.resolve(false); }
+    if (this.ok[id] === false) {
+      this.el.pause();
+      return Promise.resolve(false);
+    }
     return new Promise((resolve) => {
       const el = this.el;
       let timer = null;
@@ -137,7 +92,6 @@ export class Reel {
           this.last = 0;
           el.classList.add("on");
           this.sync();
-          this.schedulePrefetchNext(id);
         } else {
           el.classList.remove("has-poster");
         }
@@ -148,17 +102,27 @@ export class Reel {
 
       const startLoad = () => {
         if (settled) return;
+        pauseReelPrefetch();
         timer = setTimeout(() => {
           if (settled) return;
           el.addEventListener("loadeddata", onLoad);
           el.addEventListener("error", onErr);
-          el.poster = `${this.dir}${id}.webp?${MEDIA_VER}`;
+          el.poster = reelUrl(id, "webp");
           el.classList.add("has-poster");
-          const cachedBlob = this.blobUrls[id];
-          if (!cachedBlob) this.frameEl?.classList.add("is-loading");
+          const url = reelUrl(id);
+          const blob = takePrefetchedReel(url);
+          const previousBlob = this.blobUrl;
+          this.blobUrl = blob ? URL.createObjectURL(blob) : null;
+          this.srcId = id;
+          if (!blob) {
+            this.frameEl?.classList.add("is-loading");
+          }
           el.preload = "auto";
-          el.src = cachedBlob || `${this.dir}${id}.webm?${MEDIA_VER}`;
+          el.src = this.blobUrl ?? url;
           el.load();
+          if (previousBlob) {
+            URL.revokeObjectURL(previousBlob);
+          }
         }, Math.max(0, this.fadeEnd - performance.now()));
       };
 
@@ -190,14 +154,16 @@ export class Reel {
     if (on) this.arm();
     if (on === this.active) return;
     this.active = on;
+    pauseReelPrefetch();
     this.sync();
-    if (on && this.id) this.schedulePrefetchNext(this.id);
-    if (!on) this.cancelPrefetch();
   }
 
   sync() {
-    if (this.id && this.active) this.el.play().catch(() => {});
-    else this.el.pause();
+    if (this.id && this.active) {
+      this.el.play().catch(() => {});
+    } else {
+      this.el.pause();
+    }
   }
 
   /** 每帧检查是否越过音效提示点；录像循环回开头时重新计 */

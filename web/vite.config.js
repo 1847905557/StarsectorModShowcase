@@ -1,13 +1,21 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { showcaseAssets } from "./scripts/web-assets.js";
+
+const root = import.meta.dirname;
 
 // 相对路径：GitHub Pages 部署在 /<仓库名>/ 下也能直接用
 export default defineConfig({
   base: "./",
-  // 纸上的条目样式直接引用静态长图线的 posters/templars/src/av.css
-  server: { fs: { allow: [".."] } },
+  plugins: [showcaseAssets(root)],
+  // 纸面样式和封面定位共用长图原件。
+  server: { fs: { allow: [root,
+    resolve(root, "../posters/templars/src/av.css"),
+    resolve(root, "../posters/templars/assets/cover/layers/cross.json"),
+  ] } },
   build: {
     target: "es2022",
+    copyPublicDir: false,
     rollupOptions: {
       input: {
         index: resolve(import.meta.dirname, "index.html"),

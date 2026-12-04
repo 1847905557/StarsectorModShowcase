@@ -1,13 +1,14 @@
 // 信息封锁惊悚崩坏主控引擎（真 WebGL 双 FBO + Three.js 3D 墙皮碎裂 + 3D 字符深渊 + 混乱暗红深渊
 // + 暴烈 DOM 逐字涂黑与全站 Ⅰ～Ⅹ 全域污染 + 四角监控边框与光标 TRK 追踪）
 
+import { trackReelForeground } from "../core/reel-prefetch.js";
 import { clamp01 } from "../core/timeline.js";
 import { GLHorrorEngine } from "./gl-horror.js";
 
 // Three.js 深渊舞台（~709 KB）改为动态懒加载：首屏 0 KB 阻塞，仅在天青石终端首次触发禁词时静默预热
 let _abyssStagePromise = null;
 function loadAbyssStage() {
-  if (!_abyssStagePromise) _abyssStagePromise = import("./abyss-stage.js").then((m) => m.AbyssStage);
+  if (!_abyssStagePromise) _abyssStagePromise = trackReelForeground(import("./abyss-stage.js")).then((m) => m.AbyssStage);
   return _abyssStagePromise;
 }
 

@@ -3,6 +3,7 @@
 //   · 下半部分（.aperture-wrap.hero-lattice）：仪式级空间切入——深空与十字军在视窗扩张的同时由远景推近，
 //     进入近两屏稳定互动驻留；阶段切换采用错拍编排，面板采用暗青毛玻璃质感
 import gsap from "gsap";
+import { trackReelForeground } from "../../core/reel-prefetch.js";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
 
@@ -79,7 +80,7 @@ export class LatticeSection {
   async attachImages(images) {
     if (this.scene || this._attaching || !images) return;
     this._attaching = true;
-    const { LatticeScene } = await import("../lattice/scene.js");
+    const { LatticeScene } = await trackReelForeground(import("../lattice/scene.js"));
     if (this.scene) return;
     this.scene = new LatticeScene(this.$(".aperture-frame canvas"), images, {
       reducedMotion: this.reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onSimEvent(e),

@@ -1,7 +1,7 @@
 """准备北极星之首演示站的公开素材与数据（web/public/polaris/ 与 web/src/polaris/data/）。
 
 用法：
-  python -I web/scripts/prepare_polaris.py "D:/MyItems/Starsector/mods/Polaris_Prime"
+  python -I web/scripts/prepare_polaris.py --mod-dir "D:/MyItems/Starsector/mods/Polaris_Prime"
 
 说明：
   · 贴图/图标/舰影/武器输出为无损 WebP（保留 faction/crest.png 作为页面图标）；
@@ -10,16 +10,20 @@
 import csv
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 
-REPO = Path(__file__).resolve().parents[2]
+WEB = Path(__file__).resolve().parent.parent
+REPO = WEB.parent
 STATIC = REPO / "posters" / "polaris" / "assets"
-PUBLIC = REPO / "web" / "public" / "polaris"
-DATA_OUT = REPO / "web" / "src" / "polaris" / "data"
+PUBLIC = Path("public/polaris")
+DATA_OUT = Path("src/polaris/data")
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prepare_assets import AssetPlan, arguments, encode_webp  # noqa: E402
 
 sys.path.insert(0, str(REPO / "posters" / "polaris" / "tools"))
 from data.fleet import CLASSES, PICKS  # noqa: E402
@@ -64,39 +68,6 @@ def first_sentence(text: str, limit: int = 44) -> str:
         return ""
     parts = [p for p in t.split("。") if p.strip()]
     return (parts[0].strip() + "。") if parts else t
-
-
-def save_webp(src: Path, dst: Path, lossless: bool = True, quality: int = 90) -> None:
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    im = Image.open(src)
-    if lossless:
-        im.save(dst, format="WEBP", lossless=True, method=6)
-    else:
-        if im.mode not in ("RGB", "RGBA"):
-            im = im.convert("RGB")
-        im.save(dst, format="WEBP", quality=quality, method=6)
-
-
-def copy_tree_webp(src: Path, dst: Path, lossless: bool = True, keep_png: set[str] | None = None) -> int:
-    if not src.exists():
-        return 0
-    keep_png = keep_png or set()
-    n = 0
-    for p in src.rglob("*"):
-        if not p.is_file():
-            continue
-        if p.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
-            continue
-        rel = p.relative_to(src)
-        if p.name in keep_png:
-            out = dst / rel
-            out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(p, out)
-        else:
-            out = (dst / rel).with_suffix(".webp")
-            save_webp(p, out, lossless=lossless)
-        n += 1
-    return n
 
 
 def export_screen_webp(src: Path, dst: Path, max_w: int = 1440) -> None:
@@ -170,93 +141,78 @@ def fit_vista_on_void(im: Image.Image, target_w: int, target_h: int, pos_x: floa
 
 
 def main() -> None:
-    mod = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("D:/MyItems/Starsector/mods/Polaris_Prime")
-    PUBLIC.mkdir(parents=True, exist_ok=True)
-    DATA_OUT.mkdir(parents=True, exist_ok=True)
+    args = arguments(WEB)
+    mod = args.mod_dir
+    plan = AssetPlan(args.out_root)
 
-    # 1. 复制静态页预处理好的视觉素材（精灵/贴图转无损 WebP，大图转高质量 WebP；保留 crest.png）
-    total = 0
-    for d in ["ships", "weapons", "icons", "people", "celestite"]:
-        total += copy_tree_webp(STATIC / d, PUBLIC / d, lossless=True)
-    for d in ["bg", "planets"]:
-        total += copy_tree_webp(STATIC / d, PUBLIC / d, lossless=False)
-    crest_src = STATIC / "faction" / "crest.png"
-    if crest_src.exists():
-        (PUBLIC / "faction").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(crest_src, PUBLIC / "faction" / "crest.png")
-        total += 1
-    print(f"同步静态页视觉素材：{total} 个文件 → {PUBLIC}")
+    # 精灵与贴图无损同步，大图保留高质量压缩。
+    for directories, lossless in ((["ships", "weapons", "icons", "people", "celestite"], True),
+                                  (["bg", "planets"], False)):
+        for name in directories:
+            directory = STATIC / name
+            for src in plan.glob(directory, "*", recursive=True):
+                if src.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+                    dst = PUBLIC / name / src.relative_to(directory).with_suffix(".webp")
+                    plan.webp(src, dst, lossless=lossless)
+    plan.copy(STATIC / "faction/crest.png", PUBLIC / "faction/crest.png")
 
-    # 1b. 用用户选定的 4 张同画风深空星云原图（输出高质量 WebP，融入 #01030a）
-    neb_out = PUBLIC / "nebula"
-    neb_out.mkdir(parents=True, exist_ok=True)
+    # 四张星云画板各自保留构图和裁切。
+    vista_specs = (
+        ("pin_2.jpg", "vista_arrival.webp", (1920, 1120), (0.31, 0.46, 1.08, 0.14), None, 0),
+        ("pin_4.png", "vista_fleet.webp", (1920, 1080), (0.52, 0.44, 0.68, 0.12), None, 90),
+        ("pin_1.jpg", "vista_celestine.webp", (1920, 1180), (0.50, 0.48, 0.72, 0.15),
+         lambda im: (0, 0, im.width - 36, im.height), 0),
+        ("pin_3.jpg", "vista_traits.webp", (1920, 1080), (0.50, 0.50, 0.92, 0.12),
+         lambda im: (0, 0, im.width, round(im.height * 0.94)), 90),
+    )
+    for name, output, size, placement, crop, rotation in vista_specs:
+        src = STATIC / "nebula" / name
+        def write(dst, src=src, size=size, placement=placement, crop=crop, rotation=rotation):
+            with Image.open(src) as image:
+                im = image.convert("RGB")
+            if crop:
+                im = im.crop(crop(im))
+            if rotation:
+                im = im.rotate(rotation, expand=True)
+            vista = fit_vista_on_void(im, *size, *placement)
+            encode_webp(vista, dst, lossless=False, quality=90)
+        plan.add(PUBLIC / "nebula" / output, write, src)
 
-    p2 = STATIC / "nebula" / "pin_2.jpg"
-    if p2.exists():
-        im = Image.open(p2).convert("RGB")
-        vista = fit_vista_on_void(im, 1920, 1120, pos_x=0.31, pos_y=0.46, scale=1.08, feather=0.14)
-        vista.save(neb_out / "vista_arrival.webp", format="WEBP", quality=90, method=6)
-        print("输出「Ⅰ 来者」星云画板：vista_arrival.webp (from pin_2)")
+    for name in ("PLSP_starsystem_music.ogg", "PLSC_celestite_interaction.ogg"):
+        plan.copy(mod / "sounds/music" / name, PUBLIC / "sounds" / name)
 
-    p4 = STATIC / "nebula" / "pin_4.png"
-    if p4.exists():
-        im = Image.open(p4).convert("RGB").rotate(90, expand=True)
-        vista = fit_vista_on_void(im, 1920, 1080, pos_x=0.52, pos_y=0.44, scale=0.68, feather=0.12)
-        vista.save(neb_out / "vista_fleet.webp", format="WEBP", quality=90, method=6)
-        print("输出「Ⅱ 舰船」星云画板：vista_fleet.webp (from pin_4)")
+    descriptions = mod / "data/strings/descriptions.csv"
+    ship_data = mod / "data/hulls/ship_data.csv"
+    ship_systems = mod / "data/shipsystems/ship_systems.csv"
+    perks_csv = STATIC / "data/perks.csv"
+    tree_file = STATIC / "data/polaris.tree"
+    academy_file = Path(__file__).with_name("polaris-academy.json")
+    plan.require(descriptions, ship_data, ship_systems, perks_csv, tree_file, academy_file)
+    plan.require(*(STATIC / "ships" / f"{hid}.png" for _, _, ships in CLASSES for hid, _, _ in ships))
+    plan.require(*(STATIC / "weapons" / f"{wid}.png" for _, _, _, _, weapons in FAMILIES for wid, _ in weapons))
+    plan.validate()
 
-    p1 = STATIC / "nebula" / "pin_1.jpg"
-    if p1.exists():
-        im = Image.open(p1).convert("RGB")
-        im = im.crop((0, 0, im.width - 36, im.height))
-        vista = fit_vista_on_void(im, 1920, 1180, pos_x=0.50, pos_y=0.48, scale=0.72, feather=0.15)
-        vista.save(neb_out / "vista_celestine.webp", format="WEBP", quality=90, method=6)
-        print("输出「Ⅸ 天青素」星云画板：vista_celestine.webp (from pin_1)")
-
-    p3 = STATIC / "nebula" / "pin_3.jpg"
-    if p3.exists():
-        im = Image.open(p3).convert("RGB")
-        im = im.crop((0, 0, im.width, round(im.height * 0.94)))
-        vista = fit_vista_on_void(im.rotate(90, expand=True), 1920, 1080, pos_x=0.50, pos_y=0.50, scale=0.92, feather=0.12)
-        vista.save(neb_out / "vista_traits.webp", format="WEBP", quality=90, method=6)
-        print("输出「Ⅴ/Ⅵ」星云画板：vista_traits.webp (from pin_3)")
-
-    # 2. 复制北极星原版环境音轨（星系音乐 + 天青石受限区音轨）
-    if mod.exists():
-        sounds_out = PUBLIC / "sounds"
-        sounds_out.mkdir(parents=True, exist_ok=True)
-        music_files = [
-            "music/PLSP_starsystem_music.ogg",
-            "music/PLSC_celestite_interaction.ogg",
-        ]
-        for rel in music_files:
-            src = mod / "sounds" / rel
-            if src.exists():
-                shutil.copy2(src, sounds_out / src.name)
-                print(f"复制音轨：{src.name}")
-
-    # 3. 提取 30 艘舰船的真实尺寸、分类、系统名与 Mod 原文描述
+    # 本机 Mod 文件的 CSV 可带编码签名，网页输出始终是 UTF-8 无 BOM。
     descs, ship_meta, sys_names = {}, {}, {}
-    if mod.exists():
-        for r in csv.DictReader((mod / "data/strings/descriptions.csv").read_text(encoding="utf-8-sig").splitlines()):
-            if r.get("id") and r.get("type") == "SHIP":
-                descs[r["id"]] = r.get("text1", "").strip()
-        for r in csv.DictReader((mod / "data/hulls/ship_data.csv").read_text(encoding="utf-8-sig").splitlines()):
-            if r.get("id"):
-                ship_meta[r["id"]] = {
-                    "desig": r.get("designation", "").strip(),
-                    "sys": r.get("system id", "").strip(),
-                }
-        for r in csv.DictReader((mod / "data/shipsystems/ship_systems.csv").read_text(encoding="utf-8-sig").splitlines()):
-            if r.get("id"):
-                sys_names[r["id"]] = r.get("name", "").strip()
+    for r in csv.DictReader(descriptions.read_text(encoding="utf-8").lstrip("\ufeff").splitlines()):
+        if r.get("id") and r.get("type") == "SHIP":
+            descs[r["id"]] = r.get("text1", "").strip()
+    for r in csv.DictReader(ship_data.read_text(encoding="utf-8").lstrip("\ufeff").splitlines()):
+        if r.get("id"):
+            ship_meta[r["id"]] = {
+                "desig": r.get("designation", "").strip(),
+                "sys": r.get("system id", "").strip(),
+            }
+    for r in csv.DictReader(ship_systems.read_text(encoding="utf-8").lstrip("\ufeff").splitlines()):
+        if r.get("id"):
+            sys_names[r["id"]] = r.get("name", "").strip()
 
     fleet_data = []
     for cn, en, arr in CLASSES:
         row_ships = []
         for hid, zh, zl in arr:
-            im = Image.open(STATIC / "ships" / f"{hid}.png")
-            w, h = im.size
+            with Image.open(STATIC / "ships" / f"{hid}.png") as im:
+                w, h = im.size
             meta = ship_meta.get(hid, {})
             sname = sys_names.get(meta.get("sys", ""), "")
             pick = PICKS.get(hid)
@@ -274,38 +230,45 @@ def main() -> None:
             })
         fleet_data.append({"cn": cn, "en": en, "ships": row_ships})
 
-    (DATA_OUT / "fleet.json").write_text(json.dumps(fleet_data, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"生成舰船数据：{DATA_OUT / 'fleet.json'}")
+    plan.json(DATA_OUT / "fleet.json", fleet_data)
 
-    # 4. 提取 7×7 星座特质树（供后续学院章节使用）
-    perks_csv = STATIC / "data" / "perks.csv"
-    tree_file = STATIC / "data" / "polaris.tree"
-    if perks_csv.exists() and tree_file.exists():
-        perks = {
-            r["id"]: {
-                "id": r["id"],
-                "name": r.get("name", ""),
-                "level": r.get("level", "").lower(),
-                "icon": Path(r.get("spritePath", "")).with_suffix(".webp").name,
-                "desc": r.get("description", r.get("desc", "")),
-            }
-            for r in csv.DictReader(perks_csv.read_text(encoding="utf-8-sig").splitlines())
-            if r.get("id")
+    # 学院的编排、分支及网页文案取自站点配置，主树和特质元数据取自长图原件。
+    academy = json.loads(academy_file.read_text(encoding="utf-8"))
+    branches = {pid: branch for branch, ids in academy["branches"].items() for pid in ids}
+    perks = {}
+    for row in csv.DictReader(perks_csv.read_text(encoding="utf-8").lstrip("\ufeff").splitlines()):
+        pid = row["id"]
+        if not pid:
+            continue
+        icon = Path(row["spritePath"]).with_suffix(".webp").name if pid != "empty" else ""
+        perks[pid] = {
+            "id": pid, "name": row["name"], "level": row["level"].lower(), "icon": icon,
+            "desc": row["description"], "author": row["author"], "branch": branches[pid],
         }
-        grid = [ln.strip().split(",") for ln in tree_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        (DATA_OUT / "perks.json").write_text(json.dumps({"grid": grid, "perks": perks}, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"生成特质树数据：{DATA_OUT / 'perks.json'}")
+        perks[pid].update(academy["text"].get(pid, {}))
+    grid = [ln.strip().split(",") for ln in tree_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    trees = academy["trees"]
+    trees[0]["grid"] = grid
+    for tree in trees:
+        for row in tree["grid"]:
+            for pid in row:
+                if pid not in perks:
+                    raise ValueError(f"{tree['id']}：未登记的特质 {pid}")
+                if pid != "empty":
+                    plan.require(STATIC / "icons/perks" / Path(perks[pid]["icon"]).with_suffix(".png"))
+    plan.json(DATA_OUT / "perks.json", {"grid": grid, "trees": trees, "perks": perks})
 
     # 5. 生成武器系列数据（供后续军械章节使用）
     arsenal_data = []
     for cn, en, slot, line, weapons in FAMILIES:
         items = []
         for wid, name in weapons:
-            w, h = Image.open(STATIC / "weapons" / f"{wid}.png").size
+            with Image.open(STATIC / "weapons" / f"{wid}.png") as im:
+                w, h = im.size
             items.append({"id": wid, "name": name, "w": w, "h": h})
         arsenal_data.append({"cn": cn, "en": en, "slot": slot, "slotCn": SLOT[slot], "line": line, "weapons": items})
-    (DATA_OUT / "arsenal.json").write_text(json.dumps(arsenal_data, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"生成军械数据：{DATA_OUT / 'arsenal.json'}")
+    plan.json(DATA_OUT / "arsenal.json", arsenal_data)
+    plan.run(dry_run=args.dry_run)
 
 
 if __name__ == "__main__":

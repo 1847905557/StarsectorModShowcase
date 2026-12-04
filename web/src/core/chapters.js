@@ -1,0 +1,188 @@
+// 两站共用章节临近挂载、滚动位置刷新与目录跳转。
+export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollTrigger, lenis, rootMargin }) {
+  const mounted = new Map();
+  const byId = new Map(chapters.map((ch, i) => [ch.id, i]));
+  let refreshFrame = 0;
+  let request = 0;
+  let navigating = false;
+
+  const refresh = () => {
+    if (refreshFrame) {
+      cancelAnimationFrame(refreshFrame);
+    }
+    refreshFrame = 0;
+    ScrollTrigger.refresh();
+  };
+
+  function mount(id, options) {
+    if (!hasModule(id)) return Promise.resolve(null);
+    if (!mounted.has(id)) {
+      mounted.set(id, mountChapter(id, options).then((instance) => {
+        if (!navigating && !refreshFrame) {
+          refreshFrame = requestAnimationFrame(refresh);
+        }
+        return instance;
+      }));
+    }
+    return mounted.get(id);
+  }
+
+  function observe() {
+    const load = (id) => mount(id).catch(() => {});
+    for (const { id } of chapters) {
+      if (!hasModule(id)) continue;
+      if (typeof IntersectionObserver === "undefined") {
+        load(id);
+        continue;
+      }
+      const io = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        load(id);
+      }, { rootMargin });
+      io.observe(document.getElementById(id));
+    }
+  }
+
+  async function jump(id, { scroll, status }) {
+    const ticket = ++request;
+    const i = byId.get(id);
+    navigating = true;
+    status(`正在打开 · ${chapters[i].name}`);
+    let target;
+    try {
+      const required = chapters.slice(0, i).filter((ch) => ch.affectsLayout);
+      [target] = await Promise.all([
+        mount(id),
+        ...required.map((ch) => mount(ch.id)),
+      ]);
+    } catch {
+      if (ticket === request) {
+        navigating = false;
+        refresh();
+        status("章节加载失败 · 请刷新");
+      }
+      return;
+    }
+    if (ticket !== request) return;
+    navigating = false;
+    refresh();
+    // 章节改变了文档高度，等待尺寸观察器会让 Lenis 用旧的滚动上限截断落点。
+    lenis?.resize();
+    status("");
+    scroll(document.getElementById(id), target);
+  }
+
+  return { mount, observe, jump };
+}
+
+export function bindChapterStage(ScrollTrigger, section, state) {
+  const trigger = section.scrollTarget;
+  state.st = ScrollTrigger.create({
+    trigger,
+    start: "top top",
+    end: "bottom bottom",
+    onUpdate: (self) => section.apply(self.progress, self.direction),
+  });
+  ScrollTrigger.create({
+    trigger,
+    start: "top bottom",
+    end: "bottom top",
+    onToggle: (self) => {
+      state.visible = self.isActive;
+    },
+  });
+  section.apply(state.st.progress, 1);
+  state.visible = ScrollTrigger.isInViewport(trigger);
+  return state;
+}
+
+export function setupChapterRail({
+  chapters,
+  initial,
+  cover,
+  coverClass,
+  gsap,
+  ScrollTrigger,
+  immediate = false,
+  reducedMotion,
+  onJumpChapter,
+}) {
+  const rail = document.querySelector("#chapter-rail");
+  const loc = document.querySelector("#topbar-loc");
+  const codeEl = loc.querySelector(".loc-code");
+  const nameEl = loc.querySelector(".loc-name");
+  const items = chapters.map((ch) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.id = ch.id;
+    btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick"></i>`;
+    if (onJumpChapter) {
+      btn.addEventListener("click", () => onJumpChapter(ch.id));
+    }
+    rail.appendChild(btn);
+    return { ...ch, target: document.getElementById(ch.id), btn };
+  });
+
+  let active;
+  let status = "";
+  const paint = () => {
+    codeEl.textContent = active.code;
+    nameEl.textContent = status || active.name;
+  };
+  const setStatus = (message) => {
+    status = message;
+    gsap.killTweensOf([codeEl, nameEl]);
+    gsap.set([codeEl, nameEl], { opacity: 1, y: 0 });
+    paint();
+  };
+  const setActive = (id, { silent = false } = {}) => {
+    if (active?.id === id) return;
+    active = items.find((ch) => ch.id === id);
+    for (const it of items) {
+      it.btn.setAttribute("aria-current", it === active ? "true" : "false");
+    }
+    if (status) return;
+    if (silent || immediate || reducedMotion) {
+      paint();
+      return;
+    }
+    gsap.killTweensOf([codeEl, nameEl]);
+    gsap.to([codeEl, nameEl], {
+      opacity: 0,
+      y: -6,
+      duration: 0.14,
+      ease: "power2.in",
+      onComplete: () => {
+        paint();
+        gsap.fromTo([codeEl, nameEl], { opacity: 1, y: 8 }, {
+          opacity: 1,
+          y: 0,
+          duration: 0.34,
+          stagger: 0.03,
+          ease: "power3.out",
+        });
+      },
+    });
+  };
+
+  if (!immediate) {
+    ScrollTrigger.create({
+      trigger: cover,
+      start: "bottom 72%",
+      onEnter: () => document.body.classList.add(coverClass),
+      onLeaveBack: () => document.body.classList.remove(coverClass),
+    });
+    for (const it of items) {
+      ScrollTrigger.create({
+        trigger: it.target,
+        start: "top 45%",
+        end: "bottom 45%",
+        onEnter: () => setActive(it.id),
+        onEnterBack: () => setActive(it.id),
+      });
+    }
+  }
+  setActive(initial, { silent: true });
+  return { setActive, setStatus };
+}

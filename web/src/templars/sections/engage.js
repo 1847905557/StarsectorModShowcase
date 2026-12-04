@@ -55,8 +55,10 @@ export class EngageSection {
     this.reducedMotion = reducedMotion;
 
     this.reel = new Reel(this.$(".aperture-frame video"), {
-      dir: "video/", cues: CUES, order: ARMS.map((a) => a.id), onCue: (name) => this.sound.play(name),
+      cues: CUES,
+      onCue: (name) => this.sound.play(name),
     });
+    this.arms = this.reel.order.map((id) => ARMS.find((a) => a.id === id));
     this.focus = null;
     this.exp = 0;
     this.ui = 0;
@@ -64,14 +66,14 @@ export class EngageSection {
 
     this.buildBeats();
     this.setupPicker();
-    this.select(ARMS[0].id, { immediate: true });
+    this.select(this.arms[0].id, { immediate: true });
   }
 
   get open() { return 1; }
 
   buildBeats() {
     const box = this.$(".beats");
-    for (const a of ARMS) {
+    for (const a of this.arms) {
       const el = document.createElement("article");
       el.className = "beat";
       el.dataset.beat = a.id;
@@ -85,7 +87,7 @@ export class EngageSection {
 
   setupPicker() {
     const box = this.$(".arms");
-    ARMS.forEach((a, i) => {
+    this.arms.forEach((a, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.id = a.id;
@@ -163,16 +165,15 @@ export class EngageSection {
     this.stage.style.setProperty("--inset-x", `${insetX.toFixed(3)}vw`);
     this.stage.style.setProperty("--exit", eOut.toFixed(4));
     this.stage.classList.toggle("armed", ui > 0.55);
-
-    this.reel.setActive(p >= 0 && p <= 1);
   }
 
   capture(params) {
     this.instant = true;
     this.reel.arm();
     const arm = params?.get("arm");
-    if (arm && ARMS.some((a) => a.id === arm)) this.select(arm, { immediate: true });
-    else {
+    if (arm && this.reel.order.includes(arm)) {
+      this.select(arm, { immediate: true });
+    } else {
       const cur = this.beatEls.find((el) => el.dataset.beat === this.focus);
       if (cur) {
         cur.classList.add("on");

@@ -1,10 +1,13 @@
 // 北极星之首 · 第一性原理按章动态拆包架构：
 //   · 首屏核心包仅含：00 封面浑天仪、程序星海、无穷远星云舞台、环境音频壳与顶栏标尺
 //   · 全十章（Ⅰ 来者 / Ⅱ 舰队 / Ⅲ-Ⅴ 教条·军备·特性 / Ⅵ-Ⅷ 星系·学院·故事 / Ⅸ-Ⅹ 天青素·受限区·致谢）
-//     全部随滚动临近（提前 1400px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
+//     全部随滚动临近（提前 750px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
+import { bindChapterStage, createChapterLoader, setupChapterRail } from "../core/chapters.js";
+import { setReelCatalog, startReelPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
+import reelCatalog from "virtual:showcase-reels/polaris";
 import { reducedMotion } from "../core/support.js";
 import { StarfieldBackdrop } from "./starfield.js";
 import { NebulaStage } from "./nebula.js";
@@ -15,87 +18,20 @@ const $ = (s) => document.querySelector(s);
 
 const CHAPTERS = [
   { id: "arrival", num: "I", code: "THE ARRIVAL", name: "来者" },
-  { id: "fleet", num: "II", code: "THE FLEET", name: "目击到的舰船们" },
-  { id: "doctrine", num: "III", code: "DOCTRINE", name: "后-决战教条" },
-  { id: "arsenal", num: "IV", code: "ARSENAL", name: "炮口与发射台" },
-  { id: "traits", num: "V", code: "COMBAT TRAITS", name: "浸染至蓝" },
+  { id: "fleet", affectsLayout: true, num: "II", code: "THE FLEET", name: "目击到的舰船们" },
+  { id: "doctrine", affectsLayout: true, num: "III", code: "DOCTRINE", name: "后-决战教条" },
+  { id: "arsenal", affectsLayout: true, num: "IV", code: "ARSENAL", name: "炮口与发射台" },
+  { id: "traits", affectsLayout: true, num: "V", code: "COMBAT TRAITS", name: "浸染至蓝" },
   { id: "system", num: "VI", code: "THE SYSTEM", name: "Triglav" },
-  { id: "academy", num: "VII", code: "ACADEMY", name: "北天极学院" },
-  { id: "story", num: "VIII", code: "THE STORY", name: "一名普通学员" },
-  { id: "celestine", num: "IX", code: "CELESTINE", name: "天青素" },
+  { id: "academy", affectsLayout: true, num: "VII", code: "ACADEMY", name: "北天极学院" },
+  { id: "story", affectsLayout: true, num: "VIII", code: "THE STORY", name: "一名普通学员" },
+  { id: "celestine", affectsLayout: true, num: "IX", code: "CELESTINE", name: "天青素" },
   { id: "credits", num: "X", code: "CREDITS", name: "致谢" },
 ];
 
 // 逻辑内聚的按章动态拆包（共享同一 chunk 的章节共用缓存后的 import Promise）
 const CHUNK_CACHE = {};
-const loadChunk = (key, fn) => (CHUNK_CACHE[key] ??= fn());
-
-function setupChrome({ lenis, immediate = false, onJumpChapter = null }) {
-  const rail = $("#chapter-rail");
-  const loc = $("#topbar-loc");
-  const codeEl = loc?.querySelector(".loc-code");
-  const nameEl = loc?.querySelector(".loc-name");
-
-  const items = CHAPTERS.map((ch) => {
-    const target = document.getElementById(ch.id);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.dataset.id = ch.id;
-    btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick"></i>`;
-    btn.addEventListener("click", async () => {
-      if (!target) return;
-      if (onJumpChapter) await onJumpChapter(ch.id);
-      lenis ? lenis.scrollTo(target, { offset: 0 }) : target.scrollIntoView({ behavior: "smooth" });
-    });
-    rail?.appendChild(btn);
-    return { ...ch, target, btn };
-  });
-
-  let activeId = null;
-  const setActive = (id, { silent = false } = {}) => {
-    if (!id || id === activeId) return;
-    activeId = id;
-    const ch = items.find((x) => x.id === id);
-    if (!ch) return;
-    for (const it of items) it.btn.setAttribute("aria-current", it.id === id ? "true" : "false");
-    if (!loc || !codeEl || !nameEl) return;
-    if (silent || immediate || reducedMotion) {
-      codeEl.textContent = ch.code;
-      nameEl.textContent = ch.name;
-      return;
-    }
-    gsap.killTweensOf([codeEl, nameEl]);
-    gsap.to([codeEl, nameEl], {
-      opacity: 0, y: -6, duration: 0.14, ease: "power2.in",
-      onComplete: () => {
-        codeEl.textContent = ch.code;
-        nameEl.textContent = ch.name;
-        gsap.fromTo([codeEl, nameEl], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.34, stagger: 0.03, ease: "power3.out" });
-      },
-    });
-  };
-
-  if (!immediate) {
-    ScrollTrigger.create({
-      trigger: $("#cover"),
-      start: "bottom 72%",
-      onEnter: () => document.body.classList.add("past-cover"),
-      onLeaveBack: () => document.body.classList.remove("past-cover"),
-    });
-    for (const it of items) {
-      if (!it.target) continue;
-      ScrollTrigger.create({
-        trigger: it.target,
-        start: "top 45%",
-        end: "bottom 45%",
-        onEnter: () => setActive(it.id),
-        onEnterBack: () => setActive(it.id),
-      });
-    }
-  }
-  setActive("arrival", { silent: true });
-  return { setActive };
-}
+const loadChunk = (key, fn) => (CHUNK_CACHE[key] ??= trackReelForeground(fn()));
 
 function setupSound(audio) {
   const btn = $("#sound");
@@ -107,25 +43,9 @@ function setupSound(audio) {
   });
 }
 
-function bindReelStage(sectionObj) {
-  const st = ScrollTrigger.create({
-    trigger: sectionObj.scrollTarget,
-    start: "top top",
-    end: "bottom bottom",
-    onUpdate: (self) => sectionObj.apply(self.progress),
-  });
-  const state = { visible: false, st };
-  ScrollTrigger.create({
-    trigger: sectionObj.scrollTarget,
-    start: "top bottom",
-    end: "bottom top",
-    onToggle: (self) => { state.visible = self.isActive; },
-  });
-  return state;
-}
-
 async function main() {
   const { lenis } = setupScroll({ reducedMotion });
+  setReelCatalog(reelCatalog);
   const params = new URLSearchParams(location.search);
   const sParam = params.get("s");
   const isCapture = params.has("capture");
@@ -152,17 +72,7 @@ async function main() {
   ]);
 
   const mounted = {};
-  const mountPromises = {};
   const reelStates = {};
-  let refreshTimer = null;
-  const scheduleRefresh = () => {
-    if (isCapture) return;
-    if (refreshTimer) clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(() => {
-      refreshTimer = null;
-      ScrollTrigger.refresh();
-    }, 40);
-  };
 
   const FACTORIES = {
     arrival: async () => {
@@ -172,8 +82,7 @@ async function main() {
     fleet: async () => {
       const { FleetSection } = await loadChunk("fleet", () => import("./fleet.js"));
       const sec = new FleetSection($("#fleet"), { audio, lenis, immediate: isCapture, reducedMotion });
-      reelStates.fleet = bindReelStage(sec);
-      sec.apply(reelStates.fleet.st.progress);
+      reelStates.fleet = bindChapterStage(ScrollTrigger, sec, { visible: false });
       return sec;
     },
     doctrine: async () => {
@@ -183,15 +92,13 @@ async function main() {
     arsenal: async () => {
       const { ArsenalSection } = await loadChunk("mid", () => import("./sections_mid.js"));
       const sec = new ArsenalSection($("#arsenal"), { audio, lenis, immediate: isCapture, reducedMotion });
-      reelStates.arsenal = bindReelStage(sec);
-      sec.apply(reelStates.arsenal.st.progress);
+      reelStates.arsenal = bindChapterStage(ScrollTrigger, sec, { visible: false });
       return sec;
     },
     traits: async () => {
       const { TraitsSection } = await loadChunk("mid", () => import("./sections_mid.js"));
       const sec = new TraitsSection($("#traits"), { audio, lenis, immediate: isCapture, reducedMotion });
-      reelStates.traits = bindReelStage(sec);
-      sec.apply(reelStates.traits.st.progress);
+      reelStates.traits = bindChapterStage(ScrollTrigger, sec, { visible: false });
       return sec;
     },
     system: async () => {
@@ -216,27 +123,38 @@ async function main() {
     },
   };
 
-  const mountChapter = (id) => {
-    if (!FACTORIES[id]) return Promise.resolve(null);
-    if (!mountPromises[id]) {
-      mountPromises[id] = FACTORIES[id]().then((inst) => {
-        mounted[id] = inst;
-        scheduleRefresh();
-        return inst;
-      });
-    }
-    return mountPromises[id];
-  };
-
-  // 点击章节标尺跨章直达时，先并行挂载沿途章节并刷新高度，确保落点像素精准不偏移
-  const mountUpTo = async (id) => {
-    const idx = CHAPTERS.findIndex((c) => c.id === id);
-    if (idx < 0) return;
-    await Promise.all(CHAPTERS.slice(0, idx + 1).map((c) => mountChapter(c.id)));
-    ScrollTrigger.refresh();
-  };
-
-  const chrome = setupChrome({ lenis, immediate: isCapture, onJumpChapter: mountUpTo });
+  const chapters = createChapterLoader(CHAPTERS, {
+    hasModule: (id) => Object.hasOwn(FACTORIES, id),
+    mountChapter: async (id) => {
+      const chapter = await FACTORIES[id]();
+      mounted[id] = chapter;
+      return chapter;
+    },
+    ScrollTrigger,
+    lenis,
+    rootMargin: "750px 0px",
+  });
+  const mountChapter = chapters.mount;
+  const chrome = setupChapterRail({
+    chapters: CHAPTERS,
+    initial: "arrival",
+    cover: $("#cover"),
+    coverClass: "past-cover",
+    gsap,
+    ScrollTrigger,
+    immediate: isCapture,
+    reducedMotion,
+    onJumpChapter: (id) => chapters.jump(id, {
+      status: chrome.setStatus,
+      scroll: (el) => {
+        if (lenis) {
+          return lenis.scrollTo(el, { offset: 0 });
+        } else {
+          return el.scrollIntoView({ behavior: "instant" });
+        }
+      },
+    }),
+  });
 
   // ---------------- 无头截图验证模式 ----------------
   if (sParam === "cover") {
@@ -402,22 +320,9 @@ async function main() {
   // ---------------- 正常启动：首屏立即可交互，其余各章临近 1400px 按需动态拆包 ----------------
   if (reducedMotion) cover.tl.progress(1);
   else cover.tl.play();
+  startReelPrefetch();
 
-  if (typeof IntersectionObserver !== "undefined") {
-    for (const ch of CHAPTERS) {
-      const el = document.getElementById(ch.id);
-      if (!el) continue;
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          mountChapter(ch.id);
-        }
-      }, { rootMargin: "750px 0px" });
-      io.observe(el);
-    }
-  } else {
-    for (const ch of CHAPTERS) mountChapter(ch.id);
-  }
+  chapters.observe();
 
   let last = performance.now();
   const loop = (now) => {

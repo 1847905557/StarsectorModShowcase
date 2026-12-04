@@ -4,15 +4,9 @@
 //   · 标题基线遮罩升起，克制庄严，无 RGB 错位、无打字机
 //   · 向下滚时画面向深处温和退远压暗，「势力概述」纸面平顺承接（无断头中轴脊线）
 import { clamp01 } from "../core/timeline.js";
+import CROSS_META from "../../../posters/templars/assets/cover/layers/cross.json";
 
 const decode = (img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {}));
-
-// 内联封面几何元数据（原 cover/layers/cross.json），消除首屏动画前的串行网络往返
-const CROSS_META = {
-  w: 2160, h: 3000,
-  box: [424, 584, 1735, 1895],
-  shade: { color: [6, 2, 3], y0: 0.58967, a1: 0.8235 },
-};
 
 /**
  * @returns {Promise<{tl: gsap.core.Timeline, paint: (p: number) => void}>}

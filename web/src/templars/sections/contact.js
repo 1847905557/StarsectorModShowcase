@@ -42,7 +42,6 @@ export const SOUNDS = {
 };
 export const IMAGES = {};
 
-const FOCUS = HULLS.map((h) => h.id);
 
 const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;
 
@@ -58,19 +57,19 @@ export class ContactSection {
     this.reducedMotion = reducedMotion;
 
     this.reel = new Reel(this.$(".aperture-frame video"), {
-      dir: "video/", cues: CUES, order: FOCUS, onCue: (name) => this.sound.play(name),
+      cues: CUES,
+      onCue: (name) => this.sound.play(name),
     });
 
     this.focus = null;
     this.shown = null;
     this.exp = 0;
     this.ui = 0;
-    this.inView = false;
     this.instant = false;
 
     this.buildBeats();
     this.setupPicker();
-    this.select(FOCUS[0], { immediate: true });
+    this.select(this.reel.order[0], { immediate: true });
   }
 
   /** 视口出现即保持运行，使画框在扩张前就有鲜活的实录画面 */
@@ -78,7 +77,7 @@ export class ContactSection {
 
   buildBeats() {
     const box = this.$(".beats");
-    for (const id of FOCUS) {
+    for (const id of this.reel.order) {
       const c = CAPTIONS[id], h = HULLS.find((x) => x.id === id);
       const el = document.createElement("article");
       el.className = "beat";
@@ -158,9 +157,6 @@ export class ContactSection {
     this.stage.style.setProperty("--inset-x", `${insetX.toFixed(3)}vw`);
     this.stage.style.setProperty("--exit", eOut.toFixed(4));
     this.stage.classList.toggle("armed", ui > 0.55);
-
-    this.inView = p >= 0 && p <= 1;
-    this.reel.setActive(this.inView);
   }
 
   show(id) {
@@ -175,8 +171,9 @@ export class ContactSection {
     this.instant = true;
     this.reel.arm();
     const ship = params?.get("ship");
-    if (ship && FOCUS.includes(ship)) this.select(ship, { immediate: true });
-    else {
+    if (ship && this.reel.order.includes(ship)) {
+      this.select(ship, { immediate: true });
+    } else {
       // 确保默认项立刻处于完全可见态
       const cur = this.beatEls.find((el) => el.dataset.beat === this.focus);
       if (cur) {
@@ -202,7 +199,8 @@ export class ContactSection {
 
   setupPicker() {
     const box = this.$(".ships");
-    HULLS.forEach((h, i) => {
+    this.reel.order.forEach((id, i) => {
+      const h = HULLS.find((hull) => hull.id === id);
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.id = h.id;

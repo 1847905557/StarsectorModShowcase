@@ -80,9 +80,8 @@ export class FleetSection {
     this.reelBar = this.$("[data-ui=reel-bar]");
     this.modeTag = this.$("[data-ui=reel-mode]");
 
-    this.reel = new Reel(this.$(".aperture-frame video"), {
-      dir: "video/", cues: {}, order: REELS.map((r) => r.id), onCue: () => {},
-    });
+    this.reel = new Reel(this.$(".aperture-frame video"));
+    this.reels = this.reel.order.map((id) => REELS.find((r) => r.id === id));
     this.focusReel = null;
     this.shownReel = null;
     this.t = 0;
@@ -96,7 +95,7 @@ export class FleetSection {
     this.buildReelUI();
     this.resizeSchematic();
     window.addEventListener("resize", () => this.resizeSchematic());
-    this.selectReel(REELS[0].id, { immediate: true });
+    this.selectReel(this.reels[0].id, { immediate: true });
   }
 
   get open() { return 1; }
@@ -352,7 +351,7 @@ export class FleetSection {
   buildReelUI() {
     const idxBox = this.$(".fleet-index");
     const beatsBox = this.$(".beats");
-    REELS.forEach((r, i) => {
+    this.reels.forEach((r, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.id = r.id;
@@ -458,13 +457,12 @@ export class FleetSection {
     this.stage.style.setProperty("--inset-x", `${((1 - exp) * 6.5).toFixed(3)}vw`);
     this.stage.style.setProperty("--exit", eOut.toFixed(4));
     this.stage.classList.toggle("armed", ui > 0.55);
-    this.reel.setActive(p >= 0 && p <= 1);
   }
 
   capture(params) {
     this.instant = true;
     const clip = params?.get("clip");
-    if (clip && REELS.some((r) => r.id === clip)) this.selectReel(clip, { immediate: true });
+    if (clip && this.reel.order.includes(clip)) this.selectReel(clip, { immediate: true });
     this.setVideoMode(false);
     this.t = Number(params?.get("t") || 2.2);
   }
