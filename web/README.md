@@ -16,6 +16,7 @@ web/
 │   ├── prepare_polaris.py      # 从 Mod 目录与 posters/polaris/ 同步 WebP 素材与 JSON 数据
 │   ├── prepare_templars.py     # 从 Mod 目录、原版 core 与 posters/templars/ 同步 WebP 素材与音效
 │   ├── sites.js                # 从 src/<站点>/site.js 读取站点声明
+│   ├── prepare_fonts.py        # 按展页字库生成共享 WOFF2 与许可证
 │   └── verify.js               # 当前生产产物的文件和 Chromium 验收
 ├── masters/                    # 本地 2K MP4 母版留档（.gitignore，不入仓、不进 dist）
 ├── public/                     # 线上分发静态资源（发布时视频与封面带内容指纹）
@@ -81,6 +82,12 @@ python -I web/scripts/prepare_templars.py --mod-dir "D:/MyItems/Starsector/mods/
    - 实机录像一律交付**原生 2K60（`2560×1440`）VP9 WebM + 2K WebP 首帧封面**（详见 [docs/VIDEO_SPEC.md](docs/VIDEO_SPEC.md)）；
    - `.mp4` 母版统一留档在 `web/masters/`。
 4. **实录清单和缓存**：各站 `src/<mod>/reels.json` 提供章节顺序及默认片段；生产构建按文件内容命名视频与封面，播放器和预取使用同一地址。
+
+## 网页字体
+
+- 总入口与各展页共用 `src/core/fonts.css`，中文用思源宋体、思源黑体的站内子集，拉丁字、等宽字和装饰数字各用发布包字体。总入口使用单独的小型导航字库，圣殿另用 Cinzel 和 Uncial Antiqua。北极星章首的 `200` 使用思源宋体 ExtraLight 字形，正文的 `300` 使用 Light 字形。
+- `python -B web/scripts/prepare_fonts.py --dry-run` 校验上游输入及站内字形覆盖；移除 `--dry-run` 输出至 `web/public/fonts/`。生成需要 FontTools 和 Brotli，浏览器与发布构建直接使用仓内的 WOFF2，不访问上游字体服务。
+- Chromium 发布验收比较实际渲染字族及站内 WOFF2 请求，在禁用系统本地字体匹配的条件下执行。
 
 ## 部署与发布（GitHub Pages）
 

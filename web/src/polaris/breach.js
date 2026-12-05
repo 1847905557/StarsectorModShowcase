@@ -2,6 +2,7 @@
 // + 暴烈 DOM 逐字涂黑与全站 Ⅰ～Ⅹ 全域污染 + 四角监控边框与光标 TRK 追踪）
 
 import { trackReelForeground } from "../core/reel-prefetch.js";
+import { canvasMono } from "../core/fonts.js";
 import { clamp01 } from "../core/timeline.js";
 import { GLHorrorEngine } from "./gl-horror.js";
 
@@ -518,7 +519,7 @@ export class ViewportCorruption {
 
     // 左下角无边框暗流监控日志（最多 6 行，贴边自下而上生长，不挡正文）
     ctx.save();
-    ctx.font = '11px Consolas, "Cascadia Mono", monospace';
+    ctx.font = `11px ${canvasMono}`;
     ctx.textAlign = "left";
     ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
     ctx.shadowBlur = 7;
@@ -631,7 +632,7 @@ export class ViewportCorruption {
       }
 
       // 紧贴锁定框的 TRACK 实时坐标读数
-      ctx.font = '10.5px Consolas, "Cascadia Mono", monospace';
+      ctx.font = `10.5px ${canvasMono}`;
       ctx.fillStyle = "rgba(244, 88, 96, 0.92)";
       ctx.textAlign = "left";
       const coord = `TRACK ${String(Math.round(mx)).padStart(4, "0")},${String(Math.round(my)).padStart(4, "0")}`;

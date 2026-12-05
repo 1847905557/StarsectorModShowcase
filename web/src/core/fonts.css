@@ -1,0 +1,19 @@
+/* 字族由发布包提供；专用名称不与系统字体混用。 */
+@font-face { font-family: "Showcase Index"; src: url("/fonts/ShowcaseIndex.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Showcase Serif"; src: url("/fonts/ShowcaseSerif.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Showcase Sans"; src: url("/fonts/ShowcaseSans.woff2") format("woff2"); font-weight: 250 700; font-display: swap; }
+@font-face { font-family: "Showcase Latin"; src: url("/fonts/ShowcaseLatin-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Showcase Latin"; src: url("/fonts/ShowcaseLatin-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Showcase Mono"; src: url("/fonts/ShowcaseMono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Showcase Numerals"; src: url("/fonts/ShowcaseNumerals.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --f-serif: "Showcase Serif", "Showcase Mono", serif;
+  --f-serif-thin: var(--f-serif);
+  --f-sans: "Showcase Sans", "Showcase Mono", sans-serif;
+  --f-latin: "Showcase Latin", var(--f-serif);
+  --f-mono: "Showcase Mono", var(--f-sans);
+  --f-numerals: "Showcase Numerals", var(--f-serif);
+}
+
+html { font-synthesis-weight: none; }

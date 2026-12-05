@@ -5,6 +5,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
+import { loadCanvasFont } from "../core/fonts.js";
 import { bindChapterStage, createChapterLoader, setupChapterRail } from "../core/chapters.js";
 import { setReelCatalog, startMediaPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
 import reelCatalog from "virtual:showcase-reels/polaris";
@@ -22,7 +23,7 @@ const CHAPTERS = [
   { id: "doctrine", affectsLayout: true, num: "III", code: "DOCTRINE", name: "后-决战教条" },
   { id: "arsenal", affectsLayout: true, num: "IV", code: "ARSENAL", name: "炮口与发射台" },
   { id: "traits", affectsLayout: true, num: "V", code: "COMBAT TRAITS", name: "浸染至蓝" },
-  { id: "system", num: "VI", code: "THE SYSTEM", name: "Triglav" },
+  { id: "system", affectsLayout: true, num: "VI", code: "THE SYSTEM", name: "Triglav" },
   { id: "academy", affectsLayout: true, num: "VII", code: "ACADEMY", name: "北天极学院" },
   { id: "story", affectsLayout: true, num: "VIII", code: "THE STORY", name: "一名普通学员" },
   { id: "celestine", affectsLayout: true, num: "IX", code: "CELESTINE", name: "天青素" },
@@ -58,6 +59,8 @@ async function main() {
   });
   setupSound(audio);
 
+  // Canvas 首帧的刻度等站内等宽字体就绪后再绘制。
+  await loadCanvasFont();
   const cover = new ArmillaryCover($("#cover"), { topbar: $(".topbar"), nebula, reducedMotion });
 
   // 7 幕无穷远固定星云舞台：深空留白与实录区自动淡出，Triglav 与致谢（星就此复归）均有星云托底

@@ -2,6 +2,7 @@
 // + Ⅳ 炮口与发射台（悬停活弹道线艺 + 实录直达）
 // + Ⅴ 浸染至蓝（螺线三步联动 + 协同星网点亮 + 实录直达）
 import gsap from "gsap";
+import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01, window01 } from "../core/timeline.js";
 import { Reel } from "../core/reel.js";
@@ -905,7 +906,7 @@ export class TraitsSection {
     }
 
     // 刻度节点：0 / 100 可视 / 150 / 200
-    ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+    ctx.font = `10px ${canvasMono}`;
     for (const [v, lab] of [[0, "0"], [100, "100　可视"], [150, "150"], [200, "200"]]) {
       const [x, y] = P(v);
       const nx = x - c, ny = y - c, d = Math.hypot(nx, ny) || 1;

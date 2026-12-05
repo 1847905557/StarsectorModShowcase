@@ -28,6 +28,13 @@ export default {
     }
   },
   browser: {
+    fonts: [
+      { selector: ".cover-title .latin", family: "Showcase Latin", file: "ShowcaseLatin-Light.woff2", weight: 300 },
+      { selector: ".cover-notes dd", family: "Showcase Sans", file: "ShowcaseSans.woff2" },
+      { selector: "#traits .chapter h2", family: "Showcase Serif", file: "ShowcaseSerif.woff2", weight: 200 },
+      { selector: "#traits .prose p", family: "Showcase Serif", file: "ShowcaseSerif.woff2", weight: 300 },
+      { selector: "#traits .chapter .numeral", family: "Showcase Numerals", file: "ShowcaseNumerals.woff2" },
+    ],
     far: "credits",
     dependency: "sections_mid",
     unrelated: "arrival",

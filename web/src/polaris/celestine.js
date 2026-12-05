@@ -1,6 +1,7 @@
 // Ⅸ 天青素（实时 4D 超立方体 {4,3,3} + Farer 公开档案检索终端 + 100vw 原地重构三栏受限观测台 + 天青石受限区）
 // + Ⅹ 致谢（长曝光星轨收尾）
 import gsap from "gsap";
+import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01 } from "../core/timeline.js";
 import { CelestiteTerminal } from "./terminal.js";
@@ -213,7 +214,7 @@ export class CelestineSection {
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.arc(c, c, 58, 0, TAU); ctx.fill();
 
-    ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+    ctx.font = `10px ${canvasMono}`;
     ctx.fillStyle = "rgba(111, 140, 152, 0.85)";
     ctx.textAlign = "center";
     ctx.fillText("{4, 3, 3}", c, 590);

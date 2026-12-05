@@ -20,6 +20,13 @@ export default {
     add("overview", "paper/grain.webp");
   },
   browser: {
+    fonts: [
+      { selector: ".kv-title h1", family: "Showcase Serif", file: "ShowcaseSerif.woff2", weight: 700 },
+      { selector: ".kv-title .latin", family: "Cinzel", file: "Cinzel.woff2" },
+      { selector: ".kv-title .sub", family: "Uncial Antiqua", file: "UncialAntiqua-Regular.woff2" },
+      { selector: ".kv-foot .r", family: "Showcase Mono", file: "ShowcaseMono.woff2" },
+      { selector: ".sound", family: "Showcase Sans", file: "ShowcaseSans.woff2" },
+    ],
     far: "end",
     dependency: "crusade",
     cover: "kv",

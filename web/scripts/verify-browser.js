@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { serveDist } from "./serve-dist.js";
 import { verifyResponsiveLayout } from "./verify-layout.js";
+import { assertWebFonts } from "./verify-fonts.js";
 
 const rail = (id) => `#chapter-rail button[data-id="${id}"]`;
 const stage = (id) => `#${id} .aperture-wrap`;
@@ -174,6 +175,14 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
         sites.map(({ href }) => server.url + href));
     });
 
+    await test("总入口使用发布包里的中文字体", async (page) => {
+      await page.goto(server.url);
+      await assertWebFonts(page, [
+        { selector: "h1", family: "Showcase Index", file: "ShowcaseIndex.woff2", weight: 600 },
+        { selector: "#showcase-sites a", family: "Showcase Index", file: "ShowcaseIndex.woff2", weight: 400 },
+      ]);
+    });
+
     for (const site of sites) {
       const url = server.url + site.href;
       const context = {
@@ -183,6 +192,12 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
       const suite = site.browser.suite
         ? await import(pathToFileURL(join(site.source, site.browser.suite)).href)
         : {};
+      if (site.browser.fonts) {
+        await test(`${site.id}：标题、正文与界面实际使用发布包字体`, async (page) => {
+          await page.goto(url);
+          await assertWebFonts(page, site.browser.fonts);
+        });
+      }
       await verifyChapterAndReel(context);
       if (site.browser.capture) await verifyMotionAndCapture(context);
       await verifyResponsiveLayout({ ...context, verifyLayout: suite.verifyLayout });

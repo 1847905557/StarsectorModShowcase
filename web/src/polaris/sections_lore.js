@@ -1,8 +1,10 @@
 // Ⅵ Triglav（可交互星系轨道仪）+ Ⅶ 北天极学院（四系特质星图切换 + 完整格言/作者档案 + 层级筛选与点选锁定）
-// + Ⅷ 一名普通学员（表情差分实时联动 + 星环响应 + 战斗台词弧双向高亮）
+// + Ⅷ 一名普通学员（表情差分实时联动 + 星环响应 + 表情对应战斗通讯）
 import gsap from "gsap";
+import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PERKS_DATA from "./data/perks.json";
+import { arcRadius } from "./line-art.js";
 
 const LINE = "#cfeaf3";
 const LINE_RGB = "207, 234, 243";
@@ -20,42 +22,25 @@ const STAR = [540, -150];
 const VESNA = [884, 1080];
 const MONUMENT = { x: 825, y: 1675, dm: 68 };
 
-/** 沿圆弧排列台词的共用工具（支持双向点击高亮星点） */
-function renderArcQuotes(host, items, { step, R, apex, side, width, cw, interactive = false }) {
-  const n = items.length;
-  const Hh = step * (n - 1) + 130;
-  const cy = (step * (n - 1)) / 2 + 14;
-  const sgn = side === "l" ? 1 : -1;
-  const cx = apex - sgn * R;
-  const xAt = (y) => cx + sgn * Math.sqrt(Math.max(0, R * R - (y - cy) ** 2));
-  const gap = 26;
-
-  const arcPts = [];
-  for (let y = -10; y <= Hh - 50; y += 4) {
-    const px = xAt(y) - gap;
-    arcPts.push(`${arcPts.length === 0 ? "M" : "L"}${px.toFixed(1)} ${y.toFixed(1)}`);
-  }
-  const defs = `<defs><radialGradient id="aqGlow"><stop offset="0" stop-color="#e8f8fc" stop-opacity=".85"/>
-    <stop offset=".35" stop-color="#8fdcef" stop-opacity=".28"/><stop offset="1" stop-color="#8fdcef" stop-opacity="0"/></radialGradient></defs>`;
-  const dots = [];
-  const blocks = [];
-  items.forEach(([q, c, meta], i) => {
-    const y = i * step;
-    const x = xAt(y + 14);
-    const dx = x - gap;
-    dots.push(`<g class="aq-dot" data-idx="${i}">
-      <circle class="aq-halo" cx="${dx.toFixed(1)}" cy="${(y + 14).toFixed(1)}" r="9" fill="url(#aqGlow)"/>
-      <circle class="aq-core" cx="${dx.toFixed(1)}" cy="${(y + 14).toFixed(1)}" r="2.2" fill="#ffffff" fill-opacity=".85"/>
-    </g>`);
-    const moodAttr = meta ? ` data-mood="${meta}"` : "";
-    const tag = interactive ? "button" : "div";
-    const extra = interactive ? ` type="button" class="aq aq-btn" data-idx="${i}"${moodAttr}` : ` class="aq" data-idx="${i}"${moodAttr}`;
-    blocks.push(`<${tag}${extra} style="left:${Math.round(x)}px;top:${y}px;width:${width}px">
-      <span class="q">${q}</span><span class="c">${c}</span></${tag}>`);
+// 窄屏轨道按行星排版后的高度绘制。
+function bindArcRail(svg, host, anchors, { rise, anchor, edge, pad }) {
+  const path = svg.querySelector("path");
+  const resize = new ResizeObserver(() => {
+    if (!svg.clientWidth) return;
+    const box = svg.getBoundingClientRect();
+    const rects = anchors.map((el) => el.getBoundingClientRect());
+    const ys = rects.map((rect) => anchor(rect) - box.top);
+    const start = Math.max(0, ys[0] - pad), end = Math.min(box.height, ys.at(-1) + pad);
+    const radius = arcRadius(end - start, rise);
+    const centerX = edge(rects[0], box) - box.left - rise + radius;
+    const centerY = (start + end) / 2;
+    const xAt = (y) => centerX - Math.sqrt(radius ** 2 - (y - centerY) ** 2);
+    const x = xAt(start);
+    svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+    path.setAttribute("d", `M${x} ${start} A${radius} ${radius} 0 0 0 ${x} ${end}`);
   });
-  host.style.height = `${Hh}px`;
-  host.innerHTML = `<svg class="aq-arc" width="${cw}" height="${Hh}" viewBox="0 0 ${cw} ${Hh}" aria-hidden="true">${defs}
-    <path d="${arcPts.join(" ")}" stroke="${LINE}" stroke-opacity=".26" stroke-width=".8" fill="none"/>${dots.join("")}</svg>${blocks.join("")}`;
+  resize.observe(host);
+  for (const el of anchors) resize.observe(el);
 }
 
 // ================================================================ Ⅵ Triglav（可交互活星系轨道仪）
@@ -80,17 +65,29 @@ export class SystemSection {
   }
 
   buildOrreryDOM() {
-    const wins = [];
-    for (const p of PLANETS) {
-      wins.push(`<div class="pw" data-body="${p.key}" tabindex="0" role="group" aria-label="${p.name} · ${p.tag}" style="left:${Math.round(p.x - p.dm / 2)}px;top:${Math.round(p.y - p.dm / 2)}px;width:${p.dm}px;height:${p.dm}px">
-        <img src="planets/${p.key}.webp" width="480" height="300" loading="lazy" decoding="async" alt="${p.name}"></div>`);
-      const tx = p.side === "l" ? p.x - p.dm / 2 - 44 - 360 : p.x + p.dm / 2 + 44;
-      wins.push(`<div class="pt ${p.side}" data-body="${p.key}" style="left:${Math.round(tx)}px;top:${Math.round(p.y - 58)}px">
-        <h4>${p.name}</h4><span>${p.tag}</span><p>${p.desc}</p></div>`);
-    }
-    wins.push(`<div class="pw ghost" data-body="monument" tabindex="0" role="group" aria-label="未知空位坐标" style="left:${Math.round(MONUMENT.x - MONUMENT.dm / 2)}px;top:${Math.round(MONUMENT.y - MONUMENT.dm / 2)}px;width:${MONUMENT.dm}px;height:${MONUMENT.dm}px"><img src="planets/monument.webp" width="480" height="300" loading="lazy" decoding="async" alt=""></div>
-      <div class="pt l" data-body="monument" style="left:386px;top:1632px"><h4>？</h4><span>星图上空无一物</span><p>清冷的淡淡荧光。</p></div>`);
-    this.orrery.insertAdjacentHTML("beforeend", wins.join(""));
+    const bodies = PLANETS.map((p) => ({
+      ...p,
+      textX: p.side === "l" ? p.x - p.dm / 2 - 44 - 360 : p.x + p.dm / 2 + 44,
+      textY: p.y - 58,
+    }));
+    bodies.push({
+      ...MONUMENT, key: "monument", side: "l", textX: 386, textY: 1632, ghost: true,
+      name: "？", tag: "星图上空无一物", desc: "清冷的淡淡荧光。",
+    });
+    const items = bodies.map(({ key, x, y, dm, name, tag, desc, side, textX, textY, ghost }) => `
+      <div class="orrery-body">
+        <div class="pw${ghost ? " ghost" : ""}" data-body="${key}" tabindex="0" role="group" aria-label="${ghost ? "未知空位坐标" : `${name} · ${tag}`}" style="left:${Math.round(x - dm / 2)}px;top:${Math.round(y - dm / 2)}px;width:${dm}px;height:${dm}px">
+          <img src="planets/${key}.webp" width="480" height="300" loading="lazy" decoding="async" alt="${ghost ? "" : name}"></div>
+        <div class="pt ${side}" data-body="${key}" style="left:${Math.round(textX)}px;top:${Math.round(textY)}px">
+          <h4>${name}</h4><span>${tag}</span><p>${desc}</p></div>
+      </div>`);
+    this.orrery.insertAdjacentHTML("beforeend", `
+      <svg class="orrery-route" aria-hidden="true"><path fill="none"/></svg>${items.join("")}`);
+    bindArcRail(this.orrery.querySelector(".orrery-route"), this.orrery, [...this.orrery.querySelectorAll(".pw")], {
+      rise: 24, pad: 72,
+      anchor: (box) => box.top + box.height / 2,
+      edge: (box) => box.left + box.width / 2 + 10,
+    });
 
     this.bodyEls = [...this.orrery.querySelectorAll("[data-body]")];
     const setFocus = (key) => {
@@ -215,7 +212,7 @@ export class SystemSection {
     ctx.lineWidth = focusVesna ? 1.2 : 0.85;
     ctx.beginPath(); ctx.arc(vx, vy, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+    ctx.font = `10px ${canvasMono}`;
     ctx.fillStyle = focusVesna ? `rgba(${CYAN_RGB}, 0.95)` : "rgba(111, 140, 152, 0.9)";
     ctx.fillText(focusVesna ? "VESNA · GAS GIANT" : "VESNA", vx + 22, vy + 4);
     ctx.fillStyle = "rgba(111, 140, 152, 0.9)";
@@ -263,7 +260,7 @@ export class SystemSection {
       ctx.setLineDash([]);
       ctx.strokeStyle = `rgba(${CYAN_RGB}, ${(0.18 + pulse * 0.22).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(x, y, r + 14 + pulse * 6, -0.8 + this.t * 0.5, 0.9 + this.t * 0.5); ctx.stroke();
-      ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+      ctx.font = `10px ${canvasMono}`;
       ctx.fillStyle = `rgba(${CYAN_RGB}, ${(0.52 + pulse * 0.32).toFixed(3)})`;
       ctx.fillText("UNCHARTED // SIGNAL FAINT", x - 72, y + r + 24);
       ctx.restore();
@@ -306,7 +303,7 @@ export class SystemSection {
   }
 
   frame(dt) {
-    if (!this.active) return;
+    if (!this.active || !this.canvas.clientWidth) return;
     this.t += dt;
     this.draw();
   }
@@ -491,8 +488,7 @@ export class AcademySection {
     const grid = tree.grid;
     const step = 62, pad = 31, ic = 40;
     const S = pad * 2 + step * 6;
-    host.style.width = `${S}px`;
-    host.style.height = `${S}px`;
+    host.style.setProperty("--tree-node-size", `${100 * ic / S}%`);
 
     const svgLines = [];
     const svgRings = [];
@@ -524,7 +520,7 @@ export class AcademySection {
         } else if (lvl === "special") {
           svgRings.push(`<circle cx="${x}" cy="${y}" r="24" stroke="${LINE}" stroke-opacity=".24" stroke-width=".7" fill="none" stroke-dasharray="1 4"/>`);
         }
-        buttons.push(`<button type="button" class="ct-node ${lvl}" data-pos="${i},${j}" data-i="${i}" data-j="${j}" data-lvl="${lvl}" data-pid="${p.id}" style="left:${x - ic / 2}px;top:${y - ic / 2}px" aria-label="${p.name}">
+        buttons.push(`<button type="button" class="ct-node ${lvl}" data-pos="${i},${j}" data-i="${i}" data-j="${j}" data-lvl="${lvl}" data-pid="${p.id}" style="left:${100 * (x - ic / 2) / S}%;top:${100 * (y - ic / 2) / S}%" aria-label="${p.name}">
           <img src="icons/perks/${p.icon}" width="${ic}" height="${ic}" loading="lazy" decoding="async" alt="${p.name}"></button>`);
       }
     }
@@ -609,27 +605,23 @@ export class AcademySection {
   }
 }
 
-// ================================================================ Ⅷ 一名普通学员（表情差分实时联动 + 弧排台词互锁）
+// ================================================================ Ⅷ 一名普通学员（表情差分实时联动 + 表情对应战斗通讯）
 const ATHEA_MOODS = {
   relaxed: {
-    code: "RELAXED // 日常通讯",
-    line: '"唔……只要没人认出来，待在贵舰上当个普通副官其实挺舒服的。"',
-    arcIdx: 0,
+    code: "RELAXED // 战斗开始",
+    line: '"...加油...Skia！"',
   },
   thinking: {
-    code: "THINKING // 战术简报",
-    line: '"这个幅能配置……在学院的演习里好像见过类似的结构呢。我记一下。"',
-    arcIdx: 1,
+    code: "THINKING // 抵达前线",
+    line: '"北天极学院里接受的特训...是时候派上用场辽..."',
   },
   closed: {
-    code: "DROWSY // 休整待命",
-    line: '"……唔，跃迁还有多久？再让我眯五分钟……就五分钟……"',
-    arcIdx: 0,
+    code: "DROWSY // 遭遇强敌",
+    line: '"...击毁之后，能分给咱一些残片当纪念品么..."',
   },
   sad: {
-    code: "QUIET // 战后残片",
-    line: '"……击毁之后，能分给咱一些残片当纪念品么……总觉得以后还会用到。"',
-    arcIdx: 2,
+    code: "QUIET // 舰船被毁",
+    line: '"...为什么会这样呢...唔..."',
   },
 };
 
@@ -638,48 +630,25 @@ export class StorySection {
     this.root = root;
     this.audio = audio;
     this.reducedMotion = reducedMotion;
-    this.activeMood = "relaxed";
     this.haloEl = root.querySelector(".st-fig .halo");
     this.commsEl = root.querySelector(".face-comms");
 
-    this.buildLines();
     this.setupFaces();
     this.setMood("relaxed", { immediate: true });
     this.setupReveals(immediate || reducedMotion);
-  }
-
-  buildLines() {
-    const lHost = this.root.querySelector(".lines.arcq");
-    if (!lHost) return;
-    const lines = [
-      ['"...加油...Skia！"', "战斗开始", "relaxed"],
-      ['"北天极学院里接受的特训...是时候派上用场辽..."', "抵达前线", "thinking"],
-      ['"...击毁之后，能分给咱一些残片当纪念品么..."', "遭遇强敌", "sad"],
-    ];
-    renderArcQuotes(lHost, lines, { step: 78, R: 700, apex: 360, side: "r", width: 470, cw: 888, interactive: true });
-    this.arcBtns = [...lHost.querySelectorAll(".aq-btn")];
-    this.arcDots = [...lHost.querySelectorAll(".aq-dot")];
-    for (const ab of this.arcBtns) {
-      ab.addEventListener("click", () => {
-        const mood = ab.dataset.mood || "relaxed";
-        this.setMood(mood, { playSound: true, arcOverride: Number(ab.dataset.idx) });
-      });
-    }
   }
 
   setupFaces() {
     this.faceBtns = [...this.root.querySelectorAll(".faces button")];
     this.faceBtns.forEach((b) => {
       b.addEventListener("click", () => {
-        const mood = b.dataset.mood || "relaxed";
-        this.setMood(mood, { playSound: true });
+        this.setMood(b.dataset.mood, { playSound: true });
       });
     });
   }
 
-  setMood(mood, { immediate = false, playSound = false, arcOverride = null } = {}) {
-    const data = ATHEA_MOODS[mood] || ATHEA_MOODS.relaxed;
-    this.activeMood = mood;
+  setMood(mood, { immediate = false, playSound = false } = {}) {
+    const data = ATHEA_MOODS[mood];
     if (playSound) this.audio?.playCue("star_tick");
 
     for (const b of this.faceBtns || []) {
@@ -692,11 +661,6 @@ export class StorySection {
     if (this.haloEl) {
       this.haloEl.dataset.mood = mood;
     }
-
-    // 同步下方战斗台词弧高亮对应节点
-    const hiIdx = arcOverride != null ? arcOverride : data.arcIdx;
-    for (const ab of this.arcBtns || []) ab.classList.toggle("active", Number(ab.dataset.idx) === hiIdx);
-    for (const ad of this.arcDots || []) ad.classList.toggle("active", Number(ad.dataset.idx) === hiIdx);
 
     if (!this.commsEl) return;
     const render = () => {
@@ -728,7 +692,6 @@ export class StorySection {
     if (instant) return;
     const head = this.root.querySelector(".chapter");
     const st = this.root.querySelector(".st");
-    const lines = this.root.querySelector(".lines");
     const cast = this.root.querySelector(".cast");
 
     const h2 = head.querySelector("h2"), lat = head.querySelector(".latin"), sub = head.querySelector("p"), num = head.querySelector(".numeral");
@@ -736,7 +699,6 @@ export class StorySection {
     gsap.set(h2, { opacity: 0, y: 16 });
     if (num) gsap.set(num, { opacity: 0, y: -12 });
     if (st) gsap.set(st, { opacity: 0, y: 20 });
-    if (lines) gsap.set(lines, { opacity: 0, y: 16 });
     if (cast) gsap.set(cast, { opacity: 0, y: 16 });
 
     ScrollTrigger.create({
@@ -750,7 +712,6 @@ export class StorySection {
       },
     });
     if (st) ScrollTrigger.create({ trigger: st, start: "top 82%", once: true, onEnter: () => gsap.to(st, { opacity: 1, y: 0, duration: 0.95, ease: "power3.out" }) });
-    if (lines) ScrollTrigger.create({ trigger: lines, start: "top 86%", once: true, onEnter: () => gsap.to(lines, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }) });
     if (cast) ScrollTrigger.create({ trigger: cast, start: "top 88%", once: true, onEnter: () => gsap.to(cast, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }) });
   }
 }

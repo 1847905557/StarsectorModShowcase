@@ -1,5 +1,6 @@
 // Ⅰ 来者（The Arrival）：离心率 e = 2.03 的活双曲线轨道 + 掠过焦点一次的孤星 + 底部大弧线三要素
 import gsap from "gsap";
+import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const LINE_RGB = "207, 234, 243";
@@ -186,7 +187,7 @@ export class ArrivalSection {
 
     // e = 2.03 坐标注记
     const [lx, ly] = P(-1.2);
-    ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+    ctx.font = `10px ${canvasMono}`;
     ctx.fillStyle = `rgba(111, 140, 152, ${(0.85 * dp).toFixed(3)})`;
     ctx.fillText(`e = ${(c / a).toFixed(2)}`, lx + 16, ly);
 

@@ -19,6 +19,13 @@ export async function assertViewport(page, width, height) {
   assert.deepEqual(sizes, [width, width, width, height], "整页宽度与浏览器视口一致");
 }
 
+export async function assertNoHorizontalScroll(page) {
+  const overflow = await page.locator("body *").evaluateAll((elements) => elements.filter((el) => {
+    return el.scrollWidth > el.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX);
+  }).map((el) => el.outerHTML.split(">")[0]));
+  assert.deepEqual(overflow, [], "页面内没有可以横向滚动的区域");
+}
+
 export async function assertWithin(locator, width) {
   for (const el of await locator.all()) {
     const box = await el.boundingBox();
@@ -63,6 +70,7 @@ export async function verifyResponsiveLayout({ test, site, url, clickChapter, wa
         return document.fonts.ready;
       });
       await assertViewport(page, width, height);
+      await assertNoHorizontalScroll(page);
       await assertWithin(page.locator(".topbar .brand, .topbar button:visible"), width);
       await verifyLayout?.(page, { width, height, touch, simple });
     }, { viewport: { width, height }, touch });

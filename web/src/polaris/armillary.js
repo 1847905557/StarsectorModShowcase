@@ -1,6 +1,7 @@
 // 00 封面 · 孤星启明：实时 3D 投影浑天仪 + 9 重拱点进动椭圆 + 倾斜运行轨道 + 长曝光星轨
 // 几何参数与静态版 posters/polaris/tools/render/geometry.py 保持一致，全部实时投影绘制，支持缓慢自转、鼠标 3D 倾角视差与开场逐层描线。
 import gsap from "gsap";
+import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01 } from "../core/timeline.js";
 
@@ -296,7 +297,7 @@ export class ArmillaryCover {
 
       // 天文刻度注记（δ +90°、ε 23.44°、Ω）
       if (this.anim.dial > 0.1) {
-        ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+        ctx.font = `10px ${canvasMono}`;
         ctx.fillStyle = `rgba(111, 140, 152, ${(0.88 * this.anim.dial).toFixed(3)})`;
         ctx.fillText("δ +90°", x0 + 10, y0 + 3);
         ctx.fillText("ε 23.44°", cx + R * 1.14, cy - R * 0.76);

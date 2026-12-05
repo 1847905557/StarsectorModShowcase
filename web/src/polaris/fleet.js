@@ -5,10 +5,12 @@
 //   · 下半部分：视口扩张式实录舞台（fleet_01 / fleet_02 / fleet_03）。
 //     放入 web/public/polaris/video/fleet_01.webm|mp4 后自动无缝播实录；未录齐前以纯冰蓝星界线艺实时推演机动。
 import gsap from "gsap";
+import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { clamp01, window01 } from "../core/timeline.js";
 import { Reel } from "../core/reel.js";
 import FLEET from "./data/fleet.json";
+import { arcRadius } from "./line-art.js";
 
 const W = 1080;
 const SCALE = 0.5;
@@ -50,6 +52,30 @@ function svgEl(tag, attrs = {}) {
   return el;
 }
 
+function makeReticle() {
+  const g = svgEl("g", { class: "row-reticle" });
+  const cInner = svgEl("circle", { stroke: "#cfeaf3", "stroke-opacity": "0.48", "stroke-width": "0.85", fill: "none" });
+  const cOuter = svgEl("circle", { stroke: "#8fdcef", "stroke-opacity": "0.22", "stroke-width": "0.7", fill: "none", "stroke-dasharray": "1.5 5" });
+  const ticks = [-60, 30, 120, 210].map(() => svgEl("path", { stroke: "#cfeaf3", "stroke-opacity": "0.55", "stroke-width": "0.75" }));
+  const leader = svgEl("path", { stroke: "#cfeaf3", "stroke-opacity": "0.40", "stroke-width": "0.75", fill: "none" });
+  const dot = svgEl("circle", { r: "1.8", fill: "#8fdcef", "fill-opacity": "0.85" });
+  g.append(cInner, cOuter, ...ticks, leader, dot);
+  return { g, cInner, cOuter, ticks, leader, dot };
+}
+
+function placeReticle({ cInner, cOuter, ticks }, x, y, r, gap) {
+  for (const [circle, radius] of [[cInner, r], [cOuter, r + gap]]) {
+    circle.setAttribute("cx", x);
+    circle.setAttribute("cy", y);
+    circle.setAttribute("r", radius);
+  }
+  [-60, 30, 120, 210].forEach((angle, i) => {
+    const a = angle * Math.PI / 180;
+    const dx = Math.cos(a), dy = Math.sin(a);
+    ticks[i].setAttribute("d", `M${x + r * dx} ${y + r * dy} L${x + (r + gap / 2) * dx} ${y + (r + gap / 2) * dy}`);
+  });
+}
+
 function arcPath(cx, cy, r, a0, a1) {
   const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
   const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
@@ -74,7 +100,6 @@ export class FleetSection {
 
     this.lineupEl = this.$(".lineup");
     this.lineupFrame = this.$(".lineup-frame");
-    this.compactLineup = matchMedia("(max-width: 900px)");
     this.scrollTarget = this.$(".aperture-wrap");
     this.stage = this.$(".aperture-stage");
     this.schemCanvas = this.$("canvas.schematic");
@@ -94,13 +119,11 @@ export class FleetSection {
     this.lineupRefreshFrame = 0;
 
     this.buildLineup();
-    const view = this.$(".lineup-view");
-    view.addEventListener("click", () => {
-      const compare = this.lineupFrame.classList.toggle("is-comparison");
-      view.setAttribute("aria-pressed", String(compare));
-      this.lineupFrame.scrollLeft = 0;
-      this.refreshLineupLayout();
+    const resizeLineArt = new ResizeObserver(() => {
+      if (this.groupedLineup) this.rows.forEach((row) => this.drawCompactLineup(row));
     });
+    resizeLineArt.observe(this.lineupFrame);
+    for (const row of this.rows) resizeLineArt.observe(row.ships);
     this.setupLineupReveals(immediate || reducedMotion);
     this.buildReelUI();
     this.resizeSchematic();
@@ -111,7 +134,7 @@ export class FleetSection {
   get open() { return 1; }
 
   get groupedLineup() {
-    return !this.immediate && this.compactLineup.matches && !this.lineupFrame.classList.contains("is-comparison");
+    return this.lineupFrame.getBoundingClientRect().width < W;
   }
 
   refreshLineupLayout() {
@@ -148,14 +171,8 @@ export class FleetSection {
       svg.appendChild(horizon);
 
       // 每行专属动态作图圆组（圆 + 外虚环 + 4 刻度 + 折引线 + 节点点）
-      const reticleG = svgEl("g", { class: "row-reticle" });
-      const cInner = svgEl("circle", { stroke: "#cfeaf3", "stroke-opacity": "0.48", "stroke-width": "0.85", fill: "none" });
-      const cOuter = svgEl("circle", { stroke: "#8fdcef", "stroke-opacity": "0.22", "stroke-width": "0.7", fill: "none", "stroke-dasharray": "1.5 5" });
-      const ticks = [-60, 30, 120, 210].map(() => svgEl("path", { stroke: "#cfeaf3", "stroke-opacity": "0.55", "stroke-width": "0.75" }));
-      const leader = svgEl("path", { stroke: "#cfeaf3", "stroke-opacity": "0.40", "stroke-width": "0.75", fill: "none" });
-      const dot = svgEl("circle", { r: "1.8", fill: "#8fdcef", "fill-opacity": "0.85" });
-      reticleG.append(cInner, cOuter, ...ticks, leader, dot);
-      svg.appendChild(reticleG);
+      const reticle = makeReticle();
+      svg.appendChild(reticle.g);
 
       // 左侧竖排舰级名
       const ax = cx - 500;
@@ -165,6 +182,11 @@ export class FleetSection {
       group.setAttribute("role", "group");
       group.setAttribute("aria-labelledby", `fleet-class-${k}`);
       this.lineupEl.appendChild(group);
+      const art = svgEl("svg", { class: "ln-compact-art", "aria-hidden": "true" });
+      const arcs = svgEl("path", { class: "ln-compact-horizons", fill: "none" });
+      const compactReticle = makeReticle();
+      art.append(arcs, compactReticle.g);
+      group.appendChild(art);
 
       const clsLbl = document.createElement("div");
       clsLbl.id = `fleet-class-${k}`;
@@ -204,16 +226,16 @@ export class FleetSection {
         btn.style.width = `${w}px`;
         btn.dataset.id = ship.id;
         btn.setAttribute("aria-controls", noteEl.id);
-        btn.innerHTML = `<img src="ships/${ship.id}.webp" width="${w}" height="${hh}" loading="lazy" decoding="async" alt="${ship.zh}">
+        btn.innerHTML = `<span class="ln-icon"><img src="ships/${ship.id}.webp" width="${w}" height="${hh}" loading="lazy" decoding="async" alt="${ship.zh}"></span>
           <span class="ln-cap">${ship.pick ? `<i>${ship.pick.no}</i>` : ""}${ship.zh}</span>`;
         ships.appendChild(btn);
-        items.push({ ship, btn, sx, mcy, rad, w, hh });
+        items.push({ ship, btn, icon: btn.querySelector(".ln-icon"), sx, mcy, rad, w, hh });
         x += w + gap;
       });
 
       const row = {
-        k, cls, horizon, clsLbl, noteEl, items,
-        reticle: { g: reticleG, cInner, cOuter, ticks, leader, dot, x: 0, y: 0, r: 20, op: 0 },
+        k, cls, horizon, clsLbl, noteEl, items, ships, art, arcs, compactReticle,
+        reticle: { ...reticle, x: 0, y: 0, r: 20, op: 0 },
         ny, activeIdx: -1, hasDefault: defaultIdx >= 0,
       };
       this.rows.push(row);
@@ -244,6 +266,43 @@ export class FleetSection {
     this.lineupEl.prepend(svg);
   }
 
+  drawCompactLineup(row) {
+    const { art, arcs, compactReticle, items, ships, noteEl, activeIdx } = row;
+    const box = art.getBoundingClientRect();
+    const width = box.width, height = box.height;
+    art.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const bands = new Map();
+    const centers = items.map(({ icon }) => {
+      const rect = icon.getBoundingClientRect();
+      const x = rect.left + rect.width / 2 - box.left;
+      const y = rect.top + rect.height / 2 - box.top;
+      const baseline = Math.round(rect.bottom - box.top + 3);
+      const band = bands.get(baseline) ?? { left: x, right: x };
+      band.right = x;
+      bands.set(baseline, band);
+      return { x, y, r: Math.min(rect.width, rect.height) * 0.41, baseline };
+    });
+    arcs.setAttribute("d", Array.from(bands, ([y, { left, right }]) => {
+      const x0 = Math.max(6, left - 36), x1 = Math.min(width - 6, right + 36);
+      const r = arcRadius(x1 - x0, 8);
+      return `M${x0} ${y} A${r} ${r} 0 0 1 ${x1} ${y}`;
+    }).join(" "));
+
+    const { x, y, r, baseline } = centers[activeIdx];
+    placeReticle(compactReticle, x, y, r, 5);
+    const left = x <= width / 2;
+    const side = left ? 7 : width - 7;
+    const exit = x + (left ? -r * 0.72 : r * 0.72);
+    const joinY = baseline + 13;
+    const turnY = ships.getBoundingClientRect().bottom - box.top + 6;
+    const note = noteEl.getBoundingClientRect();
+    const endX = left ? note.left - box.left + 3 : note.right - box.left - 3;
+    const endY = note.top - box.top + 4;
+    compactReticle.leader.setAttribute("d", `M${exit} ${y + r * 0.72} C${exit} ${joinY - 5} ${side} ${joinY - 15} ${side} ${joinY} V${turnY} Q${side} ${endY} ${endX} ${endY}`);
+    compactReticle.dot.setAttribute("cx", endX);
+    compactReticle.dot.setAttribute("cy", endY);
+  }
+
   /** 将该行的作图圆、四向刻度与引线平滑滑到目标舰船，并优雅切换下方注记 */
   focusShip(row, idx, { immediate = false, subtle = false } = {}) {
     if (row.activeIdx === idx && !immediate) return;
@@ -264,19 +323,7 @@ export class FleetSection {
     const ret = row.reticle;
     const drawReticle = () => {
       const { x, y, r } = ret;
-      ret.cInner.setAttribute("cx", x.toFixed(1));
-      ret.cInner.setAttribute("cy", y.toFixed(1));
-      ret.cInner.setAttribute("r", r.toFixed(1));
-      ret.cOuter.setAttribute("cx", x.toFixed(1));
-      ret.cOuter.setAttribute("cy", y.toFixed(1));
-      ret.cOuter.setAttribute("r", (r + 12).toFixed(1));
-      const angles = [-60, 30, 120, 210];
-      ret.ticks.forEach((tk, i) => {
-        const a = (angles[i] * Math.PI) / 180;
-        const x0 = x + r * Math.cos(a), y0 = y + r * Math.sin(a);
-        const x1 = x + (r + 6) * Math.cos(a), y1 = y + (r + 6) * Math.sin(a);
-        tk.setAttribute("d", `M${x0.toFixed(1)} ${y0.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)}`);
-      });
+      placeReticle(ret, x, y, r, 12);
       const ly0 = y + r + 12;
       const ly1 = row.ny + 6;
       const ex = x + (goLeft ? -24 : 24);
@@ -314,7 +361,10 @@ export class FleetSection {
       gsap.killTweensOf(row.noteEl);
       renderNote();
       row.noteEl.style.opacity = subtle ? "0.62" : "1";
-      if (!immediate && this.groupedLineup) this.refreshLineupLayout();
+      if (!immediate && this.groupedLineup) {
+        this.drawCompactLineup(row);
+        this.refreshLineupLayout();
+      }
     } else {
       gsap.killTweensOf(row.noteEl);
       gsap.to(row.noteEl, {
@@ -571,7 +621,7 @@ export class FleetSection {
       ctx.stroke();
     }
 
-    ctx.font = '10px Consolas, "Cascadia Mono", monospace';
+    ctx.font = `10px ${canvasMono}`;
 
     if (this.focusReel === "fleet_01") {
       // 天极之下：7 艘新月形战线同步推进，射线齐射汇向目标点

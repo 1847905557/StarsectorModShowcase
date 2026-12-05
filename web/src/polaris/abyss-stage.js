@@ -2,6 +2,7 @@
 // + 阶段 A→B 1.15s 无缝平滑演进（零硬切！）+ 阶段 B「混乱密集暗红 3D 深渊 + 高频暴力切片北极星徽记」
 
 import * as THREE from "three";
+import { canvasMono } from "../core/fonts.js";
 import { clamp01 } from "../core/timeline.js";
 
 function fastHash(n) {
@@ -37,7 +38,7 @@ function buildPlasterTexture() {
   g.beginPath(); g.arc(512, 240, 290, -0.8, 1.9); g.stroke();
   g.beginPath(); g.moveTo(0, 52); g.lineTo(1024, 52); g.stroke();
 
-  g.font = '13px Consolas, "Microsoft YaHei", sans-serif';
+  g.font = `13px ${canvasMono}`;
   for (let i = 0; i < 16; i++) {
     const y = 78 + i * 29;
     g.fillStyle = i % 3 === 0 ? "rgba(6, 9, 14, 0.94)" : "rgba(130, 168, 184, 0.13)";
@@ -77,7 +78,7 @@ function buildCharStratumTexture(seed, redBias = false) {
     "ACCESS DENIED // 0x7F3A",
   ];
 
-  g.font = 'bold 15px Consolas, "Cascadia Mono", monospace';
+  g.font = `bold 15px ${canvasMono}`;
   for (let y = 18; y < 506; y += 20) {
     if (rand() < 0.25) {
       const x = rand() * 120;
@@ -121,7 +122,7 @@ function buildCrimsonCascadeTexture(seed) {
 
   let s = seed;
   const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  g.font = 'bold 13px Consolas, monospace';
+  g.font = `bold 13px ${canvasMono}`;
   for (let y = 16; y < 504; y += 16) {
     if (rand() < 0.30) {
       g.fillStyle = "#010001";
@@ -471,7 +472,7 @@ export class AbyssStage {
 
         const cs = getComputedStyle(p);
         const fs = Math.max(8, parseFloat(cs.fontSize || "13") * sy);
-        g.font = `${cs.fontWeight || 400} ${fs.toFixed(1)}px ${cs.fontFamily || "Consolas, sans-serif"}`;
+        g.font = `${cs.fontWeight || 400} ${fs.toFixed(1)}px ${cs.fontFamily}`;
         g.fillStyle = cs.color || "#c8dce4";
         g.textBaseline = "top";
         g.fillText(txt.trim(), rr.left * sx, rr.top * sy, Math.max(20, rr.width * sx + 8));
@@ -914,10 +915,10 @@ export class AbyssStage {
       g.textAlign = "center";
       g.shadowColor = "rgba(255, 28, 42, 0.92)";
       g.shadowBlur = 20;
-      g.font = '700 23px Consolas, "Cascadia Mono", monospace';
+      g.font = `700 23px ${canvasMono}`;
       g.fillStyle = "#ff404c";
       g.fillText("CELE▯TITE DET▯C   //   0x7F3A   //   C", cx + txJ, ty);
-      g.font = '600 15px Consolas, "Cascadia Mono", monospace';
+      g.font = `600 15px ${canvasMono}`;
       g.fillStyle = "#f22c3a";
       g.fillText("04:17:21.994   ██:██:██.███   CONNECTION SEVERED", cx - txJ, ty + 30);
       g.restore();
@@ -957,7 +958,7 @@ export class AbyssStage {
     g.stroke();
 
     if (labelIn > 0.02) {
-      g.font = '11.5px Consolas, "Microsoft YaHei", sans-serif';
+      g.font = `11.5px ${canvasMono}`;
       g.fillStyle = `rgba(132, 180, 198, ${(0.72 * labelIn).toFixed(3)})`;
       g.textAlign = "center";
       g.fillText("孤立的微弱信号", W * 0.5, mid - 26);

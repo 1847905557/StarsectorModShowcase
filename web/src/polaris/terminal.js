@@ -159,7 +159,7 @@ export class CelestiteTerminal {
       <form class="term-form" autocomplete="off">
         <span class="term-prompt"><b>›</b><span class="term-verb">检索</span></span>
         <input type="text" class="term-input" placeholder="天青素" spellcheck="false" aria-label="检索档案词条">
-        <button type="submit" class="term-go" aria-label="执行检索">↵</button>
+        <button type="submit" class="term-go" aria-label="执行检索"><svg class="term-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M10 2v4H2m2.5-2.5L2 6l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
       </form>
       <div class="term-force-wrap" hidden>
         <button type="button" class="term-force-btn" data-act="force">
@@ -525,7 +525,7 @@ export class CelestiteTerminal {
       this.appendLine("pl", "<b>›</b>检索　天青石");
       const resEl = this.appendLine(
         "r hl",
-        '关联条目 1 项，<span class="glitch-word">0x7F3A</span>　<button type="button" class="t-retry" data-q="天青石">↻ 重新检索：天青石</button>',
+        '关联条目 1 项，<span class="glitch-word">0x7F3A</span>　<button type="button" class="t-retry" data-q="天青石"><svg class="term-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M9.8 4.5a4 4 0 1 0 .2 2.6M10 1.6v3.1H6.9" fill="none" stroke="currentColor" stroke-width="1.1"/></svg> 重新检索：天青石</button>',
       );
       this.schedule(() => {
         const w = resEl.querySelector(".glitch-word");
@@ -539,7 +539,7 @@ export class CelestiteTerminal {
       this.appendLine("pl d1", "<b>›</b>检索　天青石");
       this.appendLine(
         "r hl d1",
-        '关联条目 1 项，访问受限 // 会话已标记　<button type="button" class="t-retry danger" data-q="天青石">↻ 再次强行检索：天青石</button>',
+        '关联条目 1 项，访问受限 // 会话已标记　<button type="button" class="t-retry danger" data-q="天青石"><svg class="term-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M9.8 4.5a4 4 0 1 0 .2 2.6M10 1.6v3.1H6.9" fill="none" stroke="currentColor" stroke-width="1.1"/></svg> 再次强行检索：天青石</button>',
       );
       this.root.classList.add("is-tense");
       this.triggerEnvironmentAnomaly(2, { instant: this.instantMode });

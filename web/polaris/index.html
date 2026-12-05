@@ -6,6 +6,7 @@
 <meta name="description" content="北极星之首 [Polaris Prime] · Starsector Mod 交互演示站">
 <title>北极星之首 [Polaris Prime] · 演示</title>
 <link rel="icon" type="image/png" href="faction/crest.png">
+<link rel="preload" href="/fonts/ShowcaseSerif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../src/polaris/style.css">
 </head>
 <body>
@@ -101,11 +102,7 @@
           <p>相较于单打独斗，它们更适合集团作战。</p>
         </header>
       </div>
-      <div class="lineup-tools">
-        <span class="lineup-hint">横向滑动查看整张比例图</span>
-        <button class="lineup-view" type="button" aria-pressed="false" aria-controls="fleet-lineup">比例对照图</button>
-      </div>
-      <div class="lineup-frame" id="fleet-lineup" role="region" aria-label="天青工艺序列舰船与战机" tabindex="0" data-lenis-prevent-horizontal>
+      <div class="lineup-frame" role="region" aria-label="天青工艺序列舰船与战机">
         <div class="lineup"></div>
       </div>
       <div class="aperture-lead">
@@ -330,9 +327,8 @@
         <p>一颗白色恒星，五个有人居住的世界。</p>
       </header>
     </div>
-    <p class="orrery-hint">横向滑动查看完整星图</p>
-    <div class="orrery-frame" role="region" aria-label="Triglav 星系轨道图" tabindex="0" data-lenis-prevent-horizontal>
-      <div class="orrery" style="height:1780px">
+    <div class="orrery-frame" role="region" aria-label="Triglav 星系轨道图">
+      <div class="orrery">
         <canvas class="orrery-canvas" width="1080" height="1780" aria-label="Triglav 星系轨道图"></canvas>
       </div>
     </div>
@@ -375,7 +371,7 @@
     </div>
   </section>
 
-  <!-- Ⅷ 一名普通学员：SKIA ATHEA + 表情切换 + 战斗台词弧 + GREAT -->
+  <!-- Ⅷ 一名普通学员：SKIA ATHEA + 表情切换 + 战斗通讯 + GREAT -->
   <section class="celestial-sec story" id="story">
     <div class="celestial-wrap">
       <header class="chapter l">
@@ -423,7 +419,6 @@
           <div class="face-comms" aria-live="polite"></div>
         </div>
       </div>
-      <div class="lines arcq"></div>
       <div class="cast">
         <img loading="lazy" decoding="async" src="people/PLSP_great.webp" width="96" height="96" alt="Great">
         <div>

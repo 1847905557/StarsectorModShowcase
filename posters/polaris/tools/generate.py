@@ -541,7 +541,8 @@ def halo_art() -> str:
 def story() -> str:
     faces = "".join(f'<img src="../assets/people/PLSP_athea_{n}.png" width="64" height="64" alt="">' for n in ("relaxed", "thinking", "closed", "sad"))
     lines = [('"...加油...Skia！"', "战斗开始"), ('"北天极学院里接受的特训...是时候派上用场辽..."', "抵达前线"),
-             ('"...击毁之后，能分给咱一些残片当纪念品么..."', "遭遇强敌")]
+             ('"...击毁之后，能分给咱一些残片当纪念品么..."', "遭遇强敌"),
+             ('"...为什么会这样呢...唔..."', "舰船被毁")]
     lh = arc_quotes(lines, "lines", step=76, R=700, apex=360, side="r", width=470)
     return f'''
 <section class="slice story" data-name="08_一名普通学员">

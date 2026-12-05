@@ -1,3 +1,4 @@
+@import "../core/fonts.css";
 @import "../core/responsive.css";
 
 /* 圣殿骑士团 · 演示版。颜色与字体沿用静态详情页：深青黑底、旗帜青、血红 */
@@ -20,11 +21,8 @@
   --dim: #5a4c4a;
   --hair: rgba(150, 220, 215, .16);
   --paper-lines: none;
-  --f-serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "SimSun", serif;
-  --f-sans: "Source Han Sans CN", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --f-latin: "Cinzel", "Trajan Pro", serif;
-  --f-old: "Uncial Antiqua", serif;
-  --f-mono: "Consolas", "Cascadia Mono", monospace;
+  --f-latin: "Cinzel", var(--f-serif);
+  --f-old: "Uncial Antiqua", var(--f-serif);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
