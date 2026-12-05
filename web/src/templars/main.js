@@ -25,9 +25,7 @@ const SECTION_LOADERS = {
 };
 
 function revealAllDossiers(opts) {
-  for (const el of document.querySelectorAll("#overview, .dossier, #end")) {
-    setupEditorialReveals(el, opts);
-  }
+  setupEditorialReveals(document.querySelectorAll("#overview, .dossier, #end"), opts);
 }
 
 async function main() {

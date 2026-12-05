@@ -91,6 +91,7 @@ export class StarfieldBackdrop {
     this.canvas.height = Math.round(this.h * this.dpr);
     this.canvas.style.width = `${this.w}px`;
     this.canvas.style.height = `${this.h}px`;
+    this.lastFrame = null;
     if (this.layers) this.frame(0);
   }
 
@@ -124,6 +125,11 @@ export class StarfieldBackdrop {
       this.driftAccum += dt * this.curDrift * 42;
     }
 
+    const twinkling = !this.reducedMotion && this.freeze <= 0.5;
+    const state = [this.scrollY, this.darkness, this.mx, this.my, this.freeze, this.curVoid, this.driftAccum, this.curDrift, twinkling ? this.t : 0];
+    if (this.lastFrame && state.every((value, index) => value === this.lastFrame[index])) return;
+    this.lastFrame = state;
+
     const ctx = this.ctx, w = this.w, h = this.h;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -156,9 +162,7 @@ export class StarfieldBackdrop {
           if (dist < voidR * 1.15) voidMask = (dist - voidR * 0.55) / (voidR * 0.6);
         }
 
-        const twinkle = (this.reducedMotion || this.freeze > 0.5)
-          ? 1
-          : (0.76 + 0.24 * Math.sin(this.t * s.speed + s.phase));
+        const twinkle = twinkling ? 0.76 + 0.24 * Math.sin(this.t * s.speed + s.phase) : 1;
         const alpha = s.a * twinkle * vis * voidMask;
         if (alpha <= 0.008) continue;
 

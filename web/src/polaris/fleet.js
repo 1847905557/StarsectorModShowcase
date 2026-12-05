@@ -7,6 +7,7 @@
 import gsap from "gsap";
 import { canvasMono } from "../core/fonts.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { whenVisible } from "../core/chapters.js";
 import { clamp01, window01 } from "../core/timeline.js";
 import { Reel } from "../core/reel.js";
 import FLEET from "./data/fleet.json";
@@ -120,15 +121,18 @@ export class FleetSection {
 
     this.buildLineup();
     const resizeLineArt = new ResizeObserver(() => {
-      if (this.groupedLineup) this.rows.forEach((row) => this.drawCompactLineup(row));
+      if (this.groupedLineup) this.drawCompactLineup(this.rows);
     });
     resizeLineArt.observe(this.lineupFrame);
     for (const row of this.rows) resizeLineArt.observe(row.ships);
-    this.setupLineupReveals(immediate || reducedMotion);
     this.buildReelUI();
-    this.resizeSchematic();
-    window.addEventListener("resize", () => this.resizeSchematic());
+    if (immediate) this.resizeSchematic();
+    else whenVisible(this.stage, () => this.resizeSchematic());
+    window.addEventListener("resize", () => {
+      if (this.sw) this.resizeSchematic();
+    });
     this.selectReel(this.reels[0].id, { immediate: true });
+    this.setupLineupReveals(immediate || reducedMotion);
   }
 
   get open() { return 1; }
@@ -148,6 +152,7 @@ export class FleetSection {
   /** 按真实像素比例构建 5 道同心行星地平线弧，并给每行挂上可平滑移动的作图圆 + 引线 + 注记 */
   buildLineup() {
     const cx = W / 2, R0 = 4200, capH = 30, gapRow = 48, noteH = 112;
+    const groups = document.createDocumentFragment();
     let y = 32;
     const svg = svgEl("svg", { class: "ln-arcs", width: W, height: 100, viewBox: `0 0 ${W} 100`, "aria-hidden": "true" });
 
@@ -164,7 +169,7 @@ export class FleetSection {
 
       // 地平线弧
       const horizon = svgEl("path", {
-        class: "horizon-arc",
+        class: "horizon-arc", pathLength: 1,
         d: arcPath(cx, cy, R, -Math.PI / 2 - aHalf, -Math.PI / 2 + aHalf),
         stroke: "#cfeaf3", "stroke-opacity": "0.30", "stroke-width": "0.8", fill: "none",
       });
@@ -181,7 +186,7 @@ export class FleetSection {
       group.className = "ln-row";
       group.setAttribute("role", "group");
       group.setAttribute("aria-labelledby", `fleet-class-${k}`);
-      this.lineupEl.appendChild(group);
+      groups.appendChild(group);
       const art = svgEl("svg", { class: "ln-compact-art", "aria-hidden": "true" });
       const arcs = svgEl("path", { class: "ln-compact-horizons", fill: "none" });
       const compactReticle = makeReticle();
@@ -234,7 +239,7 @@ export class FleetSection {
       });
 
       const row = {
-        k, cls, horizon, clsLbl, noteEl, items, ships, art, arcs, compactReticle,
+        k, cls, group, horizon, clsLbl, noteEl, items, ships, art, arcs, compactReticle,
         reticle: { ...reticle, x: 0, y: 0, r: 20, op: 0 },
         ny, activeIdx: -1, hasDefault: defaultIdx >= 0,
       };
@@ -263,14 +268,27 @@ export class FleetSection {
     svg.setAttribute("height", String(totalH));
     svg.setAttribute("viewBox", `0 0 ${W} ${totalH}`);
     this.lineupEl.style.height = `${totalH}px`;
-    this.lineupEl.prepend(svg);
+    this.lineupEl.append(svg, groups);
   }
 
-  drawCompactLineup(row) {
-    const { art, arcs, compactReticle, items, ships, noteEl, activeIdx } = row;
+  drawCompactLineup(rows) {
+    // 各行先量完，再修改绝对定位的线层。
+    const geometry = rows.map((row) => this.measureCompactLineup(row));
+    for (const { row, width, height, horizon, leader, endX, endY, x, y, r } of geometry) {
+      const { art, arcs, compactReticle } = row;
+      art.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      arcs.setAttribute("d", horizon);
+      placeReticle(compactReticle, x, y, r, 5);
+      compactReticle.leader.setAttribute("d", leader);
+      compactReticle.dot.setAttribute("cx", endX);
+      compactReticle.dot.setAttribute("cy", endY);
+    }
+  }
+
+  measureCompactLineup(row) {
+    const { art, items, ships, noteEl, activeIdx } = row;
     const box = art.getBoundingClientRect();
     const width = box.width, height = box.height;
-    art.setAttribute("viewBox", `0 0 ${width} ${height}`);
     const bands = new Map();
     const centers = items.map(({ icon }) => {
       const rect = icon.getBoundingClientRect();
@@ -282,14 +300,13 @@ export class FleetSection {
       bands.set(baseline, band);
       return { x, y, r: Math.min(rect.width, rect.height) * 0.41, baseline };
     });
-    arcs.setAttribute("d", Array.from(bands, ([y, { left, right }]) => {
+    const horizon = Array.from(bands, ([y, { left, right }]) => {
       const x0 = Math.max(6, left - 36), x1 = Math.min(width - 6, right + 36);
       const r = arcRadius(x1 - x0, 8);
       return `M${x0} ${y} A${r} ${r} 0 0 1 ${x1} ${y}`;
-    }).join(" "));
+    }).join(" ");
 
     const { x, y, r, baseline } = centers[activeIdx];
-    placeReticle(compactReticle, x, y, r, 5);
     const left = x <= width / 2;
     const side = left ? 7 : width - 7;
     const exit = x + (left ? -r * 0.72 : r * 0.72);
@@ -298,9 +315,8 @@ export class FleetSection {
     const note = noteEl.getBoundingClientRect();
     const endX = left ? note.left - box.left + 3 : note.right - box.left - 3;
     const endY = note.top - box.top + 4;
-    compactReticle.leader.setAttribute("d", `M${exit} ${y + r * 0.72} C${exit} ${joinY - 5} ${side} ${joinY - 15} ${side} ${joinY} V${turnY} Q${side} ${endY} ${endX} ${endY}`);
-    compactReticle.dot.setAttribute("cx", endX);
-    compactReticle.dot.setAttribute("cy", endY);
+    const leader = `M${exit} ${y + r * 0.72} C${exit} ${joinY - 5} ${side} ${joinY - 15} ${side} ${joinY} V${turnY} Q${side} ${endY} ${endX} ${endY}`;
+    return { row, width, height, horizon, leader, endX, endY, x, y, r };
   }
 
   /** 将该行的作图圆、四向刻度与引线平滑滑到目标舰船，并优雅切换下方注记 */
@@ -317,7 +333,6 @@ export class FleetSection {
     // 注记贴近目标舰船左右摆放（右半侧舰船注记向左展开，避免超出 1080 版心）
     const noteW = 420;
     const goLeft = sx + 32 + noteW > W - 24;
-    const elbowX = goLeft ? sx - 24 : sx + 24;
     const noteLeft = goLeft ? Math.max(24, sx - 32 - noteW) : Math.min(W - noteW - 24, sx + 32);
 
     const ret = row.reticle;
@@ -357,12 +372,13 @@ export class FleetSection {
       if (jb) jb.addEventListener("click", () => this.jumpToReel(jb.dataset.clip));
     };
 
-    if (immediate || this.reducedMotion || this.groupedLineup) {
-      gsap.killTweensOf(row.noteEl);
+    const grouped = !immediate && this.groupedLineup;
+    if (immediate || this.reducedMotion || grouped) {
+      if (!immediate) gsap.killTweensOf(row.noteEl);
       renderNote();
       row.noteEl.style.opacity = subtle ? "0.62" : "1";
-      if (!immediate && this.groupedLineup) {
-        this.drawCompactLineup(row);
+      if (grouped) {
+        this.drawCompactLineup([row]);
         this.refreshLineupLayout();
       }
     } else {
@@ -398,31 +414,41 @@ export class FleetSection {
       },
     });
 
+    const reveals = new Map(this.rows.map((row) => [row.items[0].btn, row]));
     for (const row of this.rows) {
-      const len = row.horizon.getTotalLength?.() || 1000;
-      row.horizon.style.strokeDasharray = `${len}`;
-      row.horizon.style.strokeDashoffset = `${len}`;
-      const imgs = row.items.map((it) => it.btn.querySelector("img"));
-      const caps = row.items.map((it) => it.btn.querySelector(".ln-cap"));
-      gsap.set(imgs, { opacity: 0, scale: 0.94, filter: "brightness(0.32)" });
-      gsap.set(caps, { opacity: 0, y: 4 });
-      gsap.set([row.clsLbl, row.noteEl, row.reticle.g], { opacity: 0 });
-
-      ScrollTrigger.create({
-        trigger: row.items[0].btn,
-        start: "top 88%",
-        once: true,
-        onEnter: () => {
-          const tl = gsap.timeline();
-          tl.to(row.horizon, { strokeDashoffset: 0, duration: 1.05, ease: "power3.out" }, 0)
-            .to(row.clsLbl, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.1)
-            .to(imgs, { opacity: 1, scale: 1, filter: "brightness(1)", duration: 0.75, stagger: 0.055, ease: "power2.out" }, 0.14)
-            .to(caps, { opacity: 1, y: 0, duration: 0.5, stagger: 0.045, ease: "power3.out" }, 0.26)
-            .to(row.reticle.g, { opacity: row.hasDefault ? 1 : 0.45, duration: 0.6, ease: "power2.out" }, 0.34)
-            .to(row.noteEl, { opacity: row.hasDefault ? 1 : 0.62, duration: 0.6, ease: "power3.out" }, 0.38);
-        },
-      });
+      row.group.classList.add("ln-pending");
+      row.horizon.style.strokeDasharray = "1";
+      row.horizon.style.strokeDashoffset = "1";
+      row.reticle.g.style.opacity = "0";
     }
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        // 目录直达后，已经从上方越过的行也直接完成入场。
+        if (!isIntersecting && boundingClientRect.bottom > 0) continue;
+        observer.unobserve(target);
+        const row = reveals.get(target);
+        reveals.delete(target);
+        const imgs = row.items.map(({ btn }) => btn.querySelector("img"));
+        const caps = row.items.map(({ btn }) => btn.querySelector(".ln-cap"));
+        row.group.classList.remove("ln-pending");
+        if (!isIntersecting) {
+          row.horizon.style.strokeDashoffset = "0";
+          row.reticle.g.style.opacity = row.hasDefault ? "1" : "0.45";
+          continue;
+        }
+        gsap.set(imgs, { opacity: 0, scale: 0.94, filter: "brightness(0.32)" });
+        gsap.set(caps, { opacity: 0, y: 4 });
+        gsap.set([row.clsLbl, row.noteEl], { opacity: 0 });
+        const tl = gsap.timeline();
+        tl.to(row.horizon, { strokeDashoffset: 0, duration: 1.05, ease: "power3.out" }, 0)
+          .to(row.clsLbl, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.1)
+          .to(imgs, { opacity: 1, scale: 1, filter: "brightness(1)", duration: 0.75, stagger: 0.055, ease: "power2.out" }, 0.14)
+          .to(caps, { opacity: 1, y: 0, duration: 0.5, stagger: 0.045, ease: "power2.out" }, 0.26)
+          .to(row.reticle.g, { opacity: row.hasDefault ? 1 : 0.45, duration: 0.6, ease: "power2.out" }, 0.34)
+          .to(row.noteEl, { opacity: row.hasDefault ? 1 : 0.62, duration: 0.6, ease: "power2.out" }, 0.38);
+      }
+    }, { rootMargin: `0px 0px -${innerHeight * 0.12}px` });
+    for (const target of reveals.keys()) observer.observe(target);
 
     if (lead) {
       const line = lead.querySelector(".al-line");

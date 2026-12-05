@@ -24,12 +24,16 @@ function wrapLineMask(el) {
 
 /**
  * 为自然滚动的档案容器装配入场动效。
- * @param {HTMLElement} container
+ * @param {Iterable<HTMLElement>} containers
  * @param {{ immediate?: boolean, reducedMotion?: boolean, sound?: { enabled: boolean, play: Function } }} opts
  */
-export function setupEditorialReveals(container, { immediate = false, reducedMotion = false, sound = null } = {}) {
-  if (!container) return;
-  const instant = immediate || reducedMotion;
+export function setupEditorialReveals(containers, { immediate = false, reducedMotion = false, sound = null } = {}) {
+  const triggers = [];
+  for (const container of containers) prepareEditorialReveals(container, immediate || reducedMotion, sound, triggers);
+  for (const trigger of triggers) ScrollTrigger.create(trigger);
+}
+
+function prepareEditorialReveals(container, instant, sound, triggers) {
 
   // 1. 章节报头
   for (const head of container.querySelectorAll(".av-head")) {
@@ -45,7 +49,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     if (old) gsap.set(old, { opacity: 0, y: 10 });
     if (epi) gsap.set(epi, { opacity: 0, y: 12 });
 
-    ScrollTrigger.create({
+    triggers.push({
       trigger: head,
       start: "top 86%",
       once: true,
@@ -72,7 +76,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     }
     list.style.setProperty("--axis", "0");
     const state = { v: 0 };
-    ScrollTrigger.create({
+    triggers.push({
       trigger: list,
       start: "top 82%",
       end: "bottom 65%",
@@ -107,7 +111,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     if (inscript) gsap.set(inscript, { opacity: 0, y: 10 });
     for (const b of bars) b.style.setProperty("--bar", "0");
 
-    ScrollTrigger.create({
+    triggers.push({
       trigger: row,
       start: "top 86%",
       once: true,
@@ -149,7 +153,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     gsap.set(imgs, { opacity: 0, scale: 0.92, filter: "brightness(0.28) contrast(1.12)" });
     gsap.set(caps, { opacity: 0, y: 4 });
 
-    ScrollTrigger.create({
+    triggers.push({
       trigger: rail,
       start: "top 84%",
       once: true,
@@ -207,7 +211,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     if (retinue) gsap.set(retinue, { opacity: 0, y: 10 });
     if (spr) gsap.set(spr, { opacity: 0, scale: 1.06, filter: "brightness(0.18) contrast(1.18)" });
 
-    ScrollTrigger.create({
+    triggers.push({
       trigger: apex,
       start: "top 80%",
       once: true,
@@ -257,7 +261,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
 
     // 环境氛围联动：压轴块位于阅读区中央时温和压暗上方常规条目，强化红色接管感
     if (listWrap) {
-      ScrollTrigger.create({
+      triggers.push({
         trigger: apex,
         start: "top 68%",
         end: "bottom 30%",
@@ -276,7 +280,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     if (instant) continue;
     if (w) gsap.set(w, { opacity: 0, y: 18 });
     if (la) gsap.set(la, { opacity: 0, y: 10 });
-    ScrollTrigger.create({
+    triggers.push({
       trigger: decree,
       start: "top 86%",
       once: true,
@@ -295,7 +299,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     if (instant) continue;
     if (line) gsap.set(line, { scaleX: 0, transformOrigin: "left" });
     if (texts.length) gsap.set(texts, { opacity: 0, y: 6 });
-    ScrollTrigger.create({
+    triggers.push({
       trigger: lead,
       start: "top 90%",
       once: true,
@@ -314,7 +318,7 @@ export function setupEditorialReveals(container, { immediate = false, reducedMot
     if (instant) continue;
     gsap.set(items, { opacity: 0, y: 10 });
     if (endMark) gsap.set(endMark, { opacity: 0, y: 12 });
-    ScrollTrigger.create({
+    triggers.push({
       trigger: colo,
       start: "top 86%",
       once: true,

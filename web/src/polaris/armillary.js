@@ -87,6 +87,7 @@ export class ArmillaryCover {
     this.centerY = parseFloat(getComputedStyle(this.q(".cover-crest")).top);
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
+    this.cleared = true;
     this.canvas.style.width = `${this.w}px`;
     this.canvas.style.height = `${this.h}px`;
     if (this.trails) this.frame(0);
@@ -183,13 +184,14 @@ export class ArmillaryCover {
     this.my += (this.targetMy - this.my) * damp;
 
     const ctx = this.ctx, w = this.w, h = this.h;
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
     const p = this.scrollP;
     const exit = clamp01((p - 0.12) / 0.88);
     const masterAlpha = 1 - exit * exit * (3 - 2 * exit);
-    if (masterAlpha <= 0.005) return;
+    if (masterAlpha <= 0.005 && this.cleared) return;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    this.cleared = masterAlpha <= 0.005;
+    if (this.cleared) return;
 
     const scaleBoost = 1 + exit * 0.18;
     const cx = w * 0.5;

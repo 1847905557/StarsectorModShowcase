@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
 import { loadCanvasFont } from "../core/fonts.js";
-import { bindChapterStage, createChapterLoader, setupChapterRail } from "../core/chapters.js";
+import { bindChapterStage, createChapterLoader, observeFrameVisibility, setupChapterRail } from "../core/chapters.js";
 import { setReelCatalog, startMediaPrefetch } from "../core/reel-prefetch.js";
 import reelCatalog from "virtual:showcase-reels/polaris";
 import { reducedMotion } from "../core/support.js";
@@ -62,11 +62,14 @@ async function main() {
 
   const mounted = {};
   const reelStates = {};
+  let arrivalVisibility;
 
   const FACTORIES = {
     arrival: async () => {
       const { ArrivalSection } = await loadChunk("arrival", () => import("./arrival.js"));
-      return new ArrivalSection($("#arrival"), { immediate: isCapture, reducedMotion });
+      const section = new ArrivalSection($("#arrival"), { immediate: isCapture, reducedMotion });
+      if (!isCapture) arrivalVisibility = observeFrameVisibility(section.canvas);
+      return section;
     },
     fleet: async () => {
       const { FleetSection } = await loadChunk("fleet", () => import("./fleet.js"));
@@ -321,7 +324,10 @@ async function main() {
   const cover = setupCover();
   if (reducedMotion) cover.tl.progress(1);
   else cover.tl.play();
-  if (!isCapture) loadCanvasFont().then(() => cover.frame(0), () => {});
+  const coverVisibility = observeFrameVisibility(cover.canvas);
+  if (!isCapture) loadCanvasFont().then(() => {
+    if (coverVisibility.visible) cover.frame(0);
+  }, () => {});
 
   let last = performance.now();
   const loop = (now) => {
@@ -333,8 +339,8 @@ async function main() {
     nebula.frame(dt);
 
     sky.frame(dt);
-    cover.frame(dt);
-    mounted.arrival?.frame(dt);
+    if (coverVisibility.visible) cover.frame(dt);
+    if (arrivalVisibility?.visible) mounted.arrival.frame(dt);
     if (reelStates.fleet?.visible) mounted.fleet?.frame(dt);
     if (reelStates.arsenal?.visible) mounted.arsenal?.frame(dt);
     mounted.traits?.frame(dt);

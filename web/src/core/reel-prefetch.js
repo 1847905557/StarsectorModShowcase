@@ -4,7 +4,7 @@ import { createPictureQueue } from "./picture-prefetch.js";
 import { warmReelResume } from "./reel-resume.js";
 
 const QUIET_MS = 1200;
-const BYTES_PER_SECOND = 64 * 1024;
+const BYTES_PER_SECOND = 128 * 1024;
 const VIDEO_CHUNK_BYTES = 64 * 1024;
 const reels = new Map();
 const media = new Set();

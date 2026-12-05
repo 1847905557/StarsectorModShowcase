@@ -1,6 +1,19 @@
 // 两站共用章节临近挂载、滚动位置刷新与目录跳转。
 import { trackForeground } from "./foreground.js";
 
+const frameVisibility = new Map();
+const frameObserver = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    frameVisibility.get(target).visible = isIntersecting;
+  }
+});
+
+export function observeFrameVisibility(target, state = { visible: false }) {
+  frameVisibility.set(target, state);
+  frameObserver.observe(target);
+  return state;
+}
+
 export function whenVisible(target, prepare) {
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
@@ -92,16 +105,8 @@ export function bindChapterStage(ScrollTrigger, section, state) {
     end: "bottom bottom",
     onUpdate: (self) => section.apply(self.progress, self.direction),
   });
-  ScrollTrigger.create({
-    trigger,
-    start: "top bottom",
-    end: "bottom top",
-    onToggle: (self) => {
-      state.visible = self.isActive;
-    },
-  });
   section.apply(state.st.progress, 1);
-  state.visible = ScrollTrigger.isInViewport(trigger);
+  observeFrameVisibility(trigger, state);
   if (section.prepare) whenVisible(trigger, () => section.prepare());
   return state;
 }
