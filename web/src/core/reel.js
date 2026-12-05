@@ -1,5 +1,6 @@
 // 公共实录视频引擎（Polaris 与 Templars 共用）：舞台可见或主动打开时加载，进入视口才播放。
 import { pauseReelPrefetch, reelOrder, reelUrl, registerReel, takePrefetchedReel } from "./reel-prefetch.js";
+import { resumeReel } from "./reel-resume.js";
 
 export class Reel {
   /**
@@ -13,6 +14,7 @@ export class Reel {
     this.order = reelOrder(el);
     this.ok = {};          // 片段 ID → 录像能否播放
     this.blobUrl = null;
+    this.resumeSource = null;
     this.srcId = null;
     this.id = null;        // 正在播放的录像
     this.want = null;      // 最近一次请求的录像
@@ -48,6 +50,7 @@ export class Reel {
   /** 换到某段录像；能播放时 resolve(true)，没有这段录像时 resolve(false) */
   show(id, { force = false } = {}) {
     this.cancel?.();
+    this.clearResumeRecovery?.();
     if (this.armed || force) pauseReelPrefetch();
     this.want = id;
     this.id = null;
@@ -65,6 +68,7 @@ export class Reel {
       const el = this.el;
       let timer = null;
       let settled = false;
+      let source;
       const off = () => {
         el.removeEventListener("loadeddata", onLoad);
         el.removeEventListener("error", onErr);
@@ -82,13 +86,23 @@ export class Reel {
           this.last = 0;
           el.classList.add("on");
           this.sync();
+          if (this.resumeSource) this.recoverResume(source);
         } else {
           el.classList.remove("has-poster");
         }
         resolve(good);
       };
       const onLoad = () => done(true);
-      const onErr = () => done(false);
+      const onErr = () => {
+        if (this.resumeSource) {
+          this.resumeSource.release();
+          this.resumeSource = null;
+          el.src = source;
+          el.load();
+        } else {
+          done(false);
+        }
+      };
 
       const startLoad = () => {
         if (settled) return;
@@ -99,16 +113,19 @@ export class Reel {
           el.addEventListener("error", onErr);
           el.poster = reelUrl(id, "webp");
           el.classList.add("has-poster");
-          const url = reelUrl(id);
-          const blob = takePrefetchedReel(url);
+          source = reelUrl(id);
+          const job = takePrefetchedReel(source);
+          const blob = job?.blob;
           const previousBlob = this.blobUrl;
+          this.resumeSource?.release();
+          this.resumeSource = blob ? null : resumeReel(source, job);
           this.blobUrl = blob ? URL.createObjectURL(blob) : null;
           this.srcId = id;
           if (!blob) {
             this.frameEl?.classList.add("is-loading");
           }
           el.preload = "auto";
-          el.src = this.blobUrl ?? url;
+          el.src = this.blobUrl ?? this.resumeSource?.url ?? source;
           el.load();
           if (previousBlob) {
             URL.revokeObjectURL(previousBlob);
@@ -122,6 +139,8 @@ export class Reel {
         if (timer) clearTimeout(timer);
         if (this._deferred === startLoad) this._deferred = null;
         off();
+        this.resumeSource?.release();
+        this.resumeSource = null;
         this.frameEl?.classList.remove("is-loading");
         resolve(false);
       };
@@ -129,6 +148,31 @@ export class Reel {
       if (this.armed) startLoad();
       else this._deferred = startLoad;
     });
+  }
+
+  // 有些媒体错误在首帧画出后才上报，回到原地址时保留播放位置。
+  recoverResume(source) {
+    const el = this.el;
+    const restore = () => {
+      el.currentTime = at;
+      this.clearResumeRecovery();
+      this.sync();
+    };
+    let at;
+    const recover = () => {
+      at = el.currentTime;
+      this.resumeSource.release();
+      this.resumeSource = null;
+      el.addEventListener("loadeddata", restore, { once: true });
+      el.src = source;
+      el.load();
+    };
+    this.clearResumeRecovery = () => {
+      el.removeEventListener("error", recover);
+      el.removeEventListener("loadeddata", restore);
+      this.clearResumeRecovery = null;
+    };
+    el.addEventListener("error", recover, { once: true });
   }
 
   /** 从头重放当前录像 */

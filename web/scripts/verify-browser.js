@@ -126,6 +126,49 @@ async function verifyChapterLead({ test, site, url, catalog }) {
   });
 }
 
+async function verifyReelContinuation({ test, url, catalog, clickChapter, waitForLanding, jumpToStage, waitForVideo }) {
+  const [id, [clip]] = Object.entries(catalog.stages)[0];
+  const clipUrl = url + catalog.urls[clip].webm;
+  await test("实录部分预取后续读原片，定位并继续播放", async (page) => {
+    const requests = [];
+    const context = page.context();
+    const cached = 128 * 1024;
+    const partial = page.waitForResponse((res) => res.url() === clipUrl && res.status() === 206
+      && res.request().headers().range === "bytes=65536-131071");
+    const tail = context.waitForEvent("response", (res) => res.url() === clipUrl
+      && res.request().serviceWorker() && res.request().headers().range?.startsWith(`bytes=${cached}-`));
+    context.on("request", (req) => { if (req.url() === clipUrl) requests.push(req.headers().range); });
+    await page.goto(url);
+    const prefix = await partial;
+    await prefix.finished();
+    const total = Number(prefix.headers()["content-range"].split("/")[1]);
+    await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith("/reel-resume.js"));
+    await clickChapter(page, id);
+    await waitForLanding(page, id);
+    await jumpToStage(page, id);
+    await waitForVideo(page, id, "?showcase-resume=");
+    const response = await tail;
+    assert.equal(response.status(), 206);
+    assert.equal(response.headers()["content-range"], `bytes ${cached}-${total - 1}/${total}`);
+    assert.equal(Number(response.headers()["content-length"]), total - cached);
+    assert.deepEqual(requests, ["bytes=0-65535", "bytes=65536-131071", `bytes=${cached}-${total - 1}`]);
+
+    const seek = await page.locator(video(id)).evaluate(async (el) => {
+      const target = el.duration * 0.7;
+      const finished = new Promise((resolve) => el.addEventListener("seeked", resolve, { once: true }));
+      el.currentTime = target;
+      await finished;
+      return [target, el.currentTime, el.videoWidth, el.videoHeight];
+    });
+    assert.ok(Math.abs(seek[0] - seek[1]) < 0.3);
+    assert.deepEqual(seek.slice(2), [2560, 1440]);
+    await page.waitForFunction(({ id, target }) => {
+      const el = document.querySelector(`#${id} video.reel`);
+      return !el.paused && el.currentTime > target + 0.04;
+    }, { id, target: seek[1] });
+  }, { prefetch: true });
+}
+
 async function verifyMediaQueue({ test, url, catalog, site }) {
   const stages = Object.entries(catalog.stages);
   if (stages.length < 2) return;
@@ -334,6 +377,7 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
       await verifyChapterAndReel(context);
       await verifyChapterLead(context);
       await verifyMediaQueue(context);
+      await verifyReelContinuation(context);
       if (site.browser.capture) await verifyMotionAndCapture(context);
       await verifyResponsiveLayout({ ...context, verifyLayout: suite.verifyLayout });
       await suite.verify?.({ ...context, test: test.bind(null, `site/${site.id}`) });

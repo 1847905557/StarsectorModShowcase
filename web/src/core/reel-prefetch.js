@@ -1,5 +1,6 @@
 // 图片和实录共用一个后台请求名额和一份速率预算。
 import { createPictureQueue } from "./picture-prefetch.js";
+import { warmReelResume } from "./reel-resume.js";
 
 const QUIET_MS = 1200;
 const BYTES_PER_SECOND = 64 * 1024;
@@ -68,9 +69,8 @@ export function registerReel(reel) {
 
 export function takePrefetchedReel(url) {
   const job = videoJobs.get(url);
-  if (job?.blob) return job.blob;
-  videoJobs.delete(url);
-  return null;
+  if (!job?.blob) videoJobs.delete(url);
+  return job;
 }
 
 function inView({ top, bottom, width, height }) {
@@ -205,15 +205,16 @@ async function prefetchVideo(url) {
       failed.add(url);
       return;
     }
-    const bytes = await res.arrayBuffer();
+    const bytes = await res.blob();
     if (ctrl.signal.aborted || current !== videoJobs.get(url)) return;
-    if (bytes.byteLength !== +range[2] - start + 1) {
+    if (bytes.size !== +range[2] - start + 1) {
       failed.add(url);
       return;
     }
     current.chunks.push(bytes);
-    current.size += bytes.byteLength;
+    current.size += bytes.size;
     current.total = +range[3];
+    if (current.size < current.total) warmReelResume(url);
     if (current.size === current.total) {
       current.blob = new Blob(current.chunks, { type: "video/webm" });
       current.chunks = [];
