@@ -35,10 +35,10 @@ svg text.mono { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14
 .nb-layer { position: absolute; inset: -6%; opacity: 0; visibility: hidden; mix-blend-mode: screen;
   transform-origin: 50% 48%; }
 .nb-layer.is-visible { visibility: visible; will-change: opacity, transform; }
-.nb-cover {
-  background:
-    radial-gradient(ellipse 44% 34% at 50% 34%, rgba(110, 210, 240, .12), transparent 72%),
-    var(--nb-img, none) center 28% / cover no-repeat; }
+body:not(.cover-enhanced) .nb-cover { visibility: visible; opacity: .44; }
+.nb-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.nb-cover::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 44% 34% at 50% 34%, rgba(110, 210, 240, .12), transparent 72%); }
 .nb-arrival { background: var(--nb-img, none) center center / cover no-repeat; }
 .nb-fleet { background: var(--nb-img, none) center 42% / cover no-repeat; }
 .nb-traits { background: var(--nb-img, none) center 46% / cover no-repeat; }
@@ -92,9 +92,9 @@ body:not(.past-cover) .sound[aria-pressed="false"] { animation: sound-nudge 3.2s
 /* ---------- 右侧星辰刻度导航 ---------- */
 .chapter-rail { position: fixed; right: 2.1vw; top: 50%; translate: 0 -50%; z-index: 45;
   display: flex; flex-direction: column; align-items: flex-end; gap: 13px;
-  opacity: 0; pointer-events: none; transition: opacity .5s ease; }
-body.past-cover .chapter-rail { opacity: 1; pointer-events: auto; }
-.chapter-rail button { position: relative; display: flex; align-items: center; gap: 12px; padding: 3px 0; color: var(--soft); }
+  visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+body.past-cover .chapter-rail { visibility: visible; opacity: 1; pointer-events: auto; }
+.chapter-rail a { position: relative; display: flex; align-items: center; gap: 12px; padding: 3px 0; line-height: normal; text-decoration: none; color: var(--soft); }
 .chapter-rail .cr-lbl { font-family: var(--f-sans); font-size: 11px; letter-spacing: .22em; color: var(--text);
   opacity: 0; transform: translateX(6px); pointer-events: none; white-space: nowrap;
   transition: opacity .25s ease, transform .25s cubic-bezier(.16, 1, .3, 1); }
@@ -102,10 +102,10 @@ body.past-cover .chapter-rail { opacity: 1; pointer-events: auto; }
   color: var(--cyan); margin-right: 8px; }
 .chapter-rail .cr-tick { display: block; width: 10px; height: 1px; background: rgba(207, 234, 243, .28);
   transition: width .35s cubic-bezier(.16, 1, .3, 1), background .3s, box-shadow .3s; }
-.chapter-rail button:hover .cr-lbl, .chapter-rail button:focus-visible .cr-lbl { opacity: 1; transform: none; }
-.chapter-rail button:hover .cr-tick { width: 18px; background: var(--cyan); }
-.chapter-rail button[aria-current="true"] .cr-tick { width: 24px; background: #f2fafc; box-shadow: 0 0 10px rgba(143, 220, 239, .65); }
-.chapter-rail button[aria-current="true"]::after { content: ""; position: absolute; right: -6px; width: 3px; height: 3px;
+.chapter-rail a:hover .cr-lbl, .chapter-rail a:focus-visible .cr-lbl { opacity: 1; transform: none; }
+.chapter-rail a:hover .cr-tick { width: 18px; background: var(--cyan); }
+.chapter-rail a[aria-current="true"] .cr-tick { width: 24px; background: #f2fafc; box-shadow: 0 0 10px rgba(143, 220, 239, .65); }
+.chapter-rail a[aria-current="true"]::after { content: ""; position: absolute; right: -6px; width: 3px; height: 3px;
   border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 
 /* ---------- 00 封面 · 孤星启明（实时 3D 浑天仪） ---------- */
@@ -702,7 +702,7 @@ canvas.tesseract-canvas { position: absolute; inset: 0; width: 600px; height: 60
   box-shadow: 0 0 12px rgba(63, 183, 220, .3); }
 .t-act.spent { opacity: .35; pointer-events: none; border-style: dashed; box-shadow: none !important; }
 
-.chapter-rail button.dim-anom { opacity: .16; }
+.chapter-rail a.dim-anom { opacity: .16; }
 
 /* ---------- 真 WebGL 硬边残缺层 + 四角监控/光标 TRACK HUD + 暴烈 DOM 逐字涂黑 + 全站感染 ---------- */
 canvas.fx-horror-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 45;

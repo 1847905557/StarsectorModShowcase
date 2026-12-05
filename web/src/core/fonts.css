@@ -12,7 +12,7 @@
   --f-serif-thin: var(--f-serif);
   --f-sans: "Showcase Sans", "Showcase Mono", sans-serif;
   --f-latin: "Showcase Latin", var(--f-serif);
-  --f-mono: "Showcase Mono", var(--f-sans);
+  --f-mono: "Showcase Mono", monospace;
   --f-numerals: "Showcase Numerals", var(--f-serif);
 }
 

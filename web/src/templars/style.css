@@ -1,5 +1,6 @@
 @import "../core/fonts.css";
 @import "../core/responsive.css";
+@import "../../../posters/templars/src/av.css";
 
 /* 圣殿骑士团 · 演示版。颜色与字体沿用静态详情页：深青黑底、旗帜青、血红 */
 @font-face { font-family: "Cinzel"; src: url("/fonts/Cinzel.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
@@ -78,9 +79,9 @@ body:not(.past-kv) .sound[aria-pressed="false"] { animation: tem-sound-nudge 3.2
 /* ---------- 右侧全站章节标尺 ---------- */
 .chapter-rail { position: fixed; right: 2vw; top: 50%; translate: 0 -50%; z-index: 45;
   display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
-  opacity: 0; pointer-events: none; transition: opacity .5s ease; }
-body.past-kv .chapter-rail { opacity: 1; pointer-events: auto; }
-.chapter-rail button { position: relative; display: flex; align-items: center; gap: 12px; padding: 4px 0; color: var(--muted); transition: color .25s; }
+  visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+body.past-kv .chapter-rail { visibility: visible; opacity: 1; pointer-events: auto; }
+.chapter-rail a { position: relative; display: flex; align-items: center; gap: 12px; padding: 4px 0; line-height: normal; text-decoration: none; color: var(--muted); transition: color .25s; }
 .chapter-rail .cr-lbl { font-family: var(--f-sans); font-size: 11px; letter-spacing: .22em; color: var(--text);
   opacity: 0; transform: translateX(6px); pointer-events: none; white-space: nowrap;
   transition: opacity .25s ease, transform .25s cubic-bezier(.16, 1, .3, 1); }
@@ -88,12 +89,12 @@ body.past-kv .chapter-rail { opacity: 1; pointer-events: auto; }
   color: var(--blood-hi); margin-right: 8px; }
 .chapter-rail .cr-tick { display: block; width: 10px; height: 1px; background: rgba(150, 220, 215, .28);
   transition: width .35s cubic-bezier(.16, 1, .3, 1), background .3s, box-shadow .3s; }
-.chapter-rail button:hover .cr-lbl,
-.chapter-rail button:focus-visible .cr-lbl { opacity: 1; transform: none; }
-.chapter-rail button:hover .cr-tick { width: 18px; background: var(--cyan); }
-.chapter-rail button[aria-current="true"] .cr-tick { width: 24px; height: 1.5px; background: var(--cyan-hi);
+.chapter-rail a:hover .cr-lbl,
+.chapter-rail a:focus-visible .cr-lbl { opacity: 1; transform: none; }
+.chapter-rail a:hover .cr-tick { width: 18px; background: var(--cyan); }
+.chapter-rail a[aria-current="true"] .cr-tick { width: 24px; height: 1.5px; background: var(--cyan-hi);
   box-shadow: 0 0 8px rgba(166, 239, 232, .5); }
-.chapter-rail button[aria-current="true"]::after { content: ""; position: absolute; right: -6px; width: 3px; height: 3px;
+.chapter-rail a[aria-current="true"]::after { content: ""; position: absolute; right: -6px; width: 3px; height: 3px;
   border-radius: 50%; background: var(--blood-hi); }
 
 /* ---------- 开场 · 主 KV ---------- */
@@ -105,8 +106,7 @@ body.past-kv .chapter-rail { opacity: 1; pointer-events: auto; }
   background: linear-gradient(90deg, #050203, rgba(5, 2, 3, 0) 9%, rgba(5, 2, 3, 0) 91%, #050203); }
 .kv .L { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .kv .L.arches, .kv .L.glow, .kv .L.pattern { mix-blend-mode: screen; }
-.kv .L.cross { inset: auto; left: 19.630%; top: 19.467%; width: 60.694%; height: 43.700%; transform-origin: center; }
-.kv .L.shade { background: linear-gradient(180deg, rgba(6, 2, 3, 0) 58.967%, rgba(6, 2, 3, .8235) 100%); }
+.kv .L.cross { inset: auto; transform-origin: center; }
 .kv .L.arches { --draw: 1;
   -webkit-mask-image: linear-gradient(0deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 10%));
           mask-image: linear-gradient(0deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 10%)); }
@@ -409,7 +409,7 @@ body.capture .fire-cue { display: none; }
 
 /* ---------- 简化版 ---------- */
 body.simple .chapter, body.simple .topbar-loc, body.simple .sound { display: none; }
-body.simple .chapter-rail { opacity: 1; pointer-events: auto; }
+body.simple .chapter-rail { visibility: visible; opacity: 1; pointer-events: auto; }
 body.simple .kv { height: 100vh; }
 body.simple .kv + .leaf { margin-top: 0; }
 body.simple :is(#overview, #fallback, #end) { scroll-margin-top: var(--compact-bar-height); }

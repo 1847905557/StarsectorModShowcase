@@ -1,4 +1,7 @@
+import { CHAPTERS } from "./chapters.js";
+
 export default {
+  chapters: CHAPTERS,
   order: 20,
   title: "北极星之首",
   subtitle: "Polaris Prime · 孤星启明",
@@ -28,6 +31,8 @@ export default {
     }
   },
   browser: {
+    coverImages: [".nb-cover img", ".cover-crest"],
+    coverWait: "**/fonts/ShowcaseMono.woff2",
     fonts: [
       { selector: ".cover-title .latin", family: "Showcase Latin", file: "ShowcaseLatin-Light.woff2", weight: 300 },
       { selector: ".cover-notes dd", family: "Showcase Sans", file: "ShowcaseSans.woff2" },

@@ -39,12 +39,11 @@ const RINGS = [
 ];
 
 export class ArmillaryCover {
-  constructor(root, { topbar, nebula, reducedMotion = false } = {}) {
+  constructor(root, { nebula, reducedMotion = false, capture = false } = {}) {
     this.root = root;
     this.q = (s) => root.querySelector(s);
     this.canvas = this.q("canvas.armillary");
     this.ctx = this.canvas.getContext("2d");
-    this.topbar = topbar;
     this.nebula = nebula;
     this.reducedMotion = reducedMotion;
 
@@ -77,7 +76,7 @@ export class ArmillaryCover {
       }, { passive: true });
     }
 
-    this.tl = this.buildTimeline();
+    this.tl = this.buildTimeline(capture ? document.querySelector(".topbar") : null);
     this.setupScroll();
   }
 
@@ -93,7 +92,7 @@ export class ArmillaryCover {
     if (this.trails) this.frame(0);
   }
 
-  buildTimeline() {
+  buildTimeline(topbar) {
     const crest = this.q(".cover-crest");
     const h1 = this.q(".cover-title h1");
     const latin = this.q(".cover-title .latin");
@@ -109,7 +108,8 @@ export class ArmillaryCover {
     gsap.set(kv, { opacity: 0, y: 12 });
     gsap.set(notes, { opacity: 0, y: 8 });
     if (cue) gsap.set(cue, { opacity: 0 });
-    if (this.topbar) gsap.set(this.topbar, { opacity: 0, y: -6 });
+
+    if (topbar) gsap.set(topbar, { opacity: 0, y: -6 });
 
     const tl = gsap.timeline({ paused: true });
     tl
@@ -131,7 +131,7 @@ export class ArmillaryCover {
       .to(latin, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.95)
       .to(kv, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, 1.12)
       .to(notes, { opacity: 1, y: 0, duration: 0.75, ease: "power2.out" }, 1.32);
-    if (this.topbar) tl.to(this.topbar, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 1.38);
+    if (topbar) tl.to(topbar, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 1.38);
     if (cue) tl.to(cue, { opacity: 1, duration: 0.7, ease: "power2.out" }, 1.55);
     return tl;
   }

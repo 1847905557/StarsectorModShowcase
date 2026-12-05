@@ -39,7 +39,6 @@ export class NebulaStage {
         paintedTransform: "",
       };
       this.layers.set(id, layer);
-      if (id === "cover") this.ensureBg(layer);
     }
     this.zones = [];
     this.layoutDirty = true;

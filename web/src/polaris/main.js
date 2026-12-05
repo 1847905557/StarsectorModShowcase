@@ -1,7 +1,7 @@
 // 北极星之首 · 第一性原理按章动态拆包架构：
 //   · 首屏核心包仅含：00 封面浑天仪、程序星海、无穷远星云舞台、环境音频壳与顶栏标尺
 //   · 全十章（Ⅰ 来者 / Ⅱ 舰队 / Ⅲ-Ⅴ 教条·军备·特性 / Ⅵ-Ⅷ 星系·学院·故事 / Ⅸ-Ⅹ 天青素·受限区·致谢）
-//     全部随滚动临近（提前 1400px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
+//     全部随滚动临近（提前 750px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
@@ -15,20 +15,9 @@ import { NebulaStage } from "./nebula.js";
 import { AmbientAudio } from "./audio.js";
 import { ArmillaryCover } from "./armillary.js";
 
-const $ = (s) => document.querySelector(s);
+import { CHAPTERS } from "./chapters.js";
 
-const CHAPTERS = [
-  { id: "arrival", num: "I", code: "THE ARRIVAL", name: "来者" },
-  { id: "fleet", affectsLayout: true, num: "II", code: "THE FLEET", name: "目击到的舰船们" },
-  { id: "doctrine", affectsLayout: true, num: "III", code: "DOCTRINE", name: "后-决战教条" },
-  { id: "arsenal", affectsLayout: true, num: "IV", code: "ARSENAL", name: "炮口与发射台" },
-  { id: "traits", affectsLayout: true, num: "V", code: "COMBAT TRAITS", name: "浸染至蓝" },
-  { id: "system", affectsLayout: true, num: "VI", code: "THE SYSTEM", name: "Triglav" },
-  { id: "academy", affectsLayout: true, num: "VII", code: "ACADEMY", name: "北天极学院" },
-  { id: "story", affectsLayout: true, num: "VIII", code: "THE STORY", name: "一名普通学员" },
-  { id: "celestine", affectsLayout: true, num: "IX", code: "CELESTINE", name: "天青素" },
-  { id: "credits", num: "X", code: "CREDITS", name: "致谢" },
-];
+const $ = (s) => document.querySelector(s);
 
 // 逻辑内聚的按章动态拆包（共享同一 chunk 的章节共用缓存后的 import Promise）
 const CHUNK_CACHE = {};
@@ -58,10 +47,6 @@ async function main() {
     celestite: "sounds/PLSC_celestite_interaction.ogg",
   });
   setupSound(audio);
-
-  // Canvas 首帧的刻度等站内等宽字体就绪后再绘制。
-  await loadCanvasFont();
-  const cover = new ArmillaryCover($("#cover"), { topbar: $(".topbar"), nebula, reducedMotion });
 
   // 7 幕无穷远固定星云舞台：深空留白与实录区自动淡出，Triglav 与致谢（星就此复归）均有星云托底
   nebula.setZones([
@@ -160,8 +145,16 @@ async function main() {
     }),
   });
 
+  const setupCover = (capture = false) => {
+    const cover = new ArmillaryCover($("#cover"), { nebula, reducedMotion, capture });
+    document.body.classList.add("cover-enhanced");
+    return cover;
+  };
+  if (isCapture || sParam === "cover") await loadCanvasFont();
+
   // ---------------- 无头截图验证模式 ----------------
   if (sParam === "cover") {
+    const cover = setupCover(true);
     document.body.classList.add("capture-cover");
     cover.tl.progress(0).pause();
     cover.tl.seek(Number(params.get("t") ?? cover.tl.duration()), false);
@@ -173,6 +166,7 @@ async function main() {
     return;
   }
 
+  if (isCapture) setupCover();
   const REEL_CAPTURES = {
     "fleet-reel": { id: "fleet", hide: "#fleet .fleet-body", resize: (s) => s.resizeSchematic() },
     "arsenal-reel": { id: "arsenal", hide: "#arsenal .arsenal-body" },
@@ -321,12 +315,13 @@ async function main() {
     return;
   }
 
-  // ---------------- 正常启动：首屏立即可交互，其余各章临近 1400px 按需动态拆包 ----------------
+  // 先启动章节与后台队列，封面字体到达后只重绘浑天仪。
+  chapters.observe();
+  startMediaPrefetch();
+  const cover = setupCover();
   if (reducedMotion) cover.tl.progress(1);
   else cover.tl.play();
-  startMediaPrefetch();
-
-  chapters.observe();
+  if (!isCapture) loadCanvasFont().then(() => cover.frame(0), () => {});
 
   let last = performance.now();
   const loop = (now) => {

@@ -1,5 +1,5 @@
 // 音效：默认静音，用户打开后才创建 AudioContext 并加载（支持按章动态注册音效）
-import { trackReelForeground } from "./reel-prefetch.js";
+import { trackForeground } from "./foreground.js";
 
 export class SoundBank {
   /** @param {Record<string, string[]>} [manifest] 名称 → 若干变体的 URL，播放时随机取一个 */
@@ -30,7 +30,7 @@ export class SoundBank {
   _loadEntries(entries) {
     return Promise.all(entries.map(([name, urls]) => {
       if (this.loadingMap.has(name)) return this.loadingMap.get(name);
-      const requests = urls.map(async (u) => {
+      const p = trackForeground(() => Promise.all(urls.map(async (u) => {
         try {
           const res = await fetch(u);
           return await this.ctx.decodeAudioData(await res.arrayBuffer());
@@ -38,8 +38,7 @@ export class SoundBank {
           console.warn("音效加载失败", u, e);
           return null;
         }
-      });
-      const p = trackReelForeground(Promise.all(requests)).then((list) => {
+      }))).then((list) => {
         this.buffers[name] = list.filter(Boolean);
       });
       this.loadingMap.set(name, p);

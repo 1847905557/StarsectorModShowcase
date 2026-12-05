@@ -1,4 +1,8 @@
+import { CHAPTERS, FALLBACK_CHAPTER } from "./chapters.js";
+
 export default {
+  chapters: CHAPTERS,
+  fallbackChapter: FALLBACK_CHAPTER,
   order: 10,
   title: "圣殿骑士团 Continued",
   subtitle: "敌对势力 · 威胁通报",
@@ -20,6 +24,8 @@ export default {
     add("overview", "paper/grain.webp");
   },
   browser: {
+    coverImages: [".kv .L.base", ".kv .L.cross"],
+    coverWait: "**/cover/layers/base.webp",
     fonts: [
       { selector: ".kv-title h1", family: "Showcase Serif", file: "ShowcaseSerif.woff2", weight: 700 },
       { selector: ".kv-title .latin", family: "Cinzel", file: "Cinzel.woff2" },

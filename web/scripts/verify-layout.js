@@ -9,7 +9,7 @@ export const bottom = (box) => box.y + box.height;
 export const right = (box) => box.x + box.width;
 const press = (locator, touch) => touch ? locator.tap() : locator.click();
 export const menu = (page) => page.locator(".chapter-toggle");
-export const chapter = (page, id) => page.locator(`#chapter-rail button[data-id="${id}"]`);
+export const chapter = (page, id) => page.locator(`#chapter-rail a[data-id="${id}"]`);
 
 export async function assertViewport(page, width, height) {
   const sizes = await page.evaluate(() => {
@@ -54,7 +54,7 @@ export async function verifyResponsiveLayout({ test, site, url, clickChapter, wa
       if (await menu(page).isVisible()) {
         await openMenu(page, width, height, touch);
         if (simple) {
-          assert.equal(await page.locator("#chapter-rail button").count(), touchFallback.chapters);
+          assert.equal(await page.locator("#chapter-rail a:visible").count(), touchFallback.chapters);
           await press(chapter(page, touchFallback.id), touch);
           await waitForLanding(page, touchFallback.id);
           await openMenu(page, width, height, touch);
@@ -71,7 +71,7 @@ export async function verifyResponsiveLayout({ test, site, url, clickChapter, wa
       });
       await assertViewport(page, width, height);
       await assertNoHorizontalScroll(page);
-      await assertWithin(page.locator(".topbar .brand, .topbar button:visible"), width);
+      await assertWithin(page.locator(".topbar .brand, .topbar .chapter-toggle:visible, .topbar button:visible"), width);
       await verifyLayout?.(page, { width, height, touch, simple });
     }, { viewport: { width, height }, touch });
   }

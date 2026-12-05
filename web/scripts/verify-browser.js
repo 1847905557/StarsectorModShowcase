@@ -7,7 +7,7 @@ import { serveDist } from "./serve-dist.js";
 import { verifyResponsiveLayout } from "./verify-layout.js";
 import { assertWebFonts } from "./verify-fonts.js";
 
-const rail = (id) => `#chapter-rail button[data-id="${id}"]`;
+const rail = (id) => `#chapter-rail a[data-id="${id}"]`;
 const stage = (id) => `#${id} .aperture-wrap`;
 const video = (id) => `#${id} video.reel`;
 const status = "#topbar-loc .loc-name";
@@ -61,6 +61,44 @@ function waitForVideo(page, id, suffix) {
   }, { selector: video(id), suffix });
 }
 
+async function verifyIndependentStartup({ test, site, url, hold, catalog }) {
+  const { chapterLead, coverImages, coverWait } = site.browser;
+  await test("入口脚本挂起时仍显示封面并可原生跳章", async (page) => {
+    const entry = await hold(page, modulePattern(site.id));
+    try {
+      await page.goto(url, { waitUntil: "commit" });
+      await entry.arrived();
+      for (const selector of coverImages) {
+        await page.waitForFunction((selector) => {
+          const img = document.querySelector(selector);
+          return img?.naturalWidth > 0 && img.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        }, selector);
+      }
+      await page.locator(".chapter-toggle").click();
+      const [target] = site.chapters.slice(1);
+      await page.locator(rail(target.id)).click();
+      assert.equal(new URL(page.url()).hash, `#${target.id}`);
+      await waitForLanding(page, target.id);
+    } finally {
+      entry.release();
+    }
+  });
+
+  await test("封面资源挂起时章节仍可挂载和跳转", async (page) => {
+    const cover = await hold(page, coverWait);
+    try {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await cover.arrived();
+      const target = Object.keys(catalog.stages)[0];
+      await clickChapter(page, target);
+      await page.locator(chapterLead.ready).first().waitFor({ state: "attached" });
+      await waitForLanding(page, target);
+    } finally {
+      cover.release();
+    }
+  });
+}
+
 async function verifyChapterAndReel({ test, site, url, catalog }) {
   const { far, dependency, unrelated } = site.browser;
   const [first] = Object.keys(catalog.stages);
@@ -101,22 +139,25 @@ async function verifyChapterLead({ test, site, url, catalog }) {
   const lead = site.browser.chapterLead;
   if (!lead) return;
   const [reelId, [clip]] = Object.entries(catalog.stages)[0];
-  await test("1400 px 提前准备章节，未见舞台不拉取前台媒体", async (page) => {
+  await test("750 px 提前准备章节，未见舞台不拉取前台媒体", async (page) => {
     const clipUrl = url + catalog.urls[clip].webm;
     const requests = [];
     page.on("request", (req) => requests.push(req.url()));
-    await page.goto(url);
-    await page.evaluate(async (id) => {
+    const approach = (distance) => page.evaluate(async ({ id, distance }) => {
       const rect = document.getElementById(id).getBoundingClientRect();
-      window.scrollTo({ top: Math.max(0, scrollY + rect.top - innerHeight - 1100), behavior: "instant" });
+      window.scrollTo({ top: Math.max(0, scrollY + rect.top - innerHeight - distance), behavior: "instant" });
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }, reelId);
+    }, { id: reelId, distance });
+    await page.goto(url);
+    await approach(850);
+    assert.ok(!requests.some((requestUrl) => modulePattern(lead.chunk).test(requestUrl)));
+    await approach(650);
     await page.locator(lead.ready).first().waitFor({ state: "attached" });
     const [chapterDistance, stageDistance] = await page.evaluate((id) => {
       const root = document.getElementById(id);
       return [root, root.querySelector(".aperture-wrap")].map((el) => el.getBoundingClientRect().top - innerHeight);
     }, reelId);
-    assert.ok(chapterDistance > 750 && chapterDistance < 1400);
+    assert.ok(chapterDistance > 0 && chapterDistance < 750);
     assert.ok(stageDistance > 0);
     assert.ok(requests.some((requestUrl) => modulePattern(lead.chunk).test(requestUrl)));
     assert.ok(!requests.includes(clipUrl));
@@ -172,7 +213,8 @@ async function verifyReelContinuation({ test, url, catalog, clickChapter, waitFo
 async function verifyMediaQueue({ test, url, catalog, site }) {
   const stages = Object.entries(catalog.stages);
   if (stages.length < 2) return;
-  await test("封面整页预取、远端续跑、让路续传与缓存复用", async (page) => {
+  await test("封面字体挂起时整页预取、远端续跑、让路续传与缓存复用", async (page) => {
+    const font = await hold(page, "**/fonts/ShowcaseSerif.woff2");
     const clip = await readFile(PREFETCH_CLIP);
     const chunkBytes = 64 * 1024;
     const ranges = Array.from({ length: Math.ceil(clip.length / chunkBytes) }, (_, i) =>
@@ -218,8 +260,10 @@ async function verifyMediaQueue({ test, url, catalog, site }) {
     const assertRequests = (clipUrl, ordered) => assert.deepEqual(requests.get(clipUrl), ordered.map((range) => ({ type: "fetch", range })));
     try {
       const finish = page.waitForResponse((res) => res.url() === second && res.headers()["content-range"] === last, { timeout: 35_000 });
-      await page.goto(url);
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await font.arrived();
       await waitForRequest(holdSecond.promise, "远端舞台第二段");
+      assert.equal(await page.evaluate(() => document.fonts.status), "loading");
       assert.equal(await page.evaluate(() => scrollY), 0);
       assertRequests(first, ranges);
       const firstVideo = sequence.indexOf(first), secondVideo = sequence.indexOf(second);
@@ -245,6 +289,7 @@ async function verifyMediaQueue({ test, url, catalog, site }) {
       assertRequests(first, ranges);
       assertRequests(second, [ranges[0], ranges[1], ...ranges.slice(1)]);
     } finally {
+      font.release();
       resume.resolve();
     }
   }, { prefetch: true });
@@ -374,6 +419,7 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
           await assertWebFonts(page, site.browser.fonts);
         });
       }
+      await verifyIndependentStartup(context);
       await verifyChapterAndReel(context);
       await verifyChapterLead(context);
       await verifyMediaQueue(context);

@@ -3,7 +3,7 @@
 //   · 下半部分（.aperture-wrap.hero-lattice）：仪式级空间切入——深空与十字军在视窗扩张的同时由远景推近，
 //     进入近两屏稳定互动驻留；阶段切换采用错拍编排，面板采用暗青毛玻璃质感
 import gsap from "gsap";
-import { trackReelForeground } from "../../core/reel-prefetch.js";
+import { trackForeground } from "../../core/foreground.js";
 import { loadImage } from "../../core/support.js";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
@@ -74,7 +74,7 @@ export class LatticeSection {
 
   /** 模拟舞台可见或主动打开后，才以高优先级准备贴图和 Three.js。 */
   prepare() {
-    this.preparing ??= trackReelForeground(this.loadScene()).catch((error) => {
+    this.preparing ??= trackForeground(() => this.loadScene()).catch((error) => {
       this.preparing = null;
       console.warn("WebGL scene load failed:", error);
     });

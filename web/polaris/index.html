@@ -13,7 +13,9 @@
 
 <div class="nebula-stage" id="nebula-stage" aria-hidden="true">
   <div class="nb-void"></div>
-  <div class="nb-layer nb-cover" data-neb="cover" data-bg="bg/background.webp"></div>
+  <div class="nb-layer nb-cover" data-neb="cover">
+    <img src="bg/background.webp" fetchpriority="high" decoding="async" alt="">
+  </div>
   <div class="nb-layer nb-arrival" data-neb="arrival" data-bg="nebula/vista_arrival.webp"></div>
   <div class="nb-layer nb-fleet" data-neb="fleet" data-bg="nebula/vista_fleet.webp"></div>
   <div class="nb-layer nb-traits" data-neb="traits" data-bg="nebula/vista_traits.webp"></div>
@@ -30,8 +32,10 @@
     <span class="loc-sep" aria-hidden="true">/</span>
     <span class="loc-name"></span>
   </div>
-  <button class="chapter-toggle" type="button" aria-controls="chapter-rail" aria-expanded="false">章节</button>
-  <button class="sound" id="sound" type="button" aria-pressed="false">声音 · 关</button>
+  <div class="topbar-actions">
+    <a class="chapter-toggle" href="#chapter-rail" aria-controls="chapter-rail">章节</a>
+    <button class="sound" id="sound" type="button" aria-pressed="false">声音 · 关</button>
+  </div>
 </header>
 
 <nav class="chapter-rail" id="chapter-rail" aria-label="章节导航"></nav>

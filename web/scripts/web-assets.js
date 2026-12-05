@@ -102,6 +102,21 @@ export function showcaseAssets(root, sites) {
       }
       const site = sites.find((site) => site.entry === entry);
       if (!site) return;
+      const chapters = [...site.chapters, ...(site.fallbackChapter ? [site.fallbackChapter] : [])];
+      const links = chapters.map(({ id, num, name }) =>
+        `  <a href="#${id}" data-id="${id}"${id === site.fallbackChapter?.id ? " hidden" : ""}>`
+        + `<span class="cr-lbl"><em>${escapeHtml(num)}</em>${escapeHtml(name)}</span><i class="cr-tick" aria-hidden="true"></i></a>`);
+      html = html.replace('<nav class="chapter-rail" id="chapter-rail" aria-label="章节导航"></nav>',
+        `<nav class="chapter-rail" id="chapter-rail" aria-label="章节导航">\n${links.join("\n")}\n</nav>`);
+      if (site.extraInputs.coverPosition) {
+        const { w, h, box: [x0, y0, x1, y1], shade } = JSON.parse(readFileSync(site.extraInputs.coverPosition, "utf8"));
+        const percent = (n, total) => `${(n / total * 100).toFixed(3)}%`;
+        html = html.replace('class="L cross"', 'class="L cross" style="'
+          + `left:${percent(x0, w)};top:${percent(y0, h)};width:${percent(x1 - x0, w)};height:${percent(y1 - y0, h)}"`);
+        const rgb = shade.color.join(",");
+        html = html.replace('class="L shade"', 'class="L shade" style="background:linear-gradient(180deg,'
+          + `rgba(${rgb},0) ${percent(shade.y0, 1)},rgba(${rgb},${shade.a1}) 100%)"`);
+      }
       // 先为延迟图片提供固有尺寸；下载完成前后的纸面布局保持一致。
       return html.replace(/<img\b[^>]*>/g, (tag) => {
         if (!tag.includes('loading="lazy"') || /\b(?:width|height)="/.test(tag)) return tag;

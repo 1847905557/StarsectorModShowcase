@@ -1,5 +1,5 @@
 // 两站共用章节临近挂载、滚动位置刷新与目录跳转。
-import { trackReelForeground } from "./reel-prefetch.js";
+import { trackForeground } from "./foreground.js";
 
 export function whenVisible(target, prepare) {
   const observer = new IntersectionObserver(([entry]) => {
@@ -28,7 +28,7 @@ export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollT
   function mount(id, options) {
     if (!hasModule(id)) return Promise.resolve(null);
     if (!mounted.has(id)) {
-      mounted.set(id, mountChapter(id, options).then((instance) => {
+      mounted.set(id, trackForeground(() => mountChapter(id, options)).then((instance) => {
         if (!navigating && !refreshFrame) {
           refreshFrame = requestAnimationFrame(refresh);
         }
@@ -46,7 +46,7 @@ export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollT
         io.unobserve(target);
         load(target.id);
       }
-    }, { rootMargin: "1400px 0px" });
+    }, { rootMargin: "750px 0px" });
     for (const { id } of chapters) {
       if (hasModule(id)) io.observe(document.getElementById(id));
     }
@@ -60,10 +60,10 @@ export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollT
     let target;
     try {
       const required = chapters.slice(0, i).filter((ch) => ch.affectsLayout);
-      [target] = await trackReelForeground(Promise.all([
+      [target] = await Promise.all([
         mount(id),
         ...required.map((ch) => mount(ch.id)),
-      ]));
+      ]);
     } catch {
       if (ticket === request) {
         navigating = false;
@@ -109,11 +109,18 @@ export function bindChapterStage(ScrollTrigger, section, state) {
 export function setupChapterMenu(chapters, onJumpChapter) {
   const rail = document.querySelector("#chapter-rail");
   const toggle = document.querySelector(".chapter-toggle");
+  const links = new Map([...rail.querySelectorAll("a")].map((link) => [link.dataset.id, link]));
+  rail.classList.add("is-enhanced");
+  toggle.setAttribute("aria-expanded", "false");
   const setOpen = (open) => {
     rail.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
   };
-  toggle.addEventListener("click", () => setOpen(!rail.classList.contains("is-open")));
+  if (rail.matches(":target")) setOpen(true);
+  toggle.addEventListener("click", (event) => {
+    event.preventDefault();
+    setOpen(!rail.classList.contains("is-open"));
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && rail.classList.contains("is-open")) {
       setOpen(false);
@@ -126,22 +133,24 @@ export function setupChapterMenu(chapters, onJumpChapter) {
     }
   });
 
+  const ids = new Set(chapters.map(({ id }) => id));
+  for (const [id, link] of links) {
+    link.hidden = !ids.has(id);
+  }
   return chapters.map((ch) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.dataset.id = ch.id;
-    btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick" aria-hidden="true"></i>`;
+    const link = links.get(ch.id);
     if (onJumpChapter) {
-      btn.addEventListener("click", () => {
+      link.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         if (rail.classList.contains("is-open")) {
           setOpen(false);
-          if (toggle.getClientRects().length) toggle.focus({ preventScroll: true });
+          toggle.focus({ preventScroll: true });
         }
         onJumpChapter(ch.id);
       });
     }
-    rail.appendChild(btn);
-    return { ...ch, target: document.getElementById(ch.id), btn };
+    return { ...ch, link, target: document.getElementById(ch.id) };
   });
 }
 
@@ -178,7 +187,7 @@ export function setupChapterRail({
     if (active?.id === id) return;
     active = items.find((ch) => ch.id === id);
     for (const it of items) {
-      it.btn.setAttribute("aria-current", it === active ? "true" : "false");
+      it.link.setAttribute("aria-current", it === active ? "true" : "false");
     }
     if (status) return;
     if (silent || immediate || reducedMotion) {

@@ -1,19 +1,32 @@
 /* 两站共用的紧凑顶栏、目录和实录舞台。 */
 :root { --compact-bar-height: 56px; }
-.chapter-toggle { display: none; }
+.topbar-actions { display: flex; align-items: center; justify-self: end; grid-column: -2; gap: 8px; }
+.chapter-toggle { padding: 5px 10px; color: var(--text); border: 1px solid var(--hair);
+  font-family: var(--f-sans); font-size: 12px; line-height: 1.4; letter-spacing: .16em; text-decoration: none; }
+body:is(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-toggle { display: none; }
+
+body .chapter-rail:is(.is-open, :not(.is-enhanced):target) {
+  display: flex; inset: calc(var(--compact-bar-height) + 4px) 3vw auto auto; translate: none;
+  width: min(320px, 94vw); max-height: calc(100svh - var(--compact-bar-height) - 16px);
+  align-items: stretch; gap: 2px; padding: 8px; overflow: hidden auto; overscroll-behavior: contain;
+  background: rgba(2, 6, 10, .97); border: 1px solid var(--hair);
+  visibility: visible; opacity: 1; pointer-events: auto;
+}
+.chapter-rail:is(.is-open, :not(.is-enhanced):target) a {
+  min-height: 42px; flex: none; justify-content: space-between; padding: 6px 10px; text-align: start;
+}
+.chapter-rail:is(.is-open, :not(.is-enhanced):target) .cr-lbl { opacity: 1; transform: none; white-space: normal; }
+.chapter-rail:is(.is-open, :not(.is-enhanced):target) .cr-tick { flex-shrink: 0; }
+.chapter-rail:is(.is-open, :not(.is-enhanced):target) a[aria-current="true"]::after { right: 3px; }
 
 @media (max-width: 900px), (max-height: 560px) {
   body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .topbar {
-    grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
     height: var(--compact-bar-height); padding: 6px clamp(10px, 3vw, 24px);
   }
   .topbar .brand { display: grid; min-width: 0; gap: 1px; font-size: 11px; line-height: 1.2; }
   .topbar .brand .latin { font-size: 9px; letter-spacing: .24em; }
-  .topbar .sound, .topbar .chapter-toggle { padding: 6px 10px; min-height: 36px; white-space: nowrap; }
-  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-toggle {
-    display: block; color: var(--text); border: 1px solid var(--hair);
-    font-family: var(--f-sans); font-size: 12px; line-height: 1.4; letter-spacing: .16em;
-  }
+  .topbar .sound, .topbar .chapter-toggle { display: grid; align-items: center; padding: 6px 10px; min-height: 36px; white-space: nowrap; }
   body .topbar .topbar-loc { display: none; }
   body .topbar .topbar-loc.has-status {
     display: block; position: absolute; top: 100%; right: 3vw; max-width: 94vw;
@@ -22,20 +35,9 @@
   }
   .topbar-loc.has-status :is(.loc-code, .loc-sep) { display: none; }
 
-  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-rail {
-    display: flex; inset: calc(var(--compact-bar-height) + 4px) 3vw auto auto; translate: none;
-    width: min(320px, 94vw); max-height: calc(100svh - var(--compact-bar-height) - 16px);
-    align-items: stretch; gap: 2px; padding: 8px; overflow: hidden auto; overscroll-behavior: contain;
-    background: rgba(2, 6, 10, .97); border: 1px solid var(--hair);
+  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-rail:not(.is-open, :not(.is-enhanced):target) {
     visibility: hidden; opacity: 0; pointer-events: none;
   }
-  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-rail.is-open {
-    visibility: visible; opacity: 1; pointer-events: auto;
-  }
-  .chapter-rail.is-open button { min-height: 42px; flex: none; justify-content: space-between; padding: 6px 10px; text-align: start; }
-  .chapter-rail.is-open .cr-lbl { opacity: 1; transform: none; white-space: normal; }
-  .chapter-rail.is-open .cr-tick { flex-shrink: 0; }
-  .chapter-rail.is-open button[aria-current="true"]::after { right: 3px; }
 }
 
 @media (max-width: 900px), (max-height: 640px) {

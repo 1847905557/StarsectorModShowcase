@@ -1,8 +1,7 @@
 // 圣殿骑士团演示页 · 第一性原理按章动态拆包架构：
 //   · 首屏核心包仅含：主 KV、纸面排版线条、档案编辑部显影与顶栏标尺（零章节逻辑、零 Reel、零 Three.js）
-//   · 四大交互章节（contact / engage / lattice / crusade）随滚动临近（提前 1400px）或跳转点击按需动态 import()
+//   · 四大交互章节（contact / engage / lattice / crusade）随滚动临近（提前 750px）或跳转点击按需动态 import()
 //   · 实录视频与 WebGL 贴图各自二次按需挂载，确保首屏毫秒级起播、跨网零堵塞
-import "../../../posters/templars/src/av.css";
 import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
 import { bindChapterStage, createChapterLoader, setupChapterMenu, setupChapterRail, whenVisible } from "../core/chapters.js";
@@ -13,6 +12,8 @@ import { paintPageLines } from "./paper.js";
 import { setupKV } from "./kv.js";
 import { setupEditorialReveals } from "./reveal.js";
 
+import { CHAPTERS, FALLBACK_CHAPTER } from "./chapters.js";
+
 const $ = (s) => document.querySelector(s);
 
 // 按章动态拆包表：首屏不静态引入任何一章代码或数据
@@ -22,16 +23,6 @@ const SECTION_LOADERS = {
   lattice: () => import("./sections/lattice.js").then((m) => [m, m.LatticeSection]),
   crusade: () => import("./sections/crusade.js").then((m) => [m, m.CrusadeSection]),
 };
-
-// 全站章节目录：顶栏当前位置读数与右侧章节标尺共用
-const CHAPTERS = [
-  { id: "overview", num: "00", code: "情报 · 总览", name: "势力概述" },
-  { id: "contact", num: "I", code: "T+00:00 · 接触", name: "舰级识别" },
-  { id: "engage", num: "II", code: "T+00:41 · 交火", name: "核心特质与军备" },
-  { id: "lattice", num: "III", code: "T+02:15 · 包围", name: "晶格护盾矩阵" },
-  { id: "crusade", affectsLayout: true, num: "IV", code: "数年之后 · 圣战", name: "战略态势" },
-  { id: "end", num: "V", code: "档案终卷", name: "通报完毕" },
-];
 
 function revealAllDossiers(opts) {
   for (const el of document.querySelectorAll("#overview, .dossier, #end")) {
@@ -49,7 +40,7 @@ async function main() {
     $("#fallback").hidden = false;
     setupChapterMenu([
       CHAPTERS[0],
-      { id: "fallback", num: "I", name: "舰船与武器" },
+      FALLBACK_CHAPTER,
       CHAPTERS.at(-1),
     ], (id) => document.getElementById(id).scrollIntoView());
     if (!isCapture) {
@@ -133,9 +124,9 @@ async function main() {
     return;
   }
 
-  // 2. 开场 KV（零外部依赖，首屏毫秒级点亮）：?s=kv&t=2.1 / &p=0.52
-  const kv = await setupKV($("#kv"), { gsap, ScrollTrigger, topbar: $(".topbar") });
+  // 2. 封面截图只等待自己的图层：?s=kv&t=2.1 / &p=0.52
   if (sParam === "kv") {
+    const kv = await setupKV($("#kv"), { gsap, ScrollTrigger, capture: true });
     document.body.classList.add("capture-kv");
     revealAllDossiers({ immediate: true });
     kv.tl.progress(0).pause();
@@ -147,7 +138,6 @@ async function main() {
     }
     return;
   }
-  if (reducedMotion) kv.tl.progress(1); else kv.tl.play();
 
   // 3. 全站编辑部自然滚读入场
   revealAllDossiers({ immediate: isCapture, reducedMotion, sound });
@@ -196,6 +186,10 @@ async function main() {
     return;
   }
 
+  chapters.observe();
+  startMediaPrefetch();
+  setupKV($("#kv"), { gsap, ScrollTrigger, reducedMotion });
+
   // 6. 直达参数模式（?s=lattice&at=0.4）
   if (at > 0 && slotByName.has(sParam)) {
     await jumpToChapter(sParam, (_, slot) => {
@@ -210,9 +204,6 @@ async function main() {
       }
     });
   }
-
-  startMediaPrefetch();
-  chapters.observe();
 
   // 舞台右下时间码支持点击直达下一章节
   for (const btn of document.querySelectorAll(".stage-next[data-next]")) {

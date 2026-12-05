@@ -6,8 +6,8 @@
 
 ```text
 web/src/templars/
-├── main.js                # 首屏核心：复用 posters/templars/src/av.css、KV 动画、纸面线束、编辑部显影与按章动态加载
-├── kv.js                  # 封面分层开场（编译时读入长图原件 cross.json）与视差推进
+├── main.js                # 首屏核心：KV 动画、纸面线束、编辑部显影与按章动态加载
+├── kv.js                  # 封面分层开场与视差推进
 ├── paper.js               # 信纸背景线束（沿用 posters/templars 纸面语言）
 ├── reveal.js              # 自然滚读档案入场与武器带交互
 ├── hulls.js               # 6 艘主力/护航舰纯元数据（id / name / title）
@@ -28,12 +28,12 @@ web/src/templars/
 
 ## 关键跨线依赖与架构约束
 
-1. **直接复用静态长图样式表**：`main.js` 顶部 `import "../../../posters/templars/src/av.css"`，确保纸面档案排版与长图版完全一致；`web/vite.config.js` 允许读取这个长图原件。
+1. **直接复用静态长图样式表**：`style.css` 顶部 `@import "../../../posters/templars/src/av.css"`，确保纸面档案排版与长图版完全一致；`web/vite.config.js` 允许读取这个长图原件。
 2. **`contact` 节零 Three.js 依赖**：`contact.js` 与 `engage.js` 一样纯走 `core/reel.js` 播放 2K60 实录（已彻底移除早期无实录时的手绘模拟回退），Three.js 仅在用户滚近 `lattice` 节时才通过 `lattice/scene.js` 动态加载。
 3. **10 段实录音效卡点（`CUES`）校准规范**：
    - 交付视频均无音轨，音效由 `Reel.tick()` 在 `contact.js`（6 段舰船系统）与 `engage.js`（4 段大型武器）的 `CUES` 时间点触发；
    - **每次重录任意一段圣殿视频后，必须按 0.05–0.1 秒精度抽帧核对并更新对应 `CUES` 数组**，否则充能/开火/爆炸音效会明显错拍。
-4. **封面分层坐标**：`kv.js` 在构建时直接导入 `posters/templars/assets/cover/layers/cross.json`，网页首屏直接使用包内定位数据。
+4. **封面分层坐标**：构建时从 `posters/templars/assets/cover/layers/cross.json` 读取定位，写入首屏图层的 HTML。
 
 ## 调试与截图 URL 参数
 

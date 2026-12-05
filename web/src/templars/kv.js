@@ -4,26 +4,27 @@
 //   · 标题基线遮罩升起，克制庄严，无 RGB 错位、无打字机
 //   · 向下滚时画面向深处温和退远压暗，「势力概述」纸面平顺承接（无断头中轴脊线）
 import { clamp01 } from "../core/timeline.js";
-import CROSS_META from "../../../posters/templars/assets/cover/layers/cross.json";
 
 const decode = (img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {}));
 
 /**
  * @returns {Promise<{tl: gsap.core.Timeline, paint: (p: number) => void}>}
  */
-export async function setupKV(root, { gsap, ScrollTrigger, topbar }) {
+export async function setupKV(root, { gsap, ScrollTrigger, reducedMotion, capture = false }) {
   const q = (s) => root.querySelector(s);
   const art = q(".kv-art"), L = (n) => q(`.L.${n}`);
   const dim = q(".kv-dim"), cue = q(".kv-cue");
 
-  const meta = CROSS_META;
-  const [x0, y0, x1, y1] = meta.box, pc = (v, d) => `${((v / d) * 100).toFixed(3)}%`;
-  Object.assign(L("cross").style, { left: pc(x0, meta.w), top: pc(y0, meta.h), width: pc(x1 - x0, meta.w), height: pc(y1 - y0, meta.h) });
-  const [r, g, b] = meta.shade.color;
-  L("shade").style.background = `linear-gradient(180deg, rgba(${r},${g},${b},0) ${(meta.shade.y0 * 100).toFixed(3)}%, rgba(${r},${g},${b},${meta.shade.a1}) 100%)`;
+  // 仅等待首帧核心层（base + cross），并设 900ms 兜底超时；次要层（hero 在 t=1.25s 才淡入）绝不卡死开场动画
+  const keyImgs = [L("base"), L("cross")];
+  await Promise.race([
+    Promise.all(keyImgs.map(decode)),
+    new Promise((r) => setTimeout(r, 900)),
+  ]);
 
   const latin = q(".kv-title .latin"), h1 = q(".kv-title h1"), sub = q(".kv-title .sub");
   const foot = q(".kv-foot");
+  const topbar = capture ? document.querySelector(".topbar") : null;
 
   // 初始暗场（h1 用竖向 clip-path 从基线揭开，不套 overflow:hidden，保证 40px 暗红辉光自然散开不被切出方框）
   gsap.set(art, { scale: 1.045 });
@@ -37,6 +38,7 @@ export async function setupKV(root, { gsap, ScrollTrigger, topbar }) {
   gsap.set(sub, { opacity: 0, y: 8 });
   gsap.set(foot, { opacity: 0, y: 6 });
   if (cue) gsap.set(cue, { opacity: 0 });
+
   if (topbar) gsap.set(topbar, { opacity: 0, y: -6 });
 
   const tl = gsap.timeline({ paused: true });
@@ -61,13 +63,6 @@ export async function setupKV(root, { gsap, ScrollTrigger, topbar }) {
     .to(foot, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 1.32);
   if (topbar) tl.to(topbar, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 1.38);
   if (cue) tl.to(cue, { opacity: 1, duration: 0.7, ease: "power2.out" }, 1.55);
-
-  // 仅等待首帧核心层（base + cross），并设 900ms 兜底超时；次要层（hero 在 t=1.25s 才淡入）绝不卡死开场动画
-  const keyImgs = [L("base"), L("cross")].filter(Boolean);
-  await Promise.race([
-    Promise.all(keyImgs.map(decode)),
-    new Promise((r) => setTimeout(r, 900)),
-  ]);
 
   // 滚动转场（KV 165vh，#overview margin-top -70vh）：
   //   0–0.42：标题、页脚与下拉提示柔和退场
@@ -99,6 +94,11 @@ export async function setupKV(root, { gsap, ScrollTrigger, topbar }) {
     end: "bottom bottom",
     onUpdate: (s) => paint(s.progress),
   });
-  paint(0);
+  if (!capture) {
+    const progress = clamp01(scrollY / Math.max(1, root.offsetHeight - innerHeight));
+    if (reducedMotion || progress > 0) tl.progress(1);
+    else tl.play();
+    if (progress > 0) paint(progress);
+  }
   return { tl, paint };
 }

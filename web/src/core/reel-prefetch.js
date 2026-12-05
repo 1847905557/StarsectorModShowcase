@@ -1,4 +1,5 @@
 // 图片和实录共用一个后台请求名额和一份速率预算。
+import { hasForegroundTasks, onForegroundChange } from "./foreground.js";
 import { createPictureQueue } from "./picture-prefetch.js";
 import { warmReelResume } from "./reel-resume.js";
 
@@ -13,7 +14,6 @@ let catalog;
 let stages = null;
 let timer;
 let quietUntil = 0;
-let foreground = 0;
 let transfer = null;
 let pictures;
 let nextSlot = 0;
@@ -39,17 +39,6 @@ export function pauseReelPrefetch() {
   quietUntil = performance.now() + QUIET_MS;
   transfer?.abort();
   wake(QUIET_MS);
-}
-
-export function trackReelForeground(promise) {
-  foreground++;
-  pauseReelPrefetch();
-  return promise.finally(() => {
-    foreground--;
-    if (foreground === 0) {
-      pauseReelPrefetch();
-    }
-  });
 }
 
 export function watchReelMedia(el) {
@@ -78,9 +67,10 @@ function inView({ top, bottom, width, height }) {
 }
 
 function hasForegroundWork() {
-  if (document.readyState !== "complete" || foreground || document.fonts.status === "loading") return true;
+  if (hasForegroundTasks()) return true;
   if ([...media].some((el) => el.networkState === el.NETWORK_LOADING)) return true;
-  return [...document.images].some((img) => !img.complete && inView(img.getBoundingClientRect()));
+  return [...document.images].some((img) => !img.complete && img.checkVisibility({ visibilityProperty: true })
+    && inView(img.getBoundingClientRect()));
 }
 
 function nextVideo() {
@@ -239,7 +229,7 @@ export function startMediaPrefetch() {
   for (const event of ["scroll", "wheel", "pointerdown", "keydown", "click", "resize", "pagehide", "pageshow"]) {
     window.addEventListener(event, pauseReelPrefetch, { capture: true, passive: true });
   }
-  window.addEventListener("load", pauseReelPrefetch);
+  onForegroundChange(pauseReelPrefetch);
   document.addEventListener("visibilitychange", pauseReelPrefetch);
   pauseReelPrefetch();
 }

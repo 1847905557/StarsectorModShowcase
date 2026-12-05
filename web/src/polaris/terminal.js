@@ -300,7 +300,7 @@ export class CelestiteTerminal {
     this.inputEl.value = "";
     this.inputEl.placeholder = "天青素 / 原料来源";
     this.logEl.innerHTML = "";
-    for (const b of document.querySelectorAll("#chapter-rail button")) b.classList.remove("dim-anom");
+    for (const b of document.querySelectorAll("#chapter-rail a")) b.classList.remove("dim-anom");
     const brandLat = document.querySelector(".topbar .brand .latin");
     const brandZh = document.querySelector(".topbar .brand span:last-child");
     if (brandLat) brandLat.textContent = "Polaris Prime";
@@ -425,7 +425,7 @@ export class CelestiteTerminal {
 
   /** 对真实网页 100% 全像素施加沉重物理异变：屏震 + SVG 像素置换冲量爆发/回收 + 真实 DOM 逐字黑块吞噬 + WebGL 有机黑洞 */
   triggerEnvironmentAnomaly(level, { instant = false } = {}) {
-    const railBtns = [...document.querySelectorAll("#chapter-rail button")];
+    const railBtns = [...document.querySelectorAll("#chapter-rail a")];
     const locName = document.querySelector("#topbar-loc .loc-name");
     const locCode = document.querySelector("#topbar-loc .loc-code");
     const brandLat = document.querySelector(".topbar .brand .latin");
