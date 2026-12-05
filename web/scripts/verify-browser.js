@@ -62,7 +62,7 @@ function waitForVideo(page, id, suffix) {
 async function verifyChapterAndReel({ test, site, url, catalog }) {
   const { far, dependency, unrelated } = site.browser;
   const [first] = Object.keys(catalog.stages);
-  await test(`${site.id}：章节落点与实录播放`, async (page) => {
+  await test("章节落点与实录播放", async (page) => {
     const delayed = dependency ? await hold(page, modulePattern(dependency)) : null;
     const other = unrelated ? await hold(page, modulePattern(unrelated)) : null;
     try {
@@ -97,7 +97,7 @@ async function verifyChapterAndReel({ test, site, url, catalog }) {
 
 async function verifyMotionAndCapture({ test, site, url }) {
   const { cover, past, far, capture } = site.browser;
-  await test(`${site.id}：普通动效目录落点与截图入口`, async (page) => {
+  await test("普通动效目录落点与截图入口", async (page) => {
     await page.goto(url);
     await page.locator("#" + cover).evaluate((el) => {
       window.scrollTo({
@@ -114,7 +114,10 @@ async function verifyMotionAndCapture({ test, site, url }) {
 }
 
 export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
+  const started = performance.now();
+  const seconds = (since) => ((performance.now() - since) / 1000).toFixed(2);
   const server = await serveDist(dist, prefix);
+  let passed = 0;
   let browser;
   try {
     browser = await chromium.launch({
@@ -122,17 +125,14 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
       args: ["--no-proxy-server", "--disable-background-networking", "--enable-unsafe-swiftshader"],
     });
 
-    async function test(name, run, {
+    async function test(scope, name, run, {
       prefetch = false, expected404, reducedMotion = "reduce", viewport = { width: 1365, height: 900 }, touch = false,
     } = {}) {
-      const context = await browser.newContext({
-        viewport,
-        screen: viewport,
-        hasTouch: touch,
-        isMobile: touch,
-        reducedMotion,
-      });
+      const label = `[${scope}] ${name}`;
+      const began = performance.now();
+      let context;
       try {
+        context = await browser.newContext({ viewport, screen: viewport, hasTouch: touch, isMobile: touch, reducedMotion });
         const page = await context.newPage();
         page.setDefaultTimeout(15_000);
         await page.addInitScript(({ prefetch }) => {
@@ -162,20 +162,24 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
           }
         });
         await run(page);
-        assert.deepEqual(errors, [], name);
-        console.log(`浏览器验收：${name}`);
+        assert.deepEqual(errors, []);
+      } catch (cause) {
+        console.error(`浏览器验收：${label} · 失败 · ${seconds(began)} s`);
+        throw new Error(label, { cause });
       } finally {
-        await context.close();
+        await context?.close();
       }
+      passed++;
+      console.log(`浏览器验收：${label} · ${seconds(began)} s`);
     }
 
-    await test("总入口按声明指向全部展页", async (page) => {
+    await test("global", "总入口按声明指向全部展页", async (page) => {
       await page.goto(server.url);
       assert.deepEqual(await page.locator("#showcase-sites a").evaluateAll((links) => links.map((a) => a.href)),
         sites.map(({ href }) => server.url + href));
     });
 
-    await test("总入口使用发布包里的中文字体", async (page) => {
+    await test("global", "总入口使用发布包里的中文字体", async (page) => {
       await page.goto(server.url);
       await assertWebFonts(page, [
         { selector: "h1", family: "Showcase Index", file: "ShowcaseIndex.woff2", weight: 600 },
@@ -186,14 +190,15 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
     for (const site of sites) {
       const url = server.url + site.href;
       const context = {
-        test, site, url, catalog: catalogs[site.id], hold, modulePattern, clickChapter, waitForLanding,
+        test: test.bind(null, `shared/${site.id}`),
+        site, url, catalog: catalogs[site.id], hold, modulePattern, clickChapter, waitForLanding,
         waitForRequest, jumpToStage, waitForVideo, video,
       };
       const suite = site.browser.suite
         ? await import(pathToFileURL(join(site.source, site.browser.suite)).href)
         : {};
       if (site.browser.fonts) {
-        await test(`${site.id}：标题、正文与界面实际使用发布包字体`, async (page) => {
+        await context.test("标题、正文与界面实际使用发布包字体", async (page) => {
           await page.goto(url);
           await assertWebFonts(page, site.browser.fonts);
         });
@@ -201,8 +206,9 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
       await verifyChapterAndReel(context);
       if (site.browser.capture) await verifyMotionAndCapture(context);
       await verifyResponsiveLayout({ ...context, verifyLayout: suite.verifyLayout });
-      await suite.verify?.(context);
+      await suite.verify?.({ ...context, test: test.bind(null, `site/${site.id}`) });
     }
+    console.log(`浏览器验收：${passed} 项通过 · 总耗时 ${seconds(started)} s`);
   } finally {
     await browser?.close();
     await server.close();

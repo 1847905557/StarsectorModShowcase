@@ -91,6 +91,8 @@ python -I web/scripts/prepare_templars.py --mod-dir "D:/MyItems/Starsector/mods/
 
 ## 部署与发布（GitHub Pages）
 
+- `Verify and Deploy Pages` 使用 `Build and Verify` 和 `Publish to GitHub Pages` 两个任务。浏览器日志用 `[global]`、`[shared/<站点>]`、`[site/<站点>]` 标明用例范围，并列出耗时。
+- 完整缓存复用用例通过原指纹地址返回仓库内的短测试片，验证分段合并、播放与请求复用；实际发布素材仍做文件、媒体规格与播放验收。
 - 推送到 `main` 后，[.github/workflows/pages.yml](../.github/workflows/pages.yml) 用 Pages 的实际前缀构建并写入 `dist/.nojekyll`。`npm run verify` 验收同一份 `dist` 的入口、素材、视频规格与 Chromium 操作（含桌面、平板、触屏竖屏和矮横屏），通过后才清理旧产物、上传并发布。
 - 本地以同一前缀运行 `npm --prefix web run build -- --base /StarsectorModShowcase/`，再运行 `npm --prefix web run verify -- --base /StarsectorModShowcase/` 可复现发布验收；相对路径预览使用 `./`。
 

@@ -17,7 +17,7 @@ export async function verifyLayout(page, { width }) {
 export async function verify({
   test, url, site, catalog, hold, modulePattern, clickChapter, waitForLanding, waitForRequest, jumpToStage, waitForVideo, video,
 }) {
-  await test("Templars：场景贴图就位不挡目录滚动，封面位置来自包内原件", async (page) => {
+  await test("场景贴图就位不挡目录滚动，封面位置来自包内原件", async (page) => {
     const scene = await hold(page, modulePattern("scene"));
     const metadataRequests = [];
     page.on("request", (req) => {
@@ -132,7 +132,7 @@ export async function verify({
     }
   }, { prefetch: true });
 
-  await test("Templars：矮横屏晶格模拟、独立滚动与下一章", async (page) => {
+  await test("矮横屏晶格模拟、独立滚动与下一章", async (page) => {
     await page.goto(url + "?s=lattice&at=0.50");
     const stage = page.locator("#lattice .aperture-stage.armed");
     await stage.waitFor();
@@ -157,7 +157,7 @@ export async function verify({
     await waitForLanding(page, "crusade");
   }, { viewport: { width: 844, height: 390 }, reducedMotion: "no-preference" });
 
-  await test("Templars：窄屏圣战剪影解码保持章节落点", async (page) => {
+  await test("窄屏圣战剪影解码保持章节落点", async (page) => {
     const silhouettes = await hold(page, /\/silhouettes\/[^/]+\.webp$/);
     try {
       await page.goto(url);
@@ -176,28 +176,40 @@ export async function verify({
     }
   }, { viewport: { width: 320, height: 568 } });
 
-  await test("完整预取按指纹地址读取并复用为可播放 Blob", async (page) => {
+  await test("实录完整预取后直接播放缓存", async (page) => {
     const { stages, urls } = catalog;
     const clipUrl = url + urls[stages.contact[0]].webm;
+    // 指纹地址保持不变，仅此用例用短片替代长实录；其他用例仍访问发布包原件。
+    const clip = await readFile(new URL("./fixtures/reel-prefetch.webm", import.meta.url));
+    const chunkBytes = 64 * 1024;
+    const ranges = Array.from({ length: Math.ceil(clip.length / chunkBytes) }, (_, i) =>
+      `bytes=${i * chunkBytes}-${(i + 1) * chunkBytes - 1}`);
+    assert.ok(ranges.length > 1 && clip.length % chunkBytes > 0, "短片必须覆盖多个分段和短尾段");
     const requests = [];
-    page.on("request", (request) => {
-      if (request.url() === clipUrl) {
-        requests.push(request.resourceType());
+    await page.route(clipUrl, async (route) => {
+      const request = route.request();
+      const range = request.headers().range;
+      requests.push({ type: request.resourceType(), range });
+      if (!ranges.includes(range) || request.resourceType() !== "fetch") {
+        await route.abort();
+        return;
       }
+      const [start, requestedEnd] = range.slice(6).split("-").map(Number);
+      const end = Math.min(clip.length - 1, requestedEnd);
+      await route.fulfill({
+        status: 206,
+        contentType: "video/webm",
+        headers: { "Content-Range": `bytes ${start}-${end}/${clip.length}`, "Accept-Ranges": "bytes" },
+        body: clip.subarray(start, end + 1),
+      });
     });
-    const last = page.waitForResponse((res) => {
-      if (res.url() !== clipUrl || res.status() !== 206) return false;
-      const range = res.headers()["content-range"].match(/^bytes (\d+)-(\d+)\/(\d+)$/);
-      return Number(range[2]) + 1 === Number(range[3]);
-    }, { timeout: 150_000 });
+    const expectedTail = `bytes ${(ranges.length - 1) * chunkBytes}-${clip.length - 1}/${clip.length}`;
+    const last = page.waitForResponse((response) => response.url() === clipUrl && response.status() === 206
+      && response.headers()["content-range"] === expectedTail, { timeout: 30_000 });
     await page.goto(url);
     await (await last).finished();
     await jumpToStage(page, "contact");
     await waitForVideo(page, "contact", "blob:");
-    assert.equal(
-      requests.length,
-      Math.ceil(Number((await last).headers()["content-range"].split("/")[1]) / (64 * 1024)),
-    );
-    assert.ok(requests.every((type) => type === "fetch"));
+    assert.deepEqual(requests, ranges.map((range) => ({ type: "fetch", range })));
   }, { prefetch: true });
 }

@@ -47,7 +47,7 @@ export async function verifyResponsiveLayout({ test, site, url, clickChapter, wa
   const { far, touchFallback } = site.browser;
   for (const [width, height, touch = false] of VIEWPORTS) {
     const simple = Boolean(touch && touchFallback);
-    await test(`${site.id}：${width}×${height}${touch ? " 触屏" : ""}版面与目录`, async (page) => {
+    await test(`${width}×${height}${touch ? " 触屏" : ""}版面与目录`, async (page) => {
       await page.goto(url);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator("body").evaluate((el) => el.classList.contains("simple")), simple);

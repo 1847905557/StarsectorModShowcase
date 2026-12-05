@@ -53,7 +53,7 @@ export async function verify({ test, url, catalog, hold, modulePattern, clickCha
     await waitForLanding(page, "arrival");
   }, { expected404: modulePattern("sections_mid") });
 
-  await test("Polaris：星图纵读、横向手势与学院节点", async (page) => {
+  await test("星图纵读、横向手势与学院节点", async (page) => {
     await page.goto(url);
     await openMenu(page, 390, 844, true);
     await chapter(page, "academy").tap();
@@ -86,7 +86,7 @@ export async function verify({ test, url, catalog, hold, modulePattern, clickCha
     await assertNoHorizontalScroll(page);
   }, { viewport: { width: 390, height: 844 }, touch: true });
 
-  await test("Polaris：Skia 四个表情共用战斗通讯", async (page) => {
+  await test("Skia 四个表情共用战斗通讯", async (page) => {
     await page.goto(url);
     await openMenu(page, 390, 844, true);
     await chapter(page, "story").tap();
@@ -116,7 +116,7 @@ export async function verify({ test, url, catalog, hold, modulePattern, clickCha
     await assertNoHorizontalScroll(page);
   }, { viewport: { width: 390, height: 844 }, touch: true });
 
-  await test("Polaris：30 艘舰船的窄屏说明、实录及横竖屏切换", async (page) => {
+  await test("30 艘舰船的窄屏说明、实录及横竖屏切换", async (page) => {
     await page.goto(url);
     await openMenu(page, 390, 844, true);
     await page.keyboard.press("Escape");
