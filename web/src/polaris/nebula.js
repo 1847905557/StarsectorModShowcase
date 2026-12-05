@@ -35,11 +35,17 @@ export class NebulaStage {
         tgtY: 0,
         curScale: 1,
         tgtScale: 1,
+        paintedOpacity: "0",
+        paintedTransform: "",
       };
       this.layers.set(id, layer);
       if (id === "cover") this.ensureBg(layer);
     }
     this.zones = [];
+    this.layoutDirty = true;
+    this.targetsDirty = true;
+    this.lastScroll = -1;
+    this.viewportHeight = 0;
     this.coverIntroOp = 0; // 由封面开场时间轴驱动（0 → 0.42）
     this.coverIntroScale = 1.06;
     this.manual = false;
@@ -53,21 +59,46 @@ export class NebulaStage {
     L.el.style.setProperty("--nb-img", `url("${abs}")`);
   }
 
-  /** 注册各章节对应的固定星云淡入淡出区间（基于文档实时坐标，兼容所有屏幕高度） */
-  setZones(zones) {
+  /** 章节尺寸变化也会推移后文，在下一帧统一重测各区间。 */
+  setZones(zones, main) {
     this.zones = zones;
+    const resize = new ResizeObserver(() => this.invalidateLayout());
+    const observed = new Set([main, ...main.children, ...zones.map(({ el }) => el)]);
+    for (const el of observed) resize.observe(el, { box: "border-box" });
+    window.addEventListener("resize", () => this.invalidateLayout());
+    this.invalidateLayout();
+  }
+
+  invalidateLayout() {
+    this.layoutDirty = true;
+  }
+
+  measureZones(sy, vh) {
+    for (const zone of this.zones) {
+      const rect = zone.el.getBoundingClientRect();
+      zone.top = rect.top + sy;
+      zone.height = Math.max(1, rect.height);
+    }
+    this.viewportHeight = vh;
+    this.layoutDirty = false;
+    this.targetsDirty = true;
   }
 
   /** 封面开场动画期由 ArmillaryCover 同步封面星云的入场淡入与微缩 */
   setCoverIntro(op, scale = 1) {
     this.coverIntroOp = op;
     this.coverIntroScale = scale;
+    this.targetsDirty = true;
   }
 
   /** 按当前滚动高度计算每层星云的目标透明度、极微纵向漂移与微距推进缩放 */
   updateFromScroll(sy) {
     if (this.manual) return;
     const vh = window.innerHeight || 900;
+    if (this.layoutDirty || vh !== this.viewportHeight) this.measureZones(sy, vh);
+    if (!this.targetsDirty && sy === this.lastScroll) return;
+    this.targetsDirty = false;
+    this.lastScroll = sy;
 
     // 默认全部归零，再由命中的章节区间写入目标
     for (const L of this.layers.values()) {
@@ -78,11 +109,7 @@ export class NebulaStage {
 
     for (const z of this.zones) {
       const L = this.layers.get(z.id);
-      const sec = z.el;
-      if (!L || !sec) continue;
-      const rect = sec.getBoundingClientRect();
-      const top = rect.top + sy;
-      const h = Math.max(1, rect.height);
+      const { top, height: h } = z;
 
       if (z.mode === "cover") {
         // 封面星云：开场淡入 → 滚动离开封面时从容推进并与下一章平滑交叉溶解
@@ -121,12 +148,19 @@ export class NebulaStage {
   }
 
   paintLayer(L) {
-    if (L.curOp <= 0.002) {
-      L.el.style.opacity = "0";
-      return;
+    const opacity = L.curOp <= 0.002 ? "0" : L.curOp.toFixed(4);
+    if (opacity !== L.paintedOpacity) {
+      const visible = opacity !== "0";
+      if (visible !== (L.paintedOpacity !== "0")) L.el.classList.toggle("is-visible", visible);
+      L.el.style.opacity = opacity;
+      L.paintedOpacity = opacity;
     }
-    L.el.style.opacity = L.curOp.toFixed(4);
-    L.el.style.transform = `translate3d(0, ${L.curY.toFixed(2)}px, 0) scale(${L.curScale.toFixed(4)})`;
+    if (opacity === "0") return;
+    const transform = `translate3d(0, ${L.curY.toFixed(2)}px, 0) scale(${L.curScale.toFixed(4)})`;
+    if (transform !== L.paintedTransform) {
+      L.el.style.transform = transform;
+      L.paintedTransform = transform;
+    }
   }
 
   frame(dt) {

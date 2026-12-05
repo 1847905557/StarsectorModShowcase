@@ -32,8 +32,9 @@ svg text.mono { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14
   transition: opacity .35s ease; }
 .nb-void { position: absolute; inset: 0;
   background: radial-gradient(ellipse 92% 76% at 50% 42%, rgba(5, 16, 32, .32), #01030a 84%); }
-.nb-layer { position: absolute; inset: -6%; opacity: 0; mix-blend-mode: screen; will-change: opacity, transform;
+.nb-layer { position: absolute; inset: -6%; opacity: 0; visibility: hidden; mix-blend-mode: screen;
   transform-origin: 50% 48%; }
+.nb-layer.is-visible { visibility: visible; will-change: opacity, transform; }
 .nb-cover {
   background:
     radial-gradient(ellipse 44% 34% at 50% 34%, rgba(110, 210, 240, .12), transparent 72%),

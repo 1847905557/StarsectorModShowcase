@@ -72,7 +72,8 @@ async function main() {
     { id: "system", el: $("#system"), in0: 0.03, in1: 0.20, out0: 0.72, out1: 0.94, maxOp: 0.44, drift: 36, zoom: 0.05 },
     { id: "celestine", el: $("#celestine .cel-public"), in0: 0.04, in1: 0.26, out0: 0.72, out1: 0.94, maxOp: 0.52, drift: 32, zoom: 0.05 },
     { id: "credits", el: $("#credits"), in0: 0.04, in1: 0.24, out0: 1.0, out1: 1.08, maxOp: 0.44, drift: 28, zoom: 0.045 },
-  ]);
+  ], $("main.polaris-main"));
+  ScrollTrigger.addEventListener("refresh", () => nebula.invalidateLayout());
 
   const mounted = {};
   const reelStates = {};
@@ -130,6 +131,7 @@ async function main() {
     hasModule: (id) => Object.hasOwn(FACTORIES, id),
     mountChapter: async (id) => {
       const chapter = await FACTORIES[id]();
+      nebula.invalidateLayout();
       mounted[id] = chapter;
       return chapter;
     },

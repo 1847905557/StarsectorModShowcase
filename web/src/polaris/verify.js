@@ -25,6 +25,45 @@ export async function verifyLayout(page, { width }) {
 }
 
 export async function verify({ test, url, catalog, hold, modulePattern, clickChapter, waitForLanding, waitForVideo }) {
+  await test("星云跨章淡入淡出，停稳后只绘制可见层", async (page) => {
+    await page.goto(url);
+    await page.locator(".nb-cover.is-visible").waitFor({ state: "attached" });
+    assert.equal(await page.locator("#nebula-stage .nb-layer.is-visible").count(), 1);
+
+    // 保留淡出中的旧层；稳定后只剩新层参加混合。
+    await clickChapter(page, "credits");
+    await waitForLanding(page, "credits");
+    await page.locator(".nb-credits.is-visible").waitFor({ state: "attached" });
+    await page.waitForFunction(() => {
+      const layer = document.querySelector(".nb-credits");
+      return Number(layer.style.opacity) === 0.44 && document.querySelectorAll("#nebula-stage .is-visible").length === 1;
+    });
+    const settled = await page.locator(".nb-credits").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.visibility, style.mixBlendMode, parseFloat(style.opacity)];
+    });
+    assert.deepEqual(settled.slice(0, 2), ["visible", "screen"]);
+    assert.ok(settled[2] > 0);
+
+    await page.evaluate(() => {
+      const el = document.getElementById("arrival");
+      // 只改变上游章节的版面，再前往致谢章；星云必须跟随变更后的坐标。
+      el.style.paddingBottom = `${parseFloat(getComputedStyle(el).paddingBottom) + 1600}px`;
+      document.getElementById("credits").scrollIntoView({ behavior: "instant" });
+    });
+    await waitForLanding(page, "credits");
+    await page.waitForFunction((opacity) => {
+      const layer = document.querySelector(".nb-credits");
+      return layer.classList.contains("is-visible") && Math.abs(parseFloat(layer.style.opacity) - opacity) < 0.003;
+    }, settled[2]);
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.locator(".nb-cover.is-visible").waitFor({ state: "attached" });
+    await page.waitForFunction(() => document.querySelectorAll("#nebula-stage .is-visible").length === 1);
+    assert.equal(await page.locator(".nb-credits").evaluate((layer) => getComputedStyle(layer).visibility), "hidden");
+    assert.equal(await page.locator(".nb-credits").evaluate((layer) => getComputedStyle(layer).willChange), "auto");
+  });
+
   await test("连续点击只滚到最后选择", async (page) => {
     const delayed = await hold(page, modulePattern("sections_mid"));
     try {
