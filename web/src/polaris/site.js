@@ -36,6 +36,7 @@ export default {
       { selector: "#traits .chapter .numeral", family: "Showcase Numerals", file: "ShowcaseNumerals.woff2" },
     ],
     far: "credits",
+    chapterLead: { chunk: "fleet", ready: "#fleet .ln-ship" },
     dependency: "sections_mid",
     unrelated: "arrival",
     cover: "cover",

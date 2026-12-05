@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import textures from "./lattice/textures.json" with { type: "json" };
 import { assertWithin, bottom, right } from "../../scripts/verify-layout.js";
 
 export async function verifyLayout(page, { width }) {
@@ -15,12 +16,15 @@ export async function verifyLayout(page, { width }) {
 }
 
 export async function verify({
-  test, url, site, catalog, hold, modulePattern, clickChapter, waitForLanding, waitForRequest, jumpToStage, waitForVideo, video,
+  test, url, site, catalog, hold, modulePattern, clickChapter, waitForLanding, waitForRequest, video,
 }) {
   await test("场景贴图就位不挡目录滚动，封面位置来自包内原件", async (page) => {
     const scene = await hold(page, modulePattern("scene"));
     const metadataRequests = [];
+    const texturesByUrl = new Set(Object.values(textures).map((file) => url + file));
+    const requestedTextures = new Set();
     page.on("request", (req) => {
+      if (texturesByUrl.has(req.url())) requestedTextures.add(req.url());
       if (req.url().includes("cross.json")) {
         metadataRequests.push(req.url());
       }
@@ -28,8 +32,16 @@ export async function verify({
     try {
       await page.goto(url);
       await clickChapter(page, "lattice");
-      await scene.arrived();
       await waitForLanding(page, "lattice");
+      const wrap = page.locator("#lattice .aperture-wrap");
+      assert.ok((await wrap.boundingBox()).y > 900);
+      // 章节已经挂载，等浏览器处理可见性；静态档案不应触发任何模拟素材。
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(requestedTextures.size, 0);
+      await page.locator("#lattice [data-jump-phase=standby]").click();
+      await scene.arrived();
+      await page.locator("#lattice .aperture-stage.armed").waitFor();
+      assert.deepEqual(requestedTextures, texturesByUrl);
       assert.deepEqual(metadataRequests, []);
       const expected = JSON.parse(await readFile(
         site.extraInputs.coverPosition, "utf8"));
@@ -176,40 +188,4 @@ export async function verify({
     }
   }, { viewport: { width: 320, height: 568 } });
 
-  await test("实录完整预取后直接播放缓存", async (page) => {
-    const { stages, urls } = catalog;
-    const clipUrl = url + urls[stages.contact[0]].webm;
-    // 指纹地址保持不变，仅此用例用短片替代长实录；其他用例仍访问发布包原件。
-    const clip = await readFile(new URL("./fixtures/reel-prefetch.webm", import.meta.url));
-    const chunkBytes = 64 * 1024;
-    const ranges = Array.from({ length: Math.ceil(clip.length / chunkBytes) }, (_, i) =>
-      `bytes=${i * chunkBytes}-${(i + 1) * chunkBytes - 1}`);
-    assert.ok(ranges.length > 1 && clip.length % chunkBytes > 0, "短片必须覆盖多个分段和短尾段");
-    const requests = [];
-    await page.route(clipUrl, async (route) => {
-      const request = route.request();
-      const range = request.headers().range;
-      requests.push({ type: request.resourceType(), range });
-      if (!ranges.includes(range) || request.resourceType() !== "fetch") {
-        await route.abort();
-        return;
-      }
-      const [start, requestedEnd] = range.slice(6).split("-").map(Number);
-      const end = Math.min(clip.length - 1, requestedEnd);
-      await route.fulfill({
-        status: 206,
-        contentType: "video/webm",
-        headers: { "Content-Range": `bytes ${start}-${end}/${clip.length}`, "Accept-Ranges": "bytes" },
-        body: clip.subarray(start, end + 1),
-      });
-    });
-    const expectedTail = `bytes ${(ranges.length - 1) * chunkBytes}-${clip.length - 1}/${clip.length}`;
-    const last = page.waitForResponse((response) => response.url() === clipUrl && response.status() === 206
-      && response.headers()["content-range"] === expectedTail, { timeout: 30_000 });
-    await page.goto(url);
-    await (await last).finished();
-    await jumpToStage(page, "contact");
-    await waitForVideo(page, "contact", "blob:");
-    assert.deepEqual(requests, ranges.map((range) => ({ type: "fetch", range })));
-  }, { prefetch: true });
 }

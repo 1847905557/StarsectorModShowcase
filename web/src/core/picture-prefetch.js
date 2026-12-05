@@ -9,7 +9,7 @@ export function createPictureQueue(catalog, onApproach) {
   const urls = new Set(pictures.map(({ url }) => url));
   const finished = new Set();
   const watched = new WeakSet();
-  const nearby = new Set();
+  const visible = new Set();
 
   for (const { ids } of pictures) {
     for (const id of ids) {
@@ -31,19 +31,19 @@ export function createPictureQueue(catalog, onApproach) {
     let pending = false;
     for (const { target: img, isIntersecting } of entries) {
       if (!isIntersecting) {
-        nearby.delete(img);
+        visible.delete(img);
         continue;
       }
       img.fetchPriority = "high";
       if (!img.complete) {
-        nearby.add(img);
+        visible.add(img);
         pending = true;
       }
     }
     if (pending) {
       onApproach();
     }
-  }, { rootMargin: "600px 0px" });
+  });
 
   function watch(img) {
     if (watched.has(img)) return;
@@ -55,7 +55,7 @@ export function createPictureQueue(catalog, onApproach) {
     viewport.observe(img);
     const unobserve = () => {
       viewport.unobserve(img);
-      nearby.delete(img);
+      visible.delete(img);
     };
     img.addEventListener("load", () => {
       finished.add(img.currentSrc || img.src);
@@ -82,7 +82,7 @@ export function createPictureQueue(catalog, onApproach) {
 
   function next() {
     const pending = new Set();
-    for (const img of nearby) {
+    for (const img of visible) {
       if (img.isConnected && !img.complete) {
         pending.add(img.currentSrc || img.src);
       }

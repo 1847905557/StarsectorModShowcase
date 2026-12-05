@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
@@ -11,6 +12,7 @@ const stage = (id) => `#${id} .aperture-wrap`;
 const video = (id) => `#${id} video.reel`;
 const status = "#topbar-loc .loc-name";
 const modulePattern = (chunk) => new RegExp(`/assets/${chunk}-[^/]+[.]js$`);
+const PREFETCH_CLIP = new URL("./fixtures/reel-prefetch.webm", import.meta.url);
 
 // 封面期目录按设计尚未显示；直接激活实际按钮，控制首次加载时序。
 const clickChapter = (page, id) => page.locator(rail(id)).evaluate((button) => button.click());
@@ -93,6 +95,132 @@ async function verifyChapterAndReel({ test, site, url, catalog }) {
       other?.release();
     }
   });
+}
+
+async function verifyChapterLead({ test, site, url, catalog }) {
+  const lead = site.browser.chapterLead;
+  if (!lead) return;
+  const [reelId, [clip]] = Object.entries(catalog.stages)[0];
+  await test("1400 px 提前准备章节，未见舞台不拉取前台媒体", async (page) => {
+    const clipUrl = url + catalog.urls[clip].webm;
+    const requests = [];
+    page.on("request", (req) => requests.push(req.url()));
+    await page.goto(url);
+    await page.evaluate(async (id) => {
+      const rect = document.getElementById(id).getBoundingClientRect();
+      window.scrollTo({ top: Math.max(0, scrollY + rect.top - innerHeight - 1100), behavior: "instant" });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, reelId);
+    await page.locator(lead.ready).first().waitFor({ state: "attached" });
+    const [chapterDistance, stageDistance] = await page.evaluate((id) => {
+      const root = document.getElementById(id);
+      return [root, root.querySelector(".aperture-wrap")].map((el) => el.getBoundingClientRect().top - innerHeight);
+    }, reelId);
+    assert.ok(chapterDistance > 750 && chapterDistance < 1400);
+    assert.ok(stageDistance > 0);
+    assert.ok(requests.some((requestUrl) => modulePattern(lead.chunk).test(requestUrl)));
+    assert.ok(!requests.includes(clipUrl));
+    await jumpToStage(page, reelId);
+    await waitForVideo(page, reelId, catalog.urls[clip].webm);
+    assert.ok(requests.includes(clipUrl));
+  });
+}
+
+async function verifyMediaQueue({ test, url, catalog, site }) {
+  const stages = Object.entries(catalog.stages);
+  if (stages.length < 2) return;
+  await test("封面整页预取、远端续跑、让路续传与缓存复用", async (page) => {
+    const clip = await readFile(PREFETCH_CLIP);
+    const chunkBytes = 64 * 1024;
+    const ranges = Array.from({ length: Math.ceil(clip.length / chunkBytes) }, (_, i) =>
+      `bytes=${i * chunkBytes}-${(i + 1) * chunkBytes - 1}`);
+    assert.ok(ranges.length > 1 && clip.length % chunkBytes > 0, "短片需要多个分段及短尾段");
+    const clipUrls = stages.map(([, [id]]) => url + catalog.urls[id].webm);
+    const [first, second] = clipUrls;
+    const last = `bytes ${(ranges.length - 1) * chunkBytes}-${clip.length - 1}/${clip.length}`;
+    const imageUrls = new Set(catalog.pictures.map(({ file }) => url + file));
+    const sequence = [];
+    const holdSecond = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    const requests = new Map(clipUrls.map((clipUrl) => [clipUrl, []]));
+    let held = false;
+    page.on("request", (request) => {
+      if (request.resourceType() === "fetch") {
+        sequence.push(request.url());
+      }
+    });
+    await page.route((target) => requests.has(target.href), async (route) => {
+      const request = route.request();
+      const range = request.headers().range;
+      const target = request.url();
+      requests.get(target).push({ type: request.resourceType(), range });
+      if (request.resourceType() !== "fetch" || !ranges.includes(range)) {
+        await route.abort();
+        return;
+      }
+      if (target === second && range === ranges[1] && !held) {
+        held = true;
+        holdSecond.resolve();
+        await resume.promise;
+      }
+      const [start, requestedEnd] = range.slice(6).split("-").map(Number);
+      const end = Math.min(clip.length - 1, requestedEnd);
+      await route.fulfill({
+        status: 206,
+        contentType: "video/webm",
+        headers: { "Content-Range": `bytes ${start}-${end}/${clip.length}`, "Accept-Ranges": "bytes" },
+        body: clip.subarray(start, end + 1),
+      }).catch(() => {});
+    });
+    const assertRequests = (clipUrl, ordered) => assert.deepEqual(requests.get(clipUrl), ordered.map((range) => ({ type: "fetch", range })));
+    try {
+      const finish = page.waitForResponse((res) => res.url() === second && res.headers()["content-range"] === last, { timeout: 35_000 });
+      await page.goto(url);
+      await waitForRequest(holdSecond.promise, "远端舞台第二段");
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      assertRequests(first, ranges);
+      const firstVideo = sequence.indexOf(first), secondVideo = sequence.indexOf(second);
+      assert.ok(sequence.slice(firstVideo + 1, secondVideo).some((requestUrl) => imageUrls.has(requestUrl)), "首段期间图片和实录交替");
+      assertRequests(second, ranges.slice(0, 2));
+      const cancelled = page.waitForEvent("requestfailed", {
+        predicate: (req) => req.url() === second && req.headers().range === ranges[1],
+      });
+      await page.mouse.wheel(0, 120);
+      await cancelled;
+      resume.resolve();
+      await (await finish).finished();
+      // 回近处和进远处都应直接复用，而不是只留最后一个 Blob。
+      const near = stages[0][0], far = stages[1][0];
+      await clickChapter(page, near);
+      await waitForLanding(page, near);
+      await jumpToStage(page, near);
+      await waitForVideo(page, near, "blob:");
+      await clickChapter(page, far);
+      await waitForLanding(page, far);
+      await jumpToStage(page, far);
+      await waitForVideo(page, far, "blob:");
+      assertRequests(first, ranges);
+      assertRequests(second, [ranges[0], ranges[1], ...ranges.slice(1)]);
+    } finally {
+      resume.resolve();
+    }
+  }, { prefetch: true });
+
+  if (site.browser.touchFallback) {
+    await test("触屏简化版只预取可展示的图片", async (page) => {
+      const requests = [];
+      page.on("request", (req) => {
+        if (req.resourceType() === "fetch") requests.push(req.url());
+      });
+      const firstPicture = page.waitForResponse((res) => res.ok() && res.request().resourceType() === "fetch"
+        && res.url().startsWith(url) && res.url().endsWith(".webp"));
+      await page.goto(url);
+      await (await firstPicture).finished();
+      assert.ok(await page.locator("body.simple").count());
+      assert.equal(await page.locator(".aperture-wrap:visible").count(), 0);
+      assert.ok(requests.length > 0 && requests.every((requestUrl) => requestUrl.endsWith(".webp") && !requestUrl.includes("/video/")));
+    }, { prefetch: true, viewport: { width: 390, height: 844 }, touch: true });
+  }
 }
 
 async function verifyMotionAndCapture({ test, site, url }) {
@@ -204,6 +332,8 @@ export async function verifyInChromium({ dist, prefix, sites, catalogs }) {
         });
       }
       await verifyChapterAndReel(context);
+      await verifyChapterLead(context);
+      await verifyMediaQueue(context);
       if (site.browser.capture) await verifyMotionAndCapture(context);
       await verifyResponsiveLayout({ ...context, verifyLayout: suite.verifyLayout });
       await suite.verify?.({ ...context, test: test.bind(null, `site/${site.id}`) });

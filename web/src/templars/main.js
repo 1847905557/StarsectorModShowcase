@@ -5,10 +5,10 @@
 import "../../../posters/templars/src/av.css";
 import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
-import { bindChapterStage, createChapterLoader, setupChapterMenu, setupChapterRail } from "../core/chapters.js";
-import { setReelCatalog, startMediaPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
+import { bindChapterStage, createChapterLoader, setupChapterMenu, setupChapterRail, whenVisible } from "../core/chapters.js";
+import { setReelCatalog, startMediaPrefetch } from "../core/reel-prefetch.js";
 import reelCatalog from "virtual:showcase-reels/templars";
-import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
+import { hasWebGL2, isSmallTouch, reducedMotion } from "../core/support.js";
 import { paintPageLines } from "./paper.js";
 import { setupKV } from "./kv.js";
 import { setupEditorialReveals } from "./reveal.js";
@@ -32,24 +32,6 @@ const CHAPTERS = [
   { id: "crusade", affectsLayout: true, num: "IV", code: "数年之后 · 圣战", name: "战略态势" },
   { id: "end", num: "V", code: "档案终卷", name: "通报完毕" },
 ];
-
-// 共享图片缓存：供 lattice WebGL 舞台按需加载贴图，避免重复下载
-const IMAGE_CACHE = new Map();
-function loadCachedImage(url) {
-  let p = IMAGE_CACHE.get(url);
-  if (!p) {
-    p = loadImage(url);
-    IMAGE_CACHE.set(url, p);
-  }
-  return p;
-}
-
-async function loadImages(map) {
-  const keys = Object.keys(map || {});
-  if (!keys.length) return {};
-  const imgs = await Promise.all(keys.map((k) => loadCachedImage(map[k])));
-  return Object.fromEntries(keys.map((k, i) => [k, imgs[i]]));
-}
 
 function revealAllDossiers(opts) {
   for (const el of document.querySelectorAll("#overview, .dossier, #end")) {
@@ -91,41 +73,24 @@ async function main() {
     s: null,
     st: null,
     visible: false,
-    imagesPromise: null,
   }));
   const slotByName = new Map(slots.map((slot) => [slot.name, slot]));
 
-  const ensureImages = (slot) => {
-    if (!slot?.s?.attachImages || !slot.mod || !Object.keys(slot.mod.IMAGES || {}).length) {
-      return Promise.resolve();
-    }
-    if (!slot.imagesPromise) {
-      slot.imagesPromise = loadImages(slot.mod.IMAGES)
-        .then((imgs) => slot.s.attachImages(imgs))
-        .catch((err) => { console.warn("WebGL textures load failed:", slot.name, err); });
-    }
-    return slot.imagesPromise;
-  };
-
   const chapters = createChapterLoader(CHAPTERS, {
     hasModule: (id) => Object.hasOwn(SECTION_LOADERS, id),
-    async mountChapter(id, { bindST = true, loadTextures = true } = {}) {
+    async mountChapter(id, { bindST = true } = {}) {
       const slot = slotByName.get(id);
-      const [mod, Ctor] = await trackReelForeground(SECTION_LOADERS[id]());
+      const [mod, Ctor] = await SECTION_LOADERS[id]();
       slot.mod = mod;
-      sound.register(mod.SOUNDS);
-      slot.s = new Ctor(slot.root, null, { sound, reducedMotion });
-      if (bindST && slot.s.scrollTarget) {
-        bindChapterStage(ScrollTrigger, slot.s, slot);
-      }
-      if (loadTextures) {
-        ensureImages(slot);
+      slot.s = new Ctor(slot.root, { sound, reducedMotion });
+      if (bindST) {
+        whenVisible(slot.root, () => sound.register(mod.SOUNDS));
+        if (slot.s.scrollTarget) bindChapterStage(ScrollTrigger, slot.s, slot);
       }
       return slot;
     },
     ScrollTrigger,
     lenis,
-    rootMargin: "1400px 0px",
   });
   const railOptions = {
     chapters: CHAPTERS,
@@ -162,9 +127,8 @@ async function main() {
     }
     const targetSlot = slotByName.get(keepId);
     if (targetSlot) {
-      await chapters.mount(targetSlot.name, { bindST: false, loadTextures: false });
-      await ensureImages(targetSlot);
-      targetSlot.s?.capture?.(params);
+      await chapters.mount(targetSlot.name, { bindST: false });
+      targetSlot.s.capture?.(params);
     }
     return;
   }
@@ -197,21 +161,23 @@ async function main() {
     }
   };
   const jumpToChapter = (id, scroll = scrollToChapter) => chapters.jump(id, {
-    scroll,
+    scroll: (el, slot) => {
+      if (slot) sound.register(slot.mod.SOUNDS);
+      scroll(el, slot);
+    },
     status: chrome.setStatus,
   });
   const chrome = setupChapterRail({
     ...railOptions,
     immediate: isCapture,
-    onJumpChapter: jumpToChapter,
+    onJumpChapter: (id) => jumpToChapter(id),
   });
 
   // 5. 视口扩张舞台截图模式：?s=contact|engage|lattice&at=0.5&capture
   const at = Math.min(1, Number(params.get("at")) || 0);
   if (isCapture) {
     const targetSlot = slotByName.get(sParam) ?? slots[0];
-    await chapters.mount(targetSlot.name, { loadTextures: false });
-    await ensureImages(targetSlot);
+    await chapters.mount(targetSlot.name, { bindST: false });
     document.body.classList.add("capture", "past-kv");
     chrome.setActive(targetSlot.name, { silent: true });
     for (const slot of slots) {
@@ -220,6 +186,7 @@ async function main() {
     }
     const dossier = targetSlot.root.querySelector(".dossier");
     if (dossier) dossier.hidden = true;
+    await targetSlot.s.prepare?.();
     targetSlot.s.capture?.(params);
     targetSlot.s.reel?.setActive(true);
     targetSlot.s.apply(at, 1);
@@ -233,6 +200,8 @@ async function main() {
   if (at > 0 && slotByName.has(sParam)) {
     await jumpToChapter(sParam, (_, slot) => {
       if (!slot.st) return;
+      slot.s.prepare?.();
+      slot.s.reel?.arm();
       const y = slot.st.start + (slot.st.end - slot.st.start) * at;
       if (lenis) {
         lenis.scrollTo(y, { immediate: true });
@@ -253,6 +222,7 @@ async function main() {
   // 纸面档案条目直达实录 / 实时模拟舞台。
   const jumpToStage = (name, onSelect) => jumpToChapter(name, (_, slot) => {
     onSelect(slot.s);
+    slot.s.prepare?.();
     slot.s.reel?.arm();
     const y = slot.st.start + (slot.st.end - slot.st.start) * 0.32;
     if (lenis) {

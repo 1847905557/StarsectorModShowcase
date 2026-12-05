@@ -1,4 +1,4 @@
-// 公共实录视频引擎（Polaris 与 Templars 共用）：临近舞台加载，进入视口才播放。
+// 公共实录视频引擎（Polaris 与 Templars 共用）：舞台可见或主动打开时加载，进入视口才播放。
 import { pauseReelPrefetch, reelOrder, reelUrl, registerReel, takePrefetchedReel } from "./reel-prefetch.js";
 
 export class Reel {
@@ -17,7 +17,7 @@ export class Reel {
     this.id = null;        // 正在播放的录像
     this.want = null;      // 最近一次请求的录像
     this.active = false;   // 外部条件：这一节在视口内
-    this.armed = false;    // 是否已进入临近视窗，允许真正发起网络拉取
+    this.armed = false;    // 舞台已打开，允许前台拉取
     this._deferred = null;
     this.last = 0;
     this.fadeEnd = 0;      // 上一段录像淡出结束的时刻（performance.now()）
@@ -28,13 +28,7 @@ export class Reel {
     el.preload = "none";
 
     const target = el.closest(".aperture-wrap");
-    // 加载门槛与播放门槛分开：临近时备好当前段，舞台进入视口才开始播放。
-    this._io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        this.arm();
-      }
-    }, { rootMargin: "900px 0px" });
-    this._io.observe(target);
+    // 后台队列负责预取；用户进入或主动打开舞台时才升级为前台。
     new IntersectionObserver(
       ([entry]) => this.setActive(entry.intersectionRatio >= 0.001),
       { threshold: 0.001 },
@@ -42,14 +36,10 @@ export class Reel {
     registerReel(this);
   }
 
-  /** 解除首屏延迟锁，若已有待播片段则立刻拉取 */
+  /** 舞台可见或主动打开后，立即准备待播片段。 */
   arm() {
     if (this.armed) return;
     this.armed = true;
-    if (this._io) {
-      this._io.disconnect();
-      this._io = null;
-    }
     const fn = this._deferred;
     this._deferred = null;
     fn?.();

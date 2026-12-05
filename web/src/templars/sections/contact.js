@@ -40,13 +40,12 @@ export const SOUNDS = {
   lance: S("tem_lancelot_fire"), holyCharge: S("tem_holycharge_charge"), holyGo: S("tem_holycharge_activate"),
   drone: S("tem_interdictordrone_launch"), excalCharge: S("tem_excaliburdrive_charge"), excalBlast: S("tem_excaliburdrive_blast"),
 };
-export const IMAGES = {};
 
 
 const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;
 
 export class ContactSection {
-  constructor(root, _images, { sound, reducedMotion }) {
+  constructor(root, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
     this.scrollTarget = this.$(".aperture-wrap");

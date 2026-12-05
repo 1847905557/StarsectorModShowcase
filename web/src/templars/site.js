@@ -28,6 +28,7 @@ export default {
       { selector: ".sound", family: "Showcase Sans", file: "ShowcaseSans.woff2" },
     ],
     far: "end",
+    chapterLead: { chunk: "contact", ready: "#contact .aperture-stage .index button" },
     dependency: "crusade",
     cover: "kv",
     past: "past-kv",

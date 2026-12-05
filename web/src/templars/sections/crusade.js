@@ -4,6 +4,7 @@
 //     牧师与教皇两艘改装舰只以剪影在暗红微光与极细雷达弧线中分层显现，支持点选聚焦与微弱指针景深
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { whenVisible } from "../../core/chapters.js";
 
 // 说明栏：精简冷峻的现代情报批注（避开与上方纸面通报的重复句）
 const SHIPS = [
@@ -15,10 +16,9 @@ const SHIPS = [
 const NUM = ["I", "II"];
 
 export const SOUNDS = {};
-export const IMAGES = {};
 
 export class CrusadeSection {
-  constructor(root, images, { reducedMotion } = {}) {
+  constructor(root, { reducedMotion } = {}) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
     this.expanse = this.$(".crusade-expanse");
@@ -44,14 +44,7 @@ export class CrusadeSection {
       this.bgEl.style.setProperty("--crusade-bg", `url("${abs}")`);
     };
     this._loadBg = load;
-    if (typeof IntersectionObserver !== "undefined" && this.expanse) {
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
-      }, { rootMargin: "900px 0px" });
-      io.observe(this.expanse);
-    } else {
-      load();
-    }
+    whenVisible(this.expanse, load);
   }
 
   get open() { return 0; }

@@ -123,8 +123,8 @@ export class NebulaStage {
 
       // 常规章节进度：p=0 表示章节顶部刚到达视口底部，p=1 表示章节底部离开视口顶部
       const p = (sy + vh - top) / (h + vh);
-      if (p > -0.4 && p < 1.35) this.ensureBg(L);
       const env = envelope(p, z.in0, z.in1, z.out0, z.out1);
+      if (env > 0) this.ensureBg(L);
       if (env > L.tgtOp / Math.max(1e-4, z.maxOp)) {
         L.tgtOp = env * z.maxOp;
         const driftP = clamp01((p - z.in0) / Math.max(1e-4, z.out1 - z.in0));

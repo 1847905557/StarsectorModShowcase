@@ -7,13 +7,13 @@ const VIDEO_CHUNK_BYTES = 64 * 1024;
 const reels = new Map();
 const media = new Set();
 const failed = new Set();
+const videoJobs = new Map();
 let catalog;
 let stages = null;
 let timer;
 let quietUntil = 0;
 let foreground = 0;
 let transfer = null;
-let job = null;
 let pictures;
 let nextSlot = 0;
 let pictureBytesThisTurn = VIDEO_CHUNK_BYTES;
@@ -67,10 +67,10 @@ export function registerReel(reel) {
 }
 
 export function takePrefetchedReel(url) {
-  if (job?.url !== url) return null;
-  const { blob } = job;
-  job = null;
-  return blob;
+  const job = videoJobs.get(url);
+  if (job?.blob) return job.blob;
+  videoJobs.delete(url);
+  return null;
 }
 
 function inView({ top, bottom, width, height }) {
@@ -84,37 +84,40 @@ function hasForegroundWork() {
 }
 
 function nextVideo() {
-  let ahead;
-  let behind;
-  for (const { el, wrap, first } of stages) {
+  const ranked = [];
+  for (const { el, wrap, order } of stages) {
     const rect = wrap.getBoundingClientRect();
-    if (!rect.height) continue;
+    if (!rect.width || !rect.height) continue;
     const reel = reels.get(el);
-    if (inView(rect)) {
-      // 第一帧可播不等于带宽空闲。当前段完整缓冲后，才预取同舞台的下一段。
-      if (
-        !reel?.id ||
-        el.buffered.length !== 1 ||
-        el.buffered.start(0) > 0.05 ||
-        el.buffered.end(0) < el.duration - 0.05
-      ) {
-        return;
-      }
-      const order = reel.order;
-      const id = order[(order.indexOf(reel.id) + 1) % order.length];
-      return id !== reel.id && reel.ok[id] !== false ? reelUrl(id) : null;
+    const visible = inView(rect);
+    if (visible && (
+      !reel?.id || el.buffered.length !== 1 || el.buffered.start(0) > 0.05
+      || el.buffered.end(0) < el.duration - 0.05
+    )) {
+      // 当前段还没缓冲完时，别启动别的实录请求。
+      return;
     }
-    const id = reel?.want ?? first;
-    const url = reel?.srcId === id || reel?.ok[id] === false
-      ? null
-      : reelUrl(id);
-    if (rect.top >= window.innerHeight) {
-      ahead ??= { url };
-    } else {
-      behind = { url };
+    const distance = Math.max(0, rect.top - innerHeight, -rect.bottom) + (rect.bottom <= 0 ? 100 : 0);
+    const start = visible ? (order.indexOf(reel.id) + 1) % order.length : order.indexOf(reel?.want ?? order[0]);
+    ranked.push({ reel, distance, order, start });
+  }
+  ranked.sort((a, b) => a.distance - b.distance);
+  const ready = ({ reel }, id) => {
+    const url = reelUrl(id);
+    return reel?.srcId !== id && reel?.ok[id] !== false && !failed.has(url) && !videoJobs.get(url)?.blob ? url : null;
+  };
+  // 先为各舞台准备一段，再补齐同舞台的其他片段，避免远端舞台饿死。
+  for (const stage of ranked) {
+    const url = ready(stage, stage.order[stage.start]);
+    if (url) return url;
+  }
+  for (const stage of ranked) {
+    const { order, start } = stage;
+    for (let i = 1; i < order.length; i++) {
+      const url = ready(stage, order[(start + i) % order.length]);
+      if (url) return url;
     }
   }
-  return (ahead ?? behind)?.url;
 }
 
 function reserve(bytes) {
@@ -163,8 +166,7 @@ async function prefetch() {
   }
 
   const url = nextVideo();
-  const videoReady = url && !failed.has(url) && (job?.url !== url || !job.blob);
-  if (videoReady && pictureBytesThisTurn >= VIDEO_CHUNK_BYTES) {
+  if (url && pictureBytesThisTurn >= VIDEO_CHUNK_BYTES) {
     await prefetchVideo(url);
     return;
   }
@@ -172,19 +174,17 @@ async function prefetch() {
   const picture = pictures.next();
   if (picture) {
     await prefetchPicture(picture);
-  } else if (videoReady) {
+  } else if (url) {
     await prefetchVideo(url);
   }
 }
 
 async function prefetchVideo(url) {
-  if (job?.url !== url) {
-    job = { url, chunks: [], size: 0, total: 0, blob: null };
-  }
+  const current = videoJobs.get(url) ?? { chunks: [], size: 0, total: 0, blob: null };
+  videoJobs.set(url, current);
   pictureBytesThisTurn = 0;
 
-  // 每次只借用一小段带宽；让路时保留已完成的分段，未完成的分段可中止。
-  const current = job;
+  // 每次只借用一小段带宽；切换任务时保留各视频已完成的分段。
   const start = current.size;
   const ctrl = reserve(VIDEO_CHUNK_BYTES);
   try {
@@ -206,7 +206,7 @@ async function prefetchVideo(url) {
       return;
     }
     const bytes = await res.arrayBuffer();
-    if (ctrl.signal.aborted || current !== job) return;
+    if (ctrl.signal.aborted || current !== videoJobs.get(url)) return;
     if (bytes.byteLength !== +range[2] - start + 1) {
       failed.add(url);
       return;
@@ -223,6 +223,7 @@ async function prefetchVideo(url) {
       failed.add(url);
     }
   } finally {
+    if (failed.has(url)) videoJobs.delete(url);
     release();
   }
 }
@@ -231,7 +232,7 @@ export function startMediaPrefetch() {
   stages = [...document.querySelectorAll(".aperture-wrap video.reel")].map((el) => ({
     el,
     wrap: el.closest(".aperture-wrap"),
-    first: reelOrder(el)[0],
+    order: reelOrder(el),
   }));
   pictures = createPictureQueue(catalog.pictures, pauseReelPrefetch);
   for (const event of ["scroll", "wheel", "pointerdown", "keydown", "click", "resize", "pagehide", "pageshow"]) {

@@ -1,6 +1,4 @@
 // 设备能力判断：决定给完整版还是简化版
-import { trackReelForeground } from "./reel-prefetch.js";
-
 export const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function hasWebGL2() {
@@ -17,10 +15,11 @@ export function isSmallTouch() {
 }
 
 export function loadImage(url) {
-  return trackReelForeground(new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
+    img.fetchPriority = "high";
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`图片加载失败: ${url}`));
     img.src = url;
-  }));
+  });
 }

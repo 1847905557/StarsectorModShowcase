@@ -40,12 +40,11 @@ export const SOUNDS = {
   arondightFire: ["sounds/tem_arondight_fire.ogg"],
   arondightImpact: ["sounds/tem_arondight_impact1.ogg", "sounds/tem_arondight_impact2.ogg", "sounds/tem_arondight_impact3.ogg"],
 };
-export const IMAGES = {};
 
 const REPLAY_SVG = `<svg class="re-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 1 1.1 2.7M2.2 3.1V6h2.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/></svg>`;
 
 export class EngageSection {
-  constructor(root, images, { sound, reducedMotion }) {
+  constructor(root, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
     this.scrollTarget = this.$(".aperture-wrap");

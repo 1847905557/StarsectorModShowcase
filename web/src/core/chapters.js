@@ -1,5 +1,16 @@
 // 两站共用章节临近挂载、滚动位置刷新与目录跳转。
-export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollTrigger, lenis, rootMargin }) {
+import { trackReelForeground } from "./reel-prefetch.js";
+
+export function whenVisible(target, prepare) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    prepare();
+  });
+  observer.observe(target);
+}
+
+export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollTrigger, lenis }) {
   const mounted = new Map();
   const byId = new Map(chapters.map((ch, i) => [ch.id, i]));
   let refreshFrame = 0;
@@ -28,19 +39,16 @@ export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollT
   }
 
   function observe() {
-    const load = (id) => mount(id).catch(() => {});
-    for (const { id } of chapters) {
-      if (!hasModule(id)) continue;
-      if (typeof IntersectionObserver === "undefined") {
-        load(id);
-        continue;
+    const load = (id) => mount(id).catch((error) => { console.warn("Chapter load failed:", id, error); });
+    const io = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        io.unobserve(target);
+        load(target.id);
       }
-      const io = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        load(id);
-      }, { rootMargin });
-      io.observe(document.getElementById(id));
+    }, { rootMargin: "1400px 0px" });
+    for (const { id } of chapters) {
+      if (hasModule(id)) io.observe(document.getElementById(id));
     }
   }
 
@@ -52,10 +60,10 @@ export function createChapterLoader(chapters, { hasModule, mountChapter, ScrollT
     let target;
     try {
       const required = chapters.slice(0, i).filter((ch) => ch.affectsLayout);
-      [target] = await Promise.all([
+      [target] = await trackReelForeground(Promise.all([
         mount(id),
         ...required.map((ch) => mount(ch.id)),
-      ]);
+      ]));
     } catch {
       if (ticket === request) {
         navigating = false;
@@ -94,6 +102,7 @@ export function bindChapterStage(ScrollTrigger, section, state) {
   });
   section.apply(state.st.progress, 1);
   state.visible = ScrollTrigger.isInViewport(trigger);
+  if (section.prepare) whenVisible(trigger, () => section.prepare());
   return state;
 }
 

@@ -71,12 +71,12 @@ python -I web/scripts/prepare_templars.py --mod-dir "D:/MyItems/Starsector/mods/
 
 1. **首屏轻量化与按章动态 `import()`**：
    - `polaris/main.js` 与 `templars/main.js`**严禁静态导入任何章节业务逻辑或 `three`**；
-   - 各交互章节走共用挂载流程（Polaris 提前 `750px`，Templars 提前 `1400px`）；目录只等目标章及其前面的布局依赖，再刷新和滚动；Templars 的档案图使用构建时读出的固有尺寸稳定落点；
+   - 各交互章节在进入视口前 `1400px` 走共用挂载流程；目录只等目标章及其前面的布局依赖，再刷新和滚动；Templars 的档案图使用构建时读出的固有尺寸稳定落点；
    - `three`（~571 KB / 143 KB gzip）只允许存在于动态 chunk 中（圣殿仅 `lattice/scene.js`，北极星仅按需章节）。
 2. **图片与视频按需加载（`src/core/reel-prefetch.js`）**：
-   - 播放器在舞台临近 `900px` 或主动跳转时准备当前段，舞台可见才播放；
-   - 图片保留原生懒加载，临近视口时提高优先级；后台在全页图片清单中优先选离视口近的未加载图片，空闲持续时继续处理远处图片。
-   - 封面和正文空闲 `1.2s` 后，图片和 `64 KiB` 实录分段共用一个后台名额，按 `64 KiB/s` 的平均启动预算轮流预取。当前段完整缓冲后才准备同舞台下一段；操作和前台加载会中止后台传输。
+   - 舞台可见或主动打开实录时以高优先级准备当前段，舞台可见才播放；晶格贴图与 Three.js 在模拟舞台可见或主动打开时准备；
+   - 图片保留原生懒加载，进入视口时提高优先级；后台在全页图片清单中优先选离视口近的未加载图片，空闲持续时继续处理远处图片。
+   - 封面和正文空闲 `1.2s` 后，图片和 `64 KiB` 实录分段共用一个后台名额，按 `64 KiB/s` 的平均启动预算轮流预取。实录按视口距离先给各舞台备一段，再补齐其他片段；已完成片段可直接复用，切换预取目标会保留已经完成的分段。当前段完整缓冲后才继续预取其他实录；操作和前台加载会中止后台传输。简化版只预取实际展示的素材。
 3. **媒体格式与 `dist/` 体积边界**：
    - 贴图/图标/舰影/武器一律**无损 WebP**；背景/封面/行星/星云一律**高质量 WebP**（仅保留 `polaris/faction/crest.png` 与 `templars/cover/layers/cross.png`）；字体一律**子集化 WOFF2**；
    - 实机录像一律交付**原生 2K60（`2560×1440`）VP9 WebM + 2K WebP 首帧封面**（详见 [docs/VIDEO_SPEC.md](docs/VIDEO_SPEC.md)）；
@@ -92,7 +92,7 @@ python -I web/scripts/prepare_templars.py --mod-dir "D:/MyItems/Starsector/mods/
 ## 部署与发布（GitHub Pages）
 
 - `Verify and Deploy Pages` 使用 `Build and Verify` 和 `Publish to GitHub Pages` 两个任务。浏览器日志用 `[global]`、`[shared/<站点>]`、`[site/<站点>]` 标明用例范围，并列出耗时。
-- 完整缓存复用用例通过原指纹地址返回仓库内的短测试片，验证分段合并、播放与请求复用；实际发布素材仍做文件、媒体规格与播放验收。
+- 两站整页预取用例通过原指纹地址返回仓库内的短测试片，验证轮换、远端续跑、让路续传和播放复用；实际发布素材仍做文件、媒体规格与播放验收。
 - 推送到 `main` 后，[.github/workflows/pages.yml](../.github/workflows/pages.yml) 用 Pages 的实际前缀构建并写入 `dist/.nojekyll`。`npm run verify` 验收同一份 `dist` 的入口、素材、视频规格与 Chromium 操作（含桌面、平板、触屏竖屏和矮横屏），通过后才清理旧产物、上传并发布。
 - 本地以同一前缀运行 `npm --prefix web run build -- --base /StarsectorModShowcase/`，再运行 `npm --prefix web run verify -- --base /StarsectorModShowcase/` 可复现发布验收；相对路径预览使用 `./`。
 

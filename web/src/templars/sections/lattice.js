@@ -4,6 +4,7 @@
 //     进入近两屏稳定互动驻留；阶段切换采用错拍编排，面板采用暗青毛玻璃质感
 import gsap from "gsap";
 import { trackReelForeground } from "../../core/reel-prefetch.js";
+import { loadImage } from "../../core/support.js";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
 import IMAGES from "../lattice/textures.json";
@@ -20,8 +21,6 @@ for (const ms of [400, 600, 900, 1200]) SOUNDS[`activate${ms}`] = [`sounds/tem_p
 for (const k of ["weak", "mid", "strong", "ultra", "mega"]) SOUNDS[`blast_${k}`] = [`sounds/tem_priwenburstshield_blast_${k}.ogg`];
 for (const k of ["short", "med", "long"]) SOUNDS[`underlay_${k}`] = [`sounds/tem_priwenburstshield_underlay_${k}.ogg`];
 
-export { IMAGES };
-
 // 视窗未展开时的深空远景；各阶段镜头 [视野高度, 中心 x] 与火力压力
 const FAR = [1550, 0];
 const NUM = ["I", "II", "III", "IV"];
@@ -36,7 +35,7 @@ const WEAPON_NAME = { hveldriver: "高速打击者", gauss: "高斯炮", heavyma
 const TYPE_ORDER = ["HIGH_EXPLOSIVE", "KINETIC", "ENERGY"];
 
 export class LatticeSection {
-  constructor(root, images, { sound, reducedMotion }) {
+  constructor(root, { sound, reducedMotion }) {
     this.root = root;
     this.$ = (s) => root.querySelector(s);
     this.scrollTarget = this.$(".aperture-wrap");
@@ -54,13 +53,13 @@ export class LatticeSection {
     this.sound = sound;
 
     this.scene = null;
+    this.preparing = null;
     this.selectedWeapon = WEAPONS[0];
     window.addEventListener("resize", () => this.scene?.resize());
 
     this.setupWeapons();
     this.setupPhases();
     this.showBeat(this.phase.id, { immediate: true });
-    if (images) this.attachImages(images);
 
     // 点击舰体亲手开火；首次开火后撤除极淡的准星提示圈
     this.fireCue = this.$(".fire-cue");
@@ -73,12 +72,21 @@ export class LatticeSection {
     this.$("[data-act=full]").addEventListener("click", () => this.fullBurst());
   }
 
-  /** 延迟挂载实时晶格 WebGL 舞台（动态拆包 Three.js），避免首屏阻塞 */
-  async attachImages(images) {
-    if (this.scene || this._attaching || !images) return;
-    this._attaching = true;
-    const { LatticeScene } = await trackReelForeground(import("../lattice/scene.js"));
-    if (this.scene) return;
+  /** 模拟舞台可见或主动打开后，才以高优先级准备贴图和 Three.js。 */
+  prepare() {
+    this.preparing ??= trackReelForeground(this.loadScene()).catch((error) => {
+      this.preparing = null;
+      console.warn("WebGL scene load failed:", error);
+    });
+    return this.preparing;
+  }
+
+  async loadScene() {
+    const entries = Object.entries(IMAGES);
+    const [{ LatticeScene }, images] = await Promise.all([
+      import("../lattice/scene.js"),
+      Promise.all(entries.map(async ([name, url]) => [name, await loadImage(url)])).then(Object.fromEntries),
+    ]);
     this.scene = new LatticeScene(this.$(".aperture-frame canvas"), images, {
       reducedMotion: this.reducedMotion, floatLayer: this.$(".float-layer"), onEvent: (e) => this.onSimEvent(e),
     });

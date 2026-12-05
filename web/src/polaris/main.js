@@ -1,13 +1,13 @@
 // 北极星之首 · 第一性原理按章动态拆包架构：
 //   · 首屏核心包仅含：00 封面浑天仪、程序星海、无穷远星云舞台、环境音频壳与顶栏标尺
 //   · 全十章（Ⅰ 来者 / Ⅱ 舰队 / Ⅲ-Ⅴ 教条·军备·特性 / Ⅵ-Ⅷ 星系·学院·故事 / Ⅸ-Ⅹ 天青素·受限区·致谢）
-//     全部随滚动临近（提前 750px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
+//     全部随滚动临近（提前 1400px）或章节跳转按需动态 import()，彻底消除首屏大包阻塞
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
 import { loadCanvasFont } from "../core/fonts.js";
 import { bindChapterStage, createChapterLoader, setupChapterRail } from "../core/chapters.js";
-import { setReelCatalog, startMediaPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
+import { setReelCatalog, startMediaPrefetch } from "../core/reel-prefetch.js";
 import reelCatalog from "virtual:showcase-reels/polaris";
 import { reducedMotion } from "../core/support.js";
 import { StarfieldBackdrop } from "./starfield.js";
@@ -32,7 +32,7 @@ const CHAPTERS = [
 
 // 逻辑内聚的按章动态拆包（共享同一 chunk 的章节共用缓存后的 import Promise）
 const CHUNK_CACHE = {};
-const loadChunk = (key, fn) => (CHUNK_CACHE[key] ??= trackReelForeground(fn()));
+const loadChunk = (key, fn) => (CHUNK_CACHE[key] ??= fn());
 
 function setupSound(audio) {
   const btn = $("#sound");
@@ -137,7 +137,6 @@ async function main() {
     },
     ScrollTrigger,
     lenis,
-    rootMargin: "750px 0px",
   });
   const mountChapter = chapters.mount;
   const chrome = setupChapterRail({
