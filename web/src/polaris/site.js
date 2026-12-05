@@ -1,0 +1,39 @@
+export default {
+  order: 20,
+  title: "北极星之首",
+  subtitle: "Polaris Prime · 孤星启明",
+  collectPictures({ readJson, files, add }) {
+    for (const { ships } of readJson("data/fleet.json")) {
+      for (const { id } of ships) {
+        add("fleet", `ships/${id}.webp`);
+      }
+    }
+    for (const { weapons } of readJson("data/arsenal.json")) {
+      for (const { id } of weapons) {
+        add("arsenal", `weapons/${id}.webp`);
+      }
+    }
+    for (const file of files("planets")) {
+      if (file !== "academy.webp" && file.endsWith(".webp")) {
+        add("system", `planets/${file}`);
+      }
+    }
+    const { trees, perks } = readJson("data/perks.json");
+    for (const { grid } of trees) {
+      for (const id of grid.flat()) {
+        if (id !== "empty") {
+          add("academy", `icons/perks/${perks[id].icon}`);
+        }
+      }
+    }
+  },
+  browser: {
+    far: "credits",
+    dependency: "sections_mid",
+    unrelated: "arrival",
+    cover: "cover",
+    past: "past-cover",
+    capture: "s=fleet-reel&at=0.5&capture",
+    suite: "./verify.js",
+  },
+};

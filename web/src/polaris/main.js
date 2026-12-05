@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setupScroll } from "../core/scroll.js";
 import { bindChapterStage, createChapterLoader, setupChapterRail } from "../core/chapters.js";
-import { setReelCatalog, startReelPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
+import { setReelCatalog, startMediaPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
 import reelCatalog from "virtual:showcase-reels/polaris";
 import { reducedMotion } from "../core/support.js";
 import { StarfieldBackdrop } from "./starfield.js";
@@ -320,7 +320,7 @@ async function main() {
   // ---------------- 正常启动：首屏立即可交互，其余各章临近 1400px 按需动态拆包 ----------------
   if (reducedMotion) cover.tl.progress(1);
   else cover.tl.play();
-  startReelPrefetch();
+  startMediaPrefetch();
 
   chapters.observe();
 

@@ -29,6 +29,7 @@
     <span class="loc-sep" aria-hidden="true">/</span>
     <span class="loc-name"></span>
   </div>
+  <button class="chapter-toggle" type="button" aria-controls="chapter-rail" aria-expanded="false">章节</button>
   <button class="sound" id="sound" type="button" aria-pressed="false">声音 · 关</button>
 </header>
 
@@ -100,8 +101,12 @@
           <p>相较于单打独斗，它们更适合集团作战。</p>
         </header>
       </div>
-      <div class="lineup-frame">
-        <div class="lineup" aria-label="天青工艺序列舰船与战机"></div>
+      <div class="lineup-tools">
+        <span class="lineup-hint">横向滑动查看整张比例图</span>
+        <button class="lineup-view" type="button" aria-pressed="false" aria-controls="fleet-lineup">比例对照图</button>
+      </div>
+      <div class="lineup-frame" id="fleet-lineup" role="region" aria-label="天青工艺序列舰船与战机" tabindex="0" data-lenis-prevent-horizontal>
+        <div class="lineup"></div>
       </div>
       <div class="aperture-lead">
         <span class="al-code">II · FLEET MANEUVERS</span>
@@ -325,7 +330,8 @@
         <p>一颗白色恒星，五个有人居住的世界。</p>
       </header>
     </div>
-    <div class="orrery-frame">
+    <p class="orrery-hint">横向滑动查看完整星图</p>
+    <div class="orrery-frame" role="region" aria-label="Triglav 星系轨道图" tabindex="0" data-lenis-prevent-horizontal>
       <div class="orrery" style="height:1780px">
         <canvas class="orrery-canvas" width="1080" height="1780" aria-label="Triglav 星系轨道图"></canvas>
       </div>

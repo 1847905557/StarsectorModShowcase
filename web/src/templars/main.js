@@ -5,8 +5,8 @@
 import "../../../posters/templars/src/av.css";
 import { SoundBank } from "../core/audio.js";
 import { setupScroll } from "../core/scroll.js";
-import { bindChapterStage, createChapterLoader, setupChapterRail } from "../core/chapters.js";
-import { setReelCatalog, startReelPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
+import { bindChapterStage, createChapterLoader, setupChapterMenu, setupChapterRail } from "../core/chapters.js";
+import { setReelCatalog, startMediaPrefetch, trackReelForeground } from "../core/reel-prefetch.js";
 import reelCatalog from "virtual:showcase-reels/templars";
 import { hasWebGL2, isSmallTouch, loadImage, reducedMotion } from "../core/support.js";
 import { paintPageLines } from "./paper.js";
@@ -58,9 +58,21 @@ function revealAllDossiers(opts) {
 }
 
 async function main() {
+  setReelCatalog(reelCatalog);
+  const params = new URLSearchParams(location.search);
+  const sParam = params.get("s");
+  const isCapture = params.has("capture");
   if (!hasWebGL2() || isSmallTouch()) {
     document.body.classList.add("simple");
     $("#fallback").hidden = false;
+    setupChapterMenu([
+      CHAPTERS[0],
+      { id: "fallback", num: "I", name: "舰船与武器" },
+      CHAPTERS.at(-1),
+    ], (id) => document.getElementById(id).scrollIntoView());
+    if (!isCapture) {
+      startMediaPrefetch();
+    }
     return;
   }
 
@@ -69,10 +81,6 @@ async function main() {
   const sound = new SoundBank();
   setupSound(sound);
 
-  setReelCatalog(reelCatalog);
-  const params = new URLSearchParams(location.search);
-  const sParam = params.get("s");
-  const isCapture = params.has("capture");
   const { gsap, ScrollTrigger, lenis } = setupScroll({ reducedMotion });
 
   const roots = [...document.querySelectorAll("[data-section]")];
@@ -234,7 +242,7 @@ async function main() {
     });
   }
 
-  startReelPrefetch();
+  startMediaPrefetch();
   chapters.observe();
 
   // 舞台右下时间码支持点击直达下一章节

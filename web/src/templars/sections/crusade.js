@@ -40,7 +40,7 @@ export class CrusadeSection {
     const load = () => {
       if (this._bgLoaded) return;
       this._bgLoaded = true;
-      const abs = new URL("bg/smite.webp", document.baseURI).href;
+      const abs = new URL(this.bgEl.dataset.bg, document.baseURI).href;
       this.bgEl.style.setProperty("--crusade-bg", `url("${abs}")`);
     };
     this._loadBg = load;

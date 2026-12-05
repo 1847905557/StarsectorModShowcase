@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { publicFiles, readReels, SITES } from "./web-assets.js";
+import { isReelFile, publicFiles, readReels } from "./web-assets.js";
+import { readSites } from "./sites.js";
 import { verifyInChromium } from "./verify-browser.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -27,7 +28,8 @@ function inspect(file) {
   )).streams;
 }
 
-const { catalogs, media } = readReels(root);
+const sites = await readSites(root);
+const { catalogs, media } = readReels(root, sites);
 const expected = new Set();
 for (const source of publicFiles(publicRoot)) {
   assert.ok(!source.toLowerCase().endsWith(".mp4"), `发布目录含母版：${source}`);
@@ -49,7 +51,7 @@ for (const source of publicFiles(publicRoot)) {
     assert.equal(track.codec_name, "webp", name);
   }
 }
-const reelOutputs = publicFiles(artifact).filter((file) => /^(polaris|templars)\/video\/[^/]+\.(webm|webp)$/.test(file));
+const reelOutputs = publicFiles(artifact).filter(isReelFile);
 assert.deepEqual(reelOutputs, [...media.values()].map(({ fileName }) => fileName).sort(), "发布包实录清单");
 
 function verifyReferences(file, refs) {
@@ -64,7 +66,8 @@ function verifyReferences(file, refs) {
     assert.ok(statSync(local).isFile(), `${file} 缺少 ${ref}`);
   }
 }
-for (const page of ["index.html", ...SITES.map((site) => `${site}/index.html`)]) {
+const pages = ["index.html", ...sites.map(({ entry }) => entry)];
+for (const page of pages) {
   const html = readFileSync(resolve(artifact, page), "utf8");
   verifyReferences(page, [...html.matchAll(/\b(?:href|src)="([^"#]+)"/g)].map(([, ref]) => ref));
 }
@@ -73,15 +76,11 @@ for (const file of publicFiles(artifact).filter((name) => name.endsWith(".css"))
   verifyReferences(file, [...css.matchAll(/url\((?:"([^"]+)"|'([^']+)'|([^)]+))\)/g)]
     .map(([, quoted, single, bare]) => (quoted ?? single ?? bare).trim()));
 }
-const data = (name) => JSON.parse(readFileSync(resolve(root, "src/polaris/data", name + ".json"), "utf8"));
-const { trees, perks } = data("perks");
-const assetsFromData = new Set([
-  ...data("fleet").flatMap(({ ships }) => ships.map(({ id }) => `ships/${id}.webp`)),
-  ...data("arsenal").flatMap(({ weapons }) => weapons.map(({ id }) => `weapons/${id}.webp`)),
-  ...trees.flatMap(({ grid }) => grid.flat()
-    .filter((id) => id !== "empty")
-    .map((id) => `icons/perks/${perks[id].icon}`)),
-]);
-verifyReferences("polaris/index.html", assetsFromData);
-console.log(`文件验收：3 个入口、${expected.size} 个公共文件、${media.size / 2} 对视频和封面、${assetsFromData.size} 个数据引用`);
-await verifyInChromium({ dist: artifact, prefix, catalogs });
+let pictures = 0;
+for (const { id, entry } of sites) {
+  const refs = catalogs[id].pictures.map(({ file }) => file);
+  verifyReferences(entry, refs);
+  pictures += refs.length;
+}
+console.log(`文件验收：${pages.length} 个入口、${expected.size} 个公共文件、${media.size / 2} 对视频和封面、${pictures} 个站内图片引用`);
+await verifyInChromium({ dist: artifact, prefix, sites, catalogs });

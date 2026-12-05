@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { readPageImages } from "./page-images.js";
 
-export const SITES = ["polaris", "templars"];
 const VIRTUAL_PREFIX = "virtual:showcase-reels/";
 const VIRTUAL_ID = "\0" + VIRTUAL_PREFIX;
+export const isReelFile = (file) => /^[^/]+\/video\/[^/]+\.(webm|webp)$/.test(file);
 export const fingerprint = (data) => createHash("sha256").update(data).digest("hex").slice(0, 16);
 
 export function publicFiles(root) {
@@ -14,31 +15,32 @@ export function publicFiles(root) {
     .sort();
 }
 
-export function readReels(root, { hashed = true } = {}) {
+export function readReels(root, sites, { hashed = true } = {}) {
   const catalogs = {};
   const media = new Map();
-  for (const site of SITES) {
-    const stages = JSON.parse(readFileSync(join(root, "src", site, "reels.json"), "utf8"));
+  for (const site of sites) {
+    const { id: siteId, source: directory } = site;
+    const stages = JSON.parse(readFileSync(join(directory, "reels.json"), "utf8"));
     const urls = {};
     for (const order of Object.values(stages)) {
       if (!order.length) {
-        throw new Error(`${site}: 缺少默认实录`);
+        throw new Error(`${siteId}: 缺少默认实录`);
       }
       for (const id of order) {
         if (!/^[a-z0-9_]+$/.test(id) || Object.hasOwn(urls, id)) {
-          throw new Error(`${site}: 无效或重复的实录 ID ${id}`);
+          throw new Error(`${siteId}: 无效或重复的实录 ID ${id}`);
         }
         urls[id] = {};
         for (const ext of ["webm", "webp"]) {
-          const source = `${site}/video/${id}.${ext}`;
+          const source = `${siteId}/video/${id}.${ext}`;
           const data = hashed ? readFileSync(join(root, "public", source)) : undefined;
           const name = hashed ? `${id}-${fingerprint(data)}` : id;
           urls[id][ext] = `video/${name}.${ext}`;
-          media.set(source, { fileName: `${site}/${urls[id][ext]}`, data });
+          media.set(source, { fileName: `${siteId}/${urls[id][ext]}`, data });
         }
       }
     }
-    catalogs[site] = { stages, urls };
+    catalogs[siteId] = { stages, urls, pictures: readPageImages(root, site) };
   }
   return { catalogs, media };
 }
@@ -55,8 +57,10 @@ function webpSize(data) {
   throw new Error("无法读取静态插图的 WebP 尺寸");
 }
 
+const escapeHtml = (text) => text.replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
+
 // 原始实录留在 public 供开发使用；发布包只输出带内容指纹的版本。
-export function showcaseAssets(root) {
+export function showcaseAssets(root, sites) {
   const publicRoot = join(root, "public");
   let production;
   let reels;
@@ -67,9 +71,10 @@ export function showcaseAssets(root) {
     },
     buildStart() {
       if (!production) return;
-      reels = readReels(root);
-      for (const site of SITES) {
-        this.addWatchFile(join(root, "src", site, "reels.json"));
+      reels = readReels(root, sites);
+      for (const site of sites) {
+        this.addWatchFile(site.declaration);
+        this.addWatchFile(join(site.source, "reels.json"));
       }
       for (const file of reels.media.keys()) {
         this.addWatchFile(join(publicRoot, file));
@@ -84,25 +89,32 @@ export function showcaseAssets(root) {
         this.addWatchFile(join(root, "src", site, "reels.json"));
         const catalogs = production
           ? reels.catalogs
-          : readReels(root, { hashed: false }).catalogs;
+          : readReels(root, sites, { hashed: false }).catalogs;
         return `export default ${JSON.stringify(catalogs[site])};`;
       }
     },
     transformIndexHtml(html, { filename }) {
-      if (relative(root, filename).replaceAll("\\", "/") !== "templars/index.html") return;
+      const entry = relative(root, filename).replaceAll("\\", "/");
+      if (entry === "index.html") {
+        const links = sites.map(({ href, title, subtitle }) =>
+          `    <li><a href="${href}">${escapeHtml(title)}<br><small>${escapeHtml(subtitle)}</small></a></li>`);
+        return html.replace('<ul id="showcase-sites"></ul>', `<ul id="showcase-sites">\n${links.join("\n")}\n  </ul>`);
+      }
+      const site = sites.find((site) => site.entry === entry);
+      if (!site) return;
       // 先为延迟图片提供固有尺寸；下载完成前后的纸面布局保持一致。
       return html.replace(/<img\b[^>]*>/g, (tag) => {
         if (!tag.includes('loading="lazy"') || /\b(?:width|height)="/.test(tag)) return tag;
         const source = tag.match(/\bsrc="([^"]+\.webp)"/)?.[1];
         if (!source) return tag;
-        const [width, height] = webpSize(readFileSync(join(publicRoot, "templars", source)));
+        const [width, height] = webpSize(readFileSync(join(publicRoot, site.id, source)));
         return tag.replace("<img", `<img width="${width}" height="${height}"`);
       });
     },
     generateBundle() {
       for (const file of publicFiles(publicRoot)) {
         const clip = reels.media.get(file);
-        if (!clip && /^(polaris|templars)\/video\/[^/]+\.(webm|webp)$/.test(file)) {
+        if (!clip && isReelFile(file)) {
           this.error(`实录未登记：${file}`);
         }
         this.emitFile({

@@ -1,0 +1,96 @@
+/* 两站共用的紧凑顶栏、目录和实录舞台。 */
+:root { --compact-bar-height: 56px; }
+.chapter-toggle { display: none; }
+
+@media (max-width: 900px), (max-height: 560px) {
+  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px;
+    height: var(--compact-bar-height); padding: 6px clamp(10px, 3vw, 24px);
+  }
+  .topbar .brand { display: grid; min-width: 0; gap: 1px; font-size: 11px; line-height: 1.2; }
+  .topbar .brand .latin { font-size: 9px; letter-spacing: .24em; }
+  .topbar .sound, .topbar .chapter-toggle { padding: 6px 10px; min-height: 36px; white-space: nowrap; }
+  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-toggle {
+    display: block; color: var(--text); border: 1px solid var(--hair);
+    font-family: var(--f-sans); font-size: 12px; line-height: 1.4; letter-spacing: .16em;
+  }
+  body .topbar .topbar-loc { display: none; }
+  body .topbar .topbar-loc.has-status {
+    display: block; position: absolute; top: 100%; right: 3vw; max-width: 94vw;
+    padding: 8px 12px; opacity: 1; transform: none; pointer-events: none;
+    background: rgba(2, 6, 10, .96); border: 1px solid var(--hair);
+  }
+  .topbar-loc.has-status :is(.loc-code, .loc-sep) { display: none; }
+
+  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-rail {
+    display: flex; inset: calc(var(--compact-bar-height) + 4px) 3vw auto auto; translate: none;
+    width: min(320px, 94vw); max-height: calc(100svh - var(--compact-bar-height) - 16px);
+    align-items: stretch; gap: 2px; padding: 8px; overflow: auto; overscroll-behavior: contain;
+    background: rgba(2, 6, 10, .97); border: 1px solid var(--hair);
+    visibility: hidden; opacity: 0; pointer-events: none;
+  }
+  body:not(.capture, .capture-doc, .capture-cover, .capture-kv) .chapter-rail.is-open {
+    visibility: visible; opacity: 1; pointer-events: auto;
+  }
+  .chapter-rail.is-open button { min-height: 42px; flex: none; justify-content: space-between; padding: 6px 10px; text-align: start; }
+  .chapter-rail.is-open .cr-lbl { opacity: 1; transform: none; white-space: normal; }
+  .chapter-rail.is-open .cr-tick { flex-shrink: 0; }
+  .chapter-rail.is-open button[aria-current="true"]::after { right: 3px; }
+}
+
+@media (max-width: 900px), (max-height: 640px) {
+  body:not(.capture, .capture-doc) .aperture-stage {
+    display: grid; height: 100svh; overflow: clip;
+    grid-template: "tabs tabs" auto "frame notes" minmax(0, 1fr) "meta meta" auto / minmax(0, 3fr) minmax(0, 2fr);
+    gap: 8px clamp(12px, 3vw, 32px); padding: 72px clamp(12px, 4vw, 48px) 12px;
+  }
+  body:not(.capture, .capture-doc) .hero-lattice .aperture-stage {
+    grid-template: "tabs tabs" auto "frame hud" minmax(0, 3fr) "notes hud" minmax(0, 2fr) "meta meta" auto
+      / minmax(0, 3fr) minmax(0, 2fr);
+  }
+  body:not(.capture, .capture-doc) .aperture-stage > :is(.fleet-index, .index, .beats, .hud, .stage-meta) {
+    position: relative; inset: auto; width: auto; min-width: 0; min-height: 0; max-width: none; transform: none;
+  }
+  body:not(.capture, .capture-doc) .aperture-stage > :is(.fleet-index, .index) {
+    grid-area: tabs; flex-wrap: wrap; gap: 0 16px; padding-bottom: 0;
+  }
+  body:not(.capture, .capture-doc) .aperture-stage > :is(.fleet-index, .index) button {
+    min-height: 32px; gap: 6px; padding: 4px 0; margin: 0;
+  }
+  body:not(.capture, .capture-doc) .aperture-stage > :is(.fleet-index, .index) b { font-size: 12px; letter-spacing: .12em; }
+  body:not(.capture, .capture-doc) .aperture-stage > .aperture-frame {
+    grid-area: frame; position: relative; inset: auto; min-height: 0; clip-path: none;
+    border: 1px solid var(--hair);
+  }
+  body:not(.capture, .capture-doc) .aperture-stage > .aperture-bezel { display: none; }
+  body:not(.capture, .capture-doc) .aperture-stage video.reel {
+    inset: 0; width: 100%; height: 100%; object-fit: contain; mask-image: none; transform: none;
+  }
+  body:not(.capture, .capture-doc) .aperture-stage .reel-bar,
+  body:not(.capture, .capture-doc) .aperture-stage .aperture-frame.is-loading::after { bottom: 0; }
+  body:not(.capture, .capture-doc) .aperture-stage .aperture-vignette {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 16%, transparent 84%, rgba(0, 0, 0, .25));
+  }
+  body:not(.capture, .capture-doc) .aperture-stage > .beats { grid-area: notes; overflow: auto; }
+  body:not(.capture, .capture-doc) .aperture-stage.armed > .beats { pointer-events: auto; }
+  body:not(.capture, .capture-doc) .aperture-stage .beat {
+    display: none; position: static; translate: none; padding: 4px 8px 4px 0; overflow-wrap: anywhere;
+  }
+  body:not(.capture, .capture-doc) .aperture-stage .beat.on { display: block; }
+  body:not(.capture, .capture-doc) .aperture-stage .beat .code { margin-bottom: 4px; }
+  body:not(.capture, .capture-doc) .aperture-stage .beat h3 { font-size: clamp(18px, 3vw, 26px); }
+  body:not(.capture, .capture-doc) .aperture-stage .beat p { margin-top: 7px; font-size: 13px; line-height: 1.65; }
+  body:not(.capture, .capture-doc) .aperture-stage > .hud { grid-area: hud; align-self: start; max-height: 100%; overflow: auto; }
+  body:not(.capture, .capture-doc) .aperture-stage > .stage-meta {
+    grid-area: meta; align-items: center; flex-wrap: wrap; gap: 0 12px; overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 600px) {
+  body:not(.capture, .capture-doc) .aperture-stage {
+    grid-template: "tabs" auto "frame" minmax(0, 3fr) "notes" minmax(0, 2fr) "meta" auto / minmax(0, 1fr);
+  }
+  body:not(.capture, .capture-doc) .hero-lattice .aperture-stage {
+    grid-template: "tabs" auto "frame" minmax(0, 3fr) "notes" minmax(0, 2fr) "hud" minmax(0, 3fr) "meta" auto / minmax(0, 1fr);
+  }
+}

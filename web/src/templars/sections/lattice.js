@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { trackReelForeground } from "../../core/reel-prefetch.js";
 import { clamp01, window01 } from "../../core/timeline.js";
 import { LATTICE, TYPE_LABEL, WEAPONS } from "../lattice/sim.js";
+import IMAGES from "../lattice/textures.json";
 
 export const SOUNDS = {
   light: ["sounds/tem_lattice_hit_weak_1.ogg", "sounds/tem_lattice_hit_weak_2.ogg"],
@@ -19,11 +20,7 @@ for (const ms of [400, 600, 900, 1200]) SOUNDS[`activate${ms}`] = [`sounds/tem_p
 for (const k of ["weak", "mid", "strong", "ultra", "mega"]) SOUNDS[`blast_${k}`] = [`sounds/tem_priwenburstshield_blast_${k}.ogg`];
 for (const k of ["short", "med", "long"]) SOUNDS[`underlay_${k}`] = [`sounds/tem_priwenburstshield_underlay_${k}.ogg`];
 
-export const IMAGES = {
-  ship: "ships/tem_crusader.webp", lattice: "lattice/tem_all_lattice.webp", outline: "lattice/tem_crusader_shield_01.webp",
-  bg: "bg/antioch.webp", hitGlow: "fx/hit_glow.webp", exp0: "fx/explosion0.webp", exp1: "fx/explosion1.webp",
-  exp2: "fx/explosion2.webp", ring: "fx/explosion_ring0.webp", sq: "fx/particlealpha32sq.webp",
-};
+export { IMAGES };
 
 // 视窗未展开时的深空远景；各阶段镜头 [视野高度, 中心 x] 与火力压力
 const FAR = [1550, 0];

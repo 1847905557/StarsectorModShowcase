@@ -58,7 +58,7 @@ function arcPath(cx, cy, r, a0, a1) {
 
 const SHIP_REEL_MAP = {
   PLSP_transit: { id: "fleet_02", label: "观看惯性投射实录" },
-  PLSP_newmoon: { id: "fleet_03", label: "观看朔望传送门实录" },
+  PLSP_crescent: { id: "fleet_03", label: "观看朔望传送门实录" },
   PLSP_flocculus: { id: "fleet_01", label: "观看战线推进实录" },
   PLSP_gravastar: { id: "fleet_01", label: "观看战线推进实录" },
 };
@@ -73,6 +73,8 @@ export class FleetSection {
     this.immediate = immediate;
 
     this.lineupEl = this.$(".lineup");
+    this.lineupFrame = this.$(".lineup-frame");
+    this.compactLineup = matchMedia("(max-width: 900px)");
     this.scrollTarget = this.$(".aperture-wrap");
     this.stage = this.$(".aperture-stage");
     this.schemCanvas = this.$("canvas.schematic");
@@ -89,8 +91,16 @@ export class FleetSection {
     this.ui = 0;
     this.instant = immediate;
     this.rows = [];
+    this.lineupRefreshFrame = 0;
 
     this.buildLineup();
+    const view = this.$(".lineup-view");
+    view.addEventListener("click", () => {
+      const compare = this.lineupFrame.classList.toggle("is-comparison");
+      view.setAttribute("aria-pressed", String(compare));
+      this.lineupFrame.scrollLeft = 0;
+      this.refreshLineupLayout();
+    });
     this.setupLineupReveals(immediate || reducedMotion);
     this.buildReelUI();
     this.resizeSchematic();
@@ -99,6 +109,18 @@ export class FleetSection {
   }
 
   get open() { return 1; }
+
+  get groupedLineup() {
+    return !this.immediate && this.compactLineup.matches && !this.lineupFrame.classList.contains("is-comparison");
+  }
+
+  refreshLineupLayout() {
+    cancelAnimationFrame(this.lineupRefreshFrame);
+    this.lineupRefreshFrame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      this.lenis?.resize();
+    });
+  }
 
   /** 按真实像素比例构建 5 道同心行星地平线弧，并给每行挂上可平滑移动的作图圆 + 引线 + 注记 */
   buildLineup() {
@@ -138,18 +160,30 @@ export class FleetSection {
       // 左侧竖排舰级名
       const ax = cx - 500;
       const ay = cy - Math.sqrt(R * R - 500 * 500);
+      const group = document.createElement("div");
+      group.className = "ln-row";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-labelledby", `fleet-class-${k}`);
+      this.lineupEl.appendChild(group);
+
       const clsLbl = document.createElement("div");
+      clsLbl.id = `fleet-class-${k}`;
       clsLbl.className = "ln-cls";
       clsLbl.style.left = `${(ax - 7).toFixed(0)}px`;
       clsLbl.style.top = `${(ay - 74).toFixed(0)}px`;
       clsLbl.innerHTML = `<b>${cls.cn}</b>`;
-      this.lineupEl.appendChild(clsLbl);
+      group.appendChild(clsLbl);
+
+      const ships = document.createElement("div");
+      ships.className = "ln-ships";
+      group.appendChild(ships);
 
       const ny = yBase + capH + 26;
       const noteEl = document.createElement("div");
       noteEl.className = "ln-note";
       noteEl.style.top = `${(ny - 8).toFixed(0)}px`;
-      this.lineupEl.appendChild(noteEl);
+      noteEl.id = `fleet-note-${k}`;
+      group.appendChild(noteEl);
 
       const items = [];
       let defaultIdx = -1;
@@ -169,9 +203,10 @@ export class FleetSection {
         btn.style.top = `${(by - hh).toFixed(1)}px`;
         btn.style.width = `${w}px`;
         btn.dataset.id = ship.id;
+        btn.setAttribute("aria-controls", noteEl.id);
         btn.innerHTML = `<img src="ships/${ship.id}.webp" width="${w}" height="${hh}" loading="lazy" decoding="async" alt="${ship.zh}">
           <span class="ln-cap">${ship.pick ? `<i>${ship.pick.no}</i>` : ""}${ship.zh}</span>`;
-        this.lineupEl.appendChild(btn);
+        ships.appendChild(btn);
         items.push({ ship, btn, sx, mcy, rad, w, hh });
         x += w + gap;
       });
@@ -184,8 +219,11 @@ export class FleetSection {
       this.rows.push(row);
 
       items.forEach((item, idx) => {
-        item.btn.addEventListener("mouseenter", () => this.focusShip(row, idx));
-        item.btn.addEventListener("focus", () => this.focusShip(row, idx));
+        const preview = () => {
+          if (!this.groupedLineup) this.focusShip(row, idx);
+        };
+        item.btn.addEventListener("mouseenter", preview);
+        item.btn.addEventListener("focus", preview);
         item.btn.addEventListener("click", () => {
           this.audio?.playCue("star_tick");
           this.focusShip(row, idx);
@@ -212,7 +250,10 @@ export class FleetSection {
     row.activeIdx = idx;
     const item = row.items[idx];
     const { ship, sx, mcy, rad } = item;
-    row.items.forEach((it, i) => it.btn.classList.toggle("active", i === idx && !subtle));
+    row.items.forEach((it, i) => {
+      it.btn.classList.toggle("active", i === idx && !subtle);
+      it.btn.setAttribute("aria-pressed", String(i === idx));
+    });
 
     // 注记贴近目标舰船左右摆放（右半侧舰船注记向左展开，避免超出 1080 版心）
     const noteW = 420;
@@ -269,9 +310,11 @@ export class FleetSection {
       if (jb) jb.addEventListener("click", () => this.jumpToReel(jb.dataset.clip));
     };
 
-    if (immediate || this.reducedMotion) {
+    if (immediate || this.reducedMotion || this.groupedLineup) {
+      gsap.killTweensOf(row.noteEl);
       renderNote();
       row.noteEl.style.opacity = subtle ? "0.62" : "1";
+      if (!immediate && this.groupedLineup) this.refreshLineupLayout();
     } else {
       gsap.killTweensOf(row.noteEl);
       gsap.to(row.noteEl, {
@@ -435,9 +478,9 @@ export class FleetSection {
     this.reel.arm();
     this.selectReel(id);
     const rect = this.scrollTarget.getBoundingClientRect();
-    const targetY = rect.top + window.scrollY + Math.round(rect.height * 0.28);
+    const targetY = rect.top + window.scrollY + Math.round((rect.height - innerHeight) * 0.5);
     if (this.lenis) this.lenis.scrollTo(targetY, { duration: 1.05 });
-    else window.scrollTo({ top: targetY, behavior: "smooth" });
+    else window.scrollTo({ top: targetY, behavior: this.reducedMotion ? "instant" : "smooth" });
   }
 
   apply(p) {

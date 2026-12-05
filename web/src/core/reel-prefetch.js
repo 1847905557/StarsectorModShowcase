@@ -1,7 +1,9 @@
-// 两个展页共用一条后台预取队列；前台资源和用户操作随时让它停下来。
+// 图片和实录共用一个后台请求名额和一份速率预算。
+import { createPictureQueue } from "./picture-prefetch.js";
+
 const QUIET_MS = 1200;
-const CHUNK_BYTES = 256 * 1024;
-const CHUNK_PAUSE_MS = 1000;
+const BYTES_PER_SECOND = 64 * 1024;
+const VIDEO_CHUNK_BYTES = 64 * 1024;
 const reels = new Map();
 const media = new Set();
 const failed = new Set();
@@ -12,6 +14,9 @@ let quietUntil = 0;
 let foreground = 0;
 let transfer = null;
 let job = null;
+let pictures;
+let nextSlot = 0;
+let pictureBytesThisTurn = VIDEO_CHUNK_BYTES;
 
 export function setReelCatalog(siteCatalog) {
   catalog = siteCatalog;
@@ -112,9 +117,42 @@ function nextVideo() {
   return (ahead ?? behind)?.url;
 }
 
+function reserve(bytes) {
+  // 按请求体积安排下一次启动；不限制前台，也不尝试控制每个数据包。
+  nextSlot = performance.now() + Math.ceil(bytes / BYTES_PER_SECOND * 1000);
+  const ctrl = new AbortController();
+  transfer = ctrl;
+  return ctrl;
+}
+
+function release() {
+  transfer = null;
+  wake(Math.max(0, nextSlot - performance.now()));
+}
+
+async function prefetchPicture(picture) {
+  const ctrl = reserve(picture.bytes);
+  try {
+    const response = await fetch(picture.url, { priority: "low", signal: ctrl.signal });
+    if (response.ok) {
+      await response.arrayBuffer();
+      pictureBytesThisTurn += picture.bytes;
+    }
+    if (!ctrl.signal.aborted) {
+      pictures.finish(picture.url);
+    }
+  } catch {
+    if (!ctrl.signal.aborted) {
+      pictures.finish(picture.url);
+    }
+  } finally {
+    release();
+  }
+}
+
 async function prefetch() {
   if (transfer || document.hidden || navigator.connection?.saveData) return;
-  const wait = quietUntil - performance.now();
+  const wait = Math.max(quietUntil, nextSlot) - performance.now();
   if (wait > 0) {
     wake(wait);
     return;
@@ -123,21 +161,35 @@ async function prefetch() {
     wake(500);
     return;
   }
+
   const url = nextVideo();
-  if (!url || failed.has(url)) return;
+  const videoReady = url && !failed.has(url) && (job?.url !== url || !job.blob);
+  if (videoReady && pictureBytesThisTurn >= VIDEO_CHUNK_BYTES) {
+    await prefetchVideo(url);
+    return;
+  }
+
+  const picture = pictures.next();
+  if (picture) {
+    await prefetchPicture(picture);
+  } else if (videoReady) {
+    await prefetchVideo(url);
+  }
+}
+
+async function prefetchVideo(url) {
   if (job?.url !== url) {
     job = { url, chunks: [], size: 0, total: 0, blob: null };
   }
-  if (job.blob) return;
+  pictureBytesThisTurn = 0;
 
   // 每次只借用一小段带宽；让路时保留已完成的分段，未完成的分段可中止。
   const current = job;
   const start = current.size;
-  const ctrl = new AbortController();
-  transfer = ctrl;
+  const ctrl = reserve(VIDEO_CHUNK_BYTES);
   try {
     const res = await fetch(url, {
-      headers: { Range: `bytes=${start}-${start + CHUNK_BYTES - 1}` },
+      headers: { Range: `bytes=${start}-${start + VIDEO_CHUNK_BYTES - 1}` },
       priority: "low",
       signal: ctrl.signal,
     });
@@ -146,7 +198,7 @@ async function prefetch() {
       res.status !== 206 ||
       !range ||
       +range[1] !== start ||
-      +range[2] >= start + CHUNK_BYTES ||
+      +range[2] >= start + VIDEO_CHUNK_BYTES ||
       (current.total && +range[3] !== current.total)
     ) {
       ctrl.abort();
@@ -171,17 +223,17 @@ async function prefetch() {
       failed.add(url);
     }
   } finally {
-    transfer = null;
-    wake(CHUNK_PAUSE_MS);
+    release();
   }
 }
 
-export function startReelPrefetch() {
+export function startMediaPrefetch() {
   stages = [...document.querySelectorAll(".aperture-wrap video.reel")].map((el) => ({
     el,
     wrap: el.closest(".aperture-wrap"),
     first: reelOrder(el)[0],
   }));
+  pictures = createPictureQueue(catalog.pictures, pauseReelPrefetch);
   for (const event of ["scroll", "wheel", "pointerdown", "keydown", "click", "resize", "pagehide", "pageshow"]) {
     window.addEventListener(event, pauseReelPrefetch, { capture: true, passive: true });
   }

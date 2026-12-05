@@ -1,0 +1,12 @@
+{
+  "ship": "ships/tem_crusader.webp",
+  "lattice": "lattice/tem_all_lattice.webp",
+  "outline": "lattice/tem_crusader_shield_01.webp",
+  "bg": "bg/antioch.webp",
+  "hitGlow": "fx/hit_glow.webp",
+  "exp0": "fx/explosion0.webp",
+  "exp1": "fx/explosion1.webp",
+  "exp2": "fx/explosion2.webp",
+  "ring": "fx/explosion_ring0.webp",
+  "sq": "fx/particlealpha32sq.webp"
+}

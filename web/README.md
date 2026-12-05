@@ -6,15 +6,16 @@
 
 ```text
 web/
-├── index.html                  # 站点总入口（导航至 /polaris/ 与 /templars/）
+├── index.html                  # 站点总入口模板（站点导航由构建生成）
 ├── polaris/index.html          # 北极星之首多章展示页入口
 ├── templars/index.html         # 圣殿骑士团多章展示页入口
-├── vite.config.js              # 多页入口、静态资源指纹与长图输入白名单
+├── vite.config.js              # 按站点声明生成多页入口和跨目录输入白名单
 ├── docs/
 │   └── VIDEO_SPEC.md           # 18 段原生 2K60 实机录像拍摄、转码与验收规范
 ├── scripts/
 │   ├── prepare_polaris.py      # 从 Mod 目录与 posters/polaris/ 同步 WebP 素材与 JSON 数据
 │   ├── prepare_templars.py     # 从 Mod 目录、原版 core 与 posters/templars/ 同步 WebP 素材与音效
+│   ├── sites.js                # 从 src/<站点>/site.js 读取站点声明
 │   └── verify.js               # 当前生产产物的文件和 Chromium 验收
 ├── masters/                    # 本地 2K MP4 母版留档（.gitignore，不入仓、不进 dist）
 ├── public/                     # 线上分发静态资源（发布时视频与封面带内容指纹）
@@ -33,6 +34,11 @@ web/
     ├── polaris/                # 北极星站源码与数据（见 web/src/polaris/README.md）
     └── templars/               # 圣殿站源码（见 web/src/templars/README.md）
 ```
+
+## 站点接入
+
+- 每站在 `src/<站点>/site.js` 声明名称、副标题、显示顺序、动态图片和浏览器验收入口。首页、Vite 多页入口、素材清单和通用验收使用这份声明。
+- `<站点>/index.html` 是网页入口，`public/<站点>/` 是公共素材目录；实录次序由 `src/<站点>/reels.json` 声明，`browser.suite` 可连接站点专用的验收脚本。新增站点或调整声明后，重启开发服务器读取配置。
 
 ## 标准工作流
 
@@ -66,9 +72,10 @@ python -I web/scripts/prepare_templars.py --mod-dir "D:/MyItems/Starsector/mods/
    - `polaris/main.js` 与 `templars/main.js`**严禁静态导入任何章节业务逻辑或 `three`**；
    - 各交互章节走共用挂载流程（Polaris 提前 `750px`，Templars 提前 `1400px`）；目录只等目标章及其前面的布局依赖，再刷新和滚动；Templars 的档案图使用构建时读出的固有尺寸稳定落点；
    - `three`（~571 KB / 143 KB gzip）只允许存在于动态 chunk 中（圣殿仅 `lattice/scene.js`，北极星仅按需章节）。
-2. **视频按需加载红线（`src/core/reel.js`）**：
+2. **图片与视频按需加载（`src/core/reel-prefetch.js`）**：
    - 播放器在舞台临近 `900px` 或主动跳转时准备当前段，舞台可见才播放；
-   - 封面和正文空闲 `1.2s` 后允许预取一段，以低优先级逐次请求 `256 KiB`；当前段完整缓冲后才准备同舞台下一段，操作和前台加载会中止后台传输。
+   - 图片保留原生懒加载，临近视口时提高优先级；后台在全页图片清单中优先选离视口近的未加载图片，空闲持续时继续处理远处图片。
+   - 封面和正文空闲 `1.2s` 后，图片和 `64 KiB` 实录分段共用一个后台名额，按 `64 KiB/s` 的平均启动预算轮流预取。当前段完整缓冲后才准备同舞台下一段；操作和前台加载会中止后台传输。
 3. **媒体格式与 `dist/` 体积边界**：
    - 贴图/图标/舰影/武器一律**无损 WebP**；背景/封面/行星/星云一律**高质量 WebP**（仅保留 `polaris/faction/crest.png` 与 `templars/cover/layers/cross.png`）；字体一律**子集化 WOFF2**；
    - 实机录像一律交付**原生 2K60（`2560×1440`）VP9 WebM + 2K WebP 首帧封面**（详见 [docs/VIDEO_SPEC.md](docs/VIDEO_SPEC.md)）；
@@ -77,7 +84,7 @@ python -I web/scripts/prepare_templars.py --mod-dir "D:/MyItems/Starsector/mods/
 
 ## 部署与发布（GitHub Pages）
 
-- 推送到 `main` 后，[.github/workflows/pages.yml](../.github/workflows/pages.yml) 用 Pages 的实际前缀构建并写入 `dist/.nojekyll`。`npm run verify` 验收同一份 `dist` 的入口、素材、视频规格与 Chromium 操作，通过后才清理旧产物、上传并发布。
+- 推送到 `main` 后，[.github/workflows/pages.yml](../.github/workflows/pages.yml) 用 Pages 的实际前缀构建并写入 `dist/.nojekyll`。`npm run verify` 验收同一份 `dist` 的入口、素材、视频规格与 Chromium 操作（含桌面、平板、触屏竖屏和矮横屏），通过后才清理旧产物、上传并发布。
 - 本地以同一前缀运行 `npm --prefix web run build -- --base /StarsectorModShowcase/`，再运行 `npm --prefix web run verify -- --base /StarsectorModShowcase/` 可复现发布验收；相对路径预览使用 `./`。
 
 ## 已知兼容与降级策略

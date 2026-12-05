@@ -97,6 +97,45 @@ export function bindChapterStage(ScrollTrigger, section, state) {
   return state;
 }
 
+export function setupChapterMenu(chapters, onJumpChapter) {
+  const rail = document.querySelector("#chapter-rail");
+  const toggle = document.querySelector(".chapter-toggle");
+  const setOpen = (open) => {
+    rail.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => setOpen(!rail.classList.contains("is-open")));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && rail.classList.contains("is-open")) {
+      setOpen(false);
+      toggle.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (rail.classList.contains("is-open") && !rail.contains(event.target) && !toggle.contains(event.target)) {
+      setOpen(false);
+    }
+  });
+
+  return chapters.map((ch) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.id = ch.id;
+    btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick" aria-hidden="true"></i>`;
+    if (onJumpChapter) {
+      btn.addEventListener("click", () => {
+        if (rail.classList.contains("is-open")) {
+          setOpen(false);
+          if (toggle.getClientRects().length) toggle.focus({ preventScroll: true });
+        }
+        onJumpChapter(ch.id);
+      });
+    }
+    rail.appendChild(btn);
+    return { ...ch, target: document.getElementById(ch.id), btn };
+  });
+}
+
 export function setupChapterRail({
   chapters,
   initial,
@@ -108,21 +147,10 @@ export function setupChapterRail({
   reducedMotion,
   onJumpChapter,
 }) {
-  const rail = document.querySelector("#chapter-rail");
   const loc = document.querySelector("#topbar-loc");
   const codeEl = loc.querySelector(".loc-code");
   const nameEl = loc.querySelector(".loc-name");
-  const items = chapters.map((ch) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.dataset.id = ch.id;
-    btn.innerHTML = `<span class="cr-lbl"><em>${ch.num}</em>${ch.name}</span><i class="cr-tick"></i>`;
-    if (onJumpChapter) {
-      btn.addEventListener("click", () => onJumpChapter(ch.id));
-    }
-    rail.appendChild(btn);
-    return { ...ch, target: document.getElementById(ch.id), btn };
-  });
+  const items = setupChapterMenu(chapters, onJumpChapter);
 
   let active;
   let status = "";
@@ -132,6 +160,7 @@ export function setupChapterRail({
   };
   const setStatus = (message) => {
     status = message;
+    loc.classList.toggle("has-status", Boolean(message));
     gsap.killTweensOf([codeEl, nameEl]);
     gsap.set([codeEl, nameEl], { opacity: 1, y: 0 });
     paint();

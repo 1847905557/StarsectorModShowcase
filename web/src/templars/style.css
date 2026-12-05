@@ -1,3 +1,5 @@
+@import "../core/responsive.css";
+
 /* 圣殿骑士团 · 演示版。颜色与字体沿用静态详情页：深青黑底、旗帜青、血红 */
 @font-face { font-family: "Cinzel"; src: url("/fonts/Cinzel.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Uncial Antiqua"; src: url("/fonts/UncialAntiqua-Regular.woff2") format("woff2"); font-display: swap; }
@@ -130,7 +132,7 @@ body.capture-kv .kv-cue i { animation: none; transform: translateY(-20%); }
 
 /* 纸面自 KV 暗部平稳升起（起始位于 115vh，首屏不压暗 KV 页脚） */
 .kv + .leaf { margin-top: -60vh; z-index: 2; box-shadow: 0 -48px 72px rgba(2, 6, 6, .82); }
-.leaf > .lip { position: absolute; top: 0; left: 50%; width: min(1080px, 100vw); translate: -50% 0; height: 22px; pointer-events: none; opacity: .55;
+.leaf > .lip { position: absolute; top: 0; left: 50%; width: min(1080px, 100%); translate: -50% 0; height: 22px; pointer-events: none; opacity: .55;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='22' viewBox='0 0 1080 22' preserveAspectRatio='none'><path d='M0 6 H150 L170 16 H410 L430 6 H650 L670 16 H910 L930 6 H1080' fill='none' stroke='%238cdcd6' stroke-opacity='.5' stroke-width='1.2'/></svg>") center / 100% 100% no-repeat; }
 .st { font-family: var(--f-sans); font-size: 12px; letter-spacing: .4em; color: var(--blood-hi); }
 
@@ -143,7 +145,7 @@ body.capture-kv .kv-cue i { animation: none; transform: translateY(-20%); }
 /* ---------- 自然滚动的档案层（各节共用） ---------- */
 .chapter { position: relative; }
 .dossier { position: relative; z-index: 2; padding: 6vh 0 0; }
-.dossier > .slice { width: min(1080px, 100vw); margin: 0 auto; }
+.dossier > .slice { width: min(1080px, 100%); margin: 0 auto; }
 .dossier .av-ships::before, .dossier .av-list::before, .leaf .av-list::before { transform-origin: top; transform: scaleY(var(--axis, 1)); }
 .dossier .threat i::after { transform-origin: left; transform: scaleX(var(--bar, 1)); }
 .dossier .av-row:not(.apex) .spr { position: relative; }
@@ -383,7 +385,9 @@ body.capture .fire-cue { display: none; }
 .crusade-copy .beats { position: relative; left: auto; top: auto; bottom: auto; width: 100%; min-height: 220px; pointer-events: auto; }
 .crusade-copy .beat { top: 0; translate: none; }
 
-.crusade-visual { position: relative; min-height: 62vh; display: grid; place-items: center; cursor: pointer; }
+/* 剪影与展幅共用尺寸上限，图片解码前后占用同一段滚动空间。 */
+.crusade-visual { --sight-width: min(36vw, 480px); --sight-height: 62vh;
+  position: relative; height: var(--sight-height); display: grid; place-items: center; cursor: pointer; }
 /* 极淡的建筑感同心观测弧，托起剪影尺度而不抢戏（外环极慢转动、血红核光缓慢呼吸） */
 .radar-rings { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .radar-rings i { grid-area: 1 / 1; border-radius: 50%; border: 1px solid rgba(150, 220, 215, .09); }
@@ -398,16 +402,19 @@ body.capture .fire-cue { display: none; }
 
 .crusade-visual .sights { position: relative; z-index: 2; display: grid; place-items: center; width: 100%; height: 100%; will-change: transform; }
 .crusade-visual .sight-item { grid-area: 1 / 1; margin: 0; opacity: 0; pointer-events: none; will-change: opacity, transform, filter; }
-.crusade-visual .sight-item img { display: block; max-width: min(36vw, 480px); max-height: 62vh; width: auto; height: auto;
+.crusade-visual .sight-item img { display: block; max-width: var(--sight-width); max-height: var(--sight-height); width: auto; height: auto;
   filter: drop-shadow(0 0 42px rgba(127, 0, 0, .62)); }
 
 /* ---------- 纯纸面章节（势力概述、通报完毕） ---------- */
 .leaf { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 8vh 0; }
-.leaf > .slice { width: min(1080px, 100vw); margin: 0 auto; }
+.leaf > .slice { width: min(1080px, 100%); margin: 0 auto; }
 
 /* ---------- 简化版 ---------- */
-body.simple .chapter, body.simple .chapter-rail, body.simple .topbar-loc { display: none; }
+body.simple .chapter, body.simple .topbar-loc, body.simple .sound { display: none; }
+body.simple .chapter-rail { opacity: 1; pointer-events: auto; }
 body.simple .kv { height: 100vh; }
+body.simple .kv + .leaf { margin-top: 0; }
+body.simple :is(#overview, #fallback, #end) { scroll-margin-top: var(--compact-bar-height); }
 .fallback { max-width: 640px; margin: 0 auto; padding: 10vh 6vw; }
 .fallback h2 { font-size: 30px; letter-spacing: .2em; color: var(--text-hi); }
 .fallback p { color: var(--muted); margin: 12px 0 30px; }
@@ -441,13 +448,68 @@ body.capture-doc * { transition: none !important; }
   .index { gap: 20px; flex-wrap: wrap; max-width: 84vw; }
   .chapter-rail { right: 1.2vw; }
   .crusade-inner { grid-template-columns: 1fr; gap: 36px; }
-  .crusade-visual { min-height: 44vh; }
+  .crusade-visual { --sight-height: clamp(44svh, calc(1.5 * var(--sight-width)), 62svh); }
 }
 
 @media (max-width: 760px) {
-  .topbar-loc { display: none; }
-  .chapter-rail { display: none; }
   .aperture-stage .beats { width: 84vw; }
   .hud { width: min(300px, 86vw); right: auto; left: 6vw; bottom: 7.5vh; }
-  .crusade-visual .sight-item img { max-width: 72vw; }
+  .crusade-visual { --sight-width: 72vw; }
+}
+
+/* 网页档案沿用长图的版式素材；文字和栏宽按网页容器重排。 */
+@media (max-width: 960px) {
+  :is(.leaf, .dossier) > .slice.av { --pad-x: clamp(16px, 4vw, 40px); padding-inline: var(--pad-x); }
+  .slice.av .av-title { font-size: clamp(36px, 11vw, 112px); white-space: normal; }
+  .slice.av :is(.av-colo, .av-decree, .av-end) { margin-inline-start: 0; }
+  .slice.av .av-colo { flex-wrap: wrap; gap: 24px 48px; }
+  .slice.av .av-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .slice.av .av-old { margin-inline-end: 0; }
+  .slice.av .av-row .id { flex-basis: clamp(62px, 12vw, 116px); padding-inline-end: 14px; }
+  .slice.av .av-row .tx { min-width: 0; padding-inline-start: clamp(8px, 2vw, 24px); overflow-wrap: anywhere; }
+  .slice.av .av-row .threat i { flex: 0 1 300px; }
+  .slice.av .sight { padding: 0; flex-wrap: wrap; justify-content: center; gap: 22px; }
+  .slice.av figure img { max-width: 100%; }
+  .slice.av .av-row.apex { margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x); }
+  .slice.av .av-row.apex .apex-spr { right: 8vw; }
+  .slice.av .av-row.apex .ghost { font-size: clamp(48px, 16vw, 150px); right: 0; max-width: 100%; overflow: clip; }
+  .aperture-lead { flex-wrap: wrap; gap: 8px 16px; }
+  .aperture-lead :is(.al-code, .al-note) { white-space: normal; }
+}
+
+@media (max-width: 760px), (max-height: 560px) {
+  body:not(.capture, .capture-doc, .capture-kv) .kv { height: auto; --u: min(calc(100svh / 1400), calc(100vw / 1080)); }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-stage {
+    position: relative; height: auto; min-height: 100svh; display: grid; align-content: end;
+    justify-items: center; gap: 18px; padding: max(132px, 45svh) 6vw 36px;
+  }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-stage :is(.kv-title, .kv-foot) {
+    position: relative; inset: auto; width: 100%; margin-inline: 0; transform: none !important;
+  }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-title h1 { font-size: clamp(35px, min(10vw, 12svh), 70px); }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-title .latin { font-size: clamp(9px, 2vw, 12px); }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-title .sub { font-size: clamp(12px, 3vw, 17px); }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-foot { flex-wrap: wrap; justify-content: center; gap: 6px 24px; }
+  body:not(.capture, .capture-doc, .capture-kv) .kv-foot :is(.l, .r) { font-size: 11px; }
+  body:not(.capture, .capture-doc, .capture-kv) .kv + .leaf { margin-top: 0; }
+}
+
+@media (max-width: 600px) {
+  .slice.av .av-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .slice.av .av-code { flex-wrap: wrap; }
+  .slice.av .av-title { margin-top: 8px; }
+  .slice.av .av-old { margin-top: 0; font-size: clamp(20px, 5vw, 30px); text-align: start; }
+  .slice.av .av-list::before, .slice.av .av-ships::before, .slice.av .av-row::after { display: none; }
+  .slice.av .av-row { flex-direction: column; gap: 8px; }
+  .slice.av .av-row .id { flex-basis: auto; text-align: start; padding-inline-end: 0; }
+  .slice.av .av-row .tx { padding-inline-start: 0; }
+  .slice.av .av-row .cell, .slice.av .av-row.apex .retinue { flex-wrap: wrap; gap: 12px; }
+  .slice.av .av-row .spr, .slice.av .av-row .ct { max-width: 100%; }
+  .slice.av .av-row .ct { flex-basis: 100%; }
+  .slice.av .av-row.apex .apex-spr { position: relative; inset: auto; transform: none; margin-inline: auto; }
+  .slice.av .av-row.apex .apex-spr::before { inset: -12px; }
+  .slice.av .av-row h3 { font-size: clamp(24px, 7vw, 44px); }
+  .dossier .rail figcaption { position: static; margin-top: 6px; transform: none; white-space: normal; }
+  .window { max-width: 100%; }
+  .acts { flex-wrap: wrap; }
 }

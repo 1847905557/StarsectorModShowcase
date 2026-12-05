@@ -83,7 +83,8 @@ export class ArmillaryCover {
   resize() {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.w = this.root.clientWidth || window.innerWidth;
-    this.h = window.innerHeight;
+    this.h = this.q(".cover-stage").clientHeight;
+    this.centerY = parseFloat(getComputedStyle(this.q(".cover-crest")).top);
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.canvas.style.width = `${this.w}px`;
@@ -191,7 +192,7 @@ export class ArmillaryCover {
 
     const scaleBoost = 1 + exit * 0.18;
     const cx = w * 0.5;
-    const cy = h * 0.335;
+    const cy = this.centerY;
     const R = Math.min(w * 0.19, h * 0.225) * scaleBoost;
 
     ctx.save();
